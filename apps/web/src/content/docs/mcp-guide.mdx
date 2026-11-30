@@ -1,14 +1,26 @@
 ---
-title: Connect Any AI Agent via MCP
-description: Connect Claude Desktop, Cursor, T3 Code, Claude Code, or offline stdio clients to the LocalMaxxing Streamable HTTP MCP server.
+title: Connect Any AI Agent via MCP & WebMCP
+description: Connect Claude Desktop, Cursor, T3 Code, Claude Code, offline stdio clients, or WebMCP-enabled browser agents to LocalMaxxing.
 ---
 
-LocalMaxxing runs a live, read-only **Streamable HTTP MCP server** directly on Cloudflare Workers from the exact same domain as this wiki—powered by the same schema-validated knowledge base and deterministic calculators.
+import WebMcpStatusCard from "../../components/WebMcpStatusCard.tsx";
+
+LocalMaxxing runs a live, read-only **Streamable HTTP MCP server** directly on Cloudflare Workers from the exact same domain as this wiki—powered by the same schema-validated knowledge base and deterministic calculators—and automatically registers **WebMCP** browser-native tools on every page.
 
 - **Remote MCP Endpoint (Zero Install):** `https://localai.smartlikeacrow.com/mcp`
 - **Agent-Friendly Static Exports:** [`/llms.txt`](/llms.txt) · [`/llms-full.txt`](/llms-full.txt) · [`/kb-bundle.json`](/kb-bundle.json)
 
-## Quick Client Configuration
+## WebMCP (Browser-Native Agents)
+
+<WebMcpStatusCard client:load />
+
+WebMCP lets in-browser AI assistants call LocalMaxxing tools directly in the active tab with zero setup:
+
+- **Imperative API (`document.modelContext.registerTool` with `navigator.modelContext` fallback):** Every page registers 6 read-only tools (`audit_machine`, `compare_to_cloud`, `estimate_vram`, `recommend_stack`, `query_models`, `search_kb`) backed by `@localmaxxing/core/runtime` with `AbortSignal` cleanup.
+- **Co-browsing workbench tool (`configure_rig_auditor`):** On the homepage and [Rig Auditor](/tools/rig-auditor/), a browser agent can pass specs (or raw `nvidia-smi` / product listing text) to update the on-screen workbench live and receive the full 29-model × 16-engine evaluation.
+- **Declarative HTML API:** The Rig Auditor `<form>` carries standard `toolname="audit_local_ai_machine"`, `tooldescription`, and `toolparamdescription` attributes for zero-JS progressive enhancement.
+
+## Quick Client Configuration (Remote MCP)
 
 ### Claude Code / Cursor / T3 Code / Streamable HTTP Clients
 ```json
@@ -38,7 +50,7 @@ LocalMaxxing runs a live, read-only **Streamable HTTP MCP server** directly on C
 
 | Tool | Purpose |
 | :--- | :--- |
-| `audit_machine` | Evaluate any current/prospective build → capability tier, bottlenecks, top fitting models + est. tok/s, matched stack + launch command, and ranked upgrade paths. |
+| `audit_machine` | Evaluate any current/prospective build (single or multi-GPU, PSU, NVMe, quant/KV overrides) → capability tier, bottlenecks, fitting models + est. tok/s, optional full 29-model × 16-engine matrix (`includeFullMatrix: true`), matched stack + launch command, and ranked upgrade paths. |
 | `compare_to_cloud` | Compare a local machine (owned or prospective) against Claude Pro/Max/Ultra, ChatGPT Plus/Pro 200, Google AI Pro, or Coding Agent API spend with full-local and hybrid break-even math. |
 | `estimate_vram` | Compute weights GB, hybrid/full KV-cache GB, overhead, total GB, and hardware fit verdict. |
 | `recommend_stack` | Match hardware platform × workload to the optimal engine, quantization, KV cache, kernel/speculative path, watch-outs, and launch command. |

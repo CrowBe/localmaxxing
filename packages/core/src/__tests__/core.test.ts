@@ -5,6 +5,7 @@ import {
   compareToCloud,
   estimateVram,
   loadKnowledgeBase,
+  parseHardwareProbeText,
   recommendStack,
   validateKnowledgeBase,
 } from "../index.js";
@@ -121,6 +122,47 @@ describe("Rig Auditor & Upgrade Path Advisor", () => {
       ramGb: 64,
     });
     expect(audit.bottlenecks.some((b) => b.includes("Windows ROCm"))).toBe(true);
+  });
+
+  it("evaluates the full model catalog, quant overrides, and engine compatibility", () => {
+    const audit = auditMachine(kb, {
+      hardwareId: "rtx-3090-used",
+      gpuCount: 2,
+      ramGb: 96,
+      psuWatts: 850,
+      quantId: "gguf-q4-k-m",
+      kvCacheMode: "k8v4",
+      os: "linux",
+    });
+    expect(audit.effectiveFastMemoryGb).toBe(48);
+    expect(audit.activeQuantOverride).toBe("gguf-q4-k-m");
+    expect(audit.activeKvCacheMode).toBe("k8v4");
+    expect(audit.fitSummary.totalEvaluated).toBeGreaterThanOrEqual(25);
+    expect(audit.fitSummary.inMemory).toBeGreaterThan(5);
+    expect(audit.bottlenecks.some((b) => b.includes("PSU (850 W)"))).toBe(true);
+    expect(audit.engineCompatibility.length).toBe(kb.engines.length);
+    const mlx = audit.engineCompatibility.find((e) => e.engineId === "mlx");
+    expect(mlx?.fitTier).toBe("unsupported");
+  });
+
+  it("parses pasted nvidia-smi and spec strings into machine profile fields", () => {
+    const smi = parseHardwareProbeText(
+      kb,
+      "0, NVIDIA GeForce RTX 3090, 24576 MiB\n1, NVIDIA GeForce RTX 3090, 24576 MiB\nMem: 96Gi Linux 1200W PSU Gen5",
+    );
+    expect(smi.detected.hardwareId).toBe("rtx-3090-used");
+    expect(smi.detected.gpuCount).toBe(2);
+    expect(smi.detected.ramGb).toBe(96);
+    expect(smi.detected.psuWatts).toBe(1200);
+    expect(smi.detected.nvmeGen).toBe(5);
+    expect(smi.detected.os).toBe("linux");
+
+    const apple = parseHardwareProbeText(
+      kb,
+      "Apple M5 Max, Memory: 128 GB, macOS 16",
+    );
+    expect(apple.detected.hardwareId).toBe("mac-studio-m5-max-128gb");
+    expect(apple.detected.os).toBe("macos");
   });
 });
 

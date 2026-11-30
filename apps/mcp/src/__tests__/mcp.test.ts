@@ -80,6 +80,29 @@ describe("LocalMaxxing MCP Streamable HTTP Worker", () => {
     const auditPayload = JSON.parse(auditText);
     expect(auditPayload.audit.rigTier).toBe("prosumer_unified");
     expect(auditPayload.audit.recommendedStack.primary_engine).toContain("Hallogen");
+    expect(auditPayload.audit.fitSummary.inMemory).toBeGreaterThan(10);
+
+    const matrixRes = await rpcCall(
+      "tools/call",
+      {
+        name: "audit_machine",
+        arguments: {
+          hardwareId: "rtx-3090-used",
+          gpuCount: 2,
+          ramGb: 96,
+          quantId: "gguf-q4-k-m",
+          kvCacheMode: "k8v4",
+          includeFullMatrix: true,
+        },
+      },
+      31,
+    );
+    const matrixPayload = JSON.parse(
+      (matrixRes.result?.content as Array<{ text: string }>)?.[0]?.text ?? "{}",
+    );
+    expect(matrixPayload.audit.modelEvaluations.length).toBeGreaterThanOrEqual(25);
+    expect(matrixPayload.audit.engineCompatibility.length).toBe(kb.engines.length);
+    expect(matrixPayload.audit.activeQuantOverride).toBe("gguf-q4-k-m");
 
     const cloudRes = await rpcCall(
       "tools/call",

@@ -234,10 +234,36 @@ export function createLocalMaxxingMcpServer(kb: KnowledgeBase): McpServer {
           ])
           .optional(),
         permissiveLicenseOnly: z.boolean().optional(),
+        quantId: z
+          .string()
+          .optional()
+          .describe(
+            "Optional quantization format ID override (e.g. 'gguf-q4-k-m', 'gsq-rco-iq3-s', 'nvfp4', 'mlx-dwq-4bit', 'fp8'). Auto-selected if omitted.",
+          ),
+        kvCacheMode: z
+          .enum(["fp16", "fp8", "q8_0", "k8v4", "q4_0", "turbo4", "turbo3"])
+          .optional()
+          .describe("Optional KV-cache quantization override. Auto-selected if omitted."),
+        includeFullMatrix: z
+          .boolean()
+          .optional()
+          .describe(
+            "When true, includes the complete 29-model compatibility matrix (in-memory, tiered MoE, tight quant fallback, too large) and all 16 engine compatibility evaluations.",
+          ),
       },
     },
     async (args) => {
-      const result = auditMachine(kb, args);
+      const { includeFullMatrix, ...profileArgs } = args;
+      const result = auditMachine(kb, profileArgs);
+      const compactAudit = includeFullMatrix
+        ? result
+        : {
+            ...result,
+            modelEvaluations: undefined,
+            engineCompatibility: result.engineCompatibility.filter(
+              (e) => e.fitTier === "recommended" || e.fitTier === "supported",
+            ),
+          };
       return {
         content: [
           {
@@ -245,7 +271,7 @@ export function createLocalMaxxingMcpServer(kb: KnowledgeBase): McpServer {
             text: formatJsonText({
               kb_version: kb.meta.kb_version,
               last_updated: kb.meta.last_updated,
-              audit: result,
+              audit: compactAudit,
             }),
           },
         ],

@@ -601,6 +601,181 @@ th {
   color: var(--lm-accent);
 }
 
+.lm-status-err {
+  background: rgba(248, 113, 113, 0.14);
+  color: var(--lm-red);
+}
+
+:root[data-theme="light"] .lm-status-err {
+  background: rgba(185, 28, 28, 0.09);
+  color: var(--lm-red);
+}
+
+/* ==================== TOOLBAR, FILTER BAR, PROBE DRAWER & WEBMCP CHIPS ==================== */
+
+.lm-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+}
+
+.lm-btn-secondary {
+  appearance: none;
+  padding: 0.36rem 0.72rem;
+  border-radius: 6px;
+  border: 1px solid var(--lm-border-strong);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font-family: var(--sl-font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lm-btn-secondary:hover {
+  border-color: var(--lm-accent);
+  color: var(--lm-accent);
+}
+
+.lm-btn-secondary[data-active="true"] {
+  background: var(--lm-accent-soft);
+  border-color: var(--lm-accent);
+  color: var(--lm-accent);
+}
+
+.lm-btn-secondary:focus-visible {
+  outline: 2px solid var(--lm-accent);
+  outline-offset: 1px;
+}
+
+.lm-probe-drawer {
+  margin-top: 1rem;
+  border: 1px solid var(--lm-border);
+  border-radius: 8px;
+  background: var(--lm-surface-subtle);
+}
+
+.lm-probe-drawer summary {
+  padding: 0.65rem 0.9rem;
+  font-size: var(--lm-text-sm);
+  font-weight: 600;
+  color: var(--lm-accent);
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.lm-probe-body {
+  padding: 0 0.9rem 0.9rem;
+}
+
+.lm-probe-os-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.lm-probe-body textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  border: 1px solid var(--lm-border-strong);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font-family: var(--sl-font-mono);
+  font-size: 0.8rem;
+  resize: vertical;
+}
+
+.lm-probe-body textarea:focus-visible {
+  outline: 2px solid var(--lm-accent);
+  outline-offset: 1px;
+  border-color: var(--lm-accent);
+}
+
+.lm-probe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.lm-probe-notes {
+  margin: 0.65rem 0 0;
+  padding-left: 1.15rem;
+  font-size: var(--lm-text-sm);
+  color: var(--lm-muted);
+}
+
+.lm-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.lm-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lm-filter-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex: 1 1 260px;
+  justify-content: flex-end;
+}
+
+.lm-filter-inputs select,
+.lm-filter-inputs input {
+  min-height: 2.1rem;
+  padding: 0.32rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--lm-border-strong);
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  font-family: var(--sl-font);
+  font-size: var(--lm-text-sm);
+}
+
+.lm-filter-inputs input {
+  min-width: 190px;
+  flex: 1 1 190px;
+  max-width: 280px;
+}
+
+.lm-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lm-chip {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--lm-border);
+  background: var(--lm-surface-subtle);
+  color: var(--lm-text);
+  font-family: var(--sl-font-mono);
+  font-size: 0.76rem;
+}
+
+.lm-chip-accent {
+  border-color: var(--lm-accent);
+  background: var(--lm-accent-soft);
+  color: var(--lm-accent);
+}
+
 /* ==================== DARK TERMINAL CODEBOX (component-specific-light-dark-theme + copy-button) ==================== */
 
 .lm-codebox {
