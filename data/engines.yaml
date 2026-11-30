@@ -1,0 +1,277 @@
+engines:
+  - id: "llama-cpp"
+    name: "llama.cpp v1.0"
+    domain: "desktop_foundation"
+    license: "MIT"
+    niche: "Universal cross-platform local inference foundation"
+    strengths: "Formal v1.0.0 API/GGUF stability across 17 hardware backends (CUDA, Metal, Vulkan, ROCm, SYCL, CPU, RPC); llama-server supports continuous batching (-np), multimodal, MTP speculation, multi-model router, and native tools."
+    hardware_support: ["NVIDIA CUDA", "Apple Metal", "AMD ROCm", "Vulkan", "Intel SYCL", "CPU (AVX-512/NEON)"]
+    formats_supported: ["GGUF", "MXFP4", "NVFP4 (CUDA W4A16)", "GSQ-RCO", "Unsloth Dynamic"]
+    status: "active"
+    launch_template: "llama-server -m <model.gguf> -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
+    caveats:
+      - "Prompt prefill trails ExLlamaV3 by up to 2.5x on single NVIDIA GPUs, though decode is often 15-21% faster at matched size."
+    observed_at: "2026-11-30"
+    source_ids: ["src-81", "src-112", "src-114"]
+
+  - id: "ollama"
+    name: "Ollama"
+    domain: "desktop_foundation"
+    license: "MIT"
+    niche: "Zero-friction CLI & background model manager"
+    strengths: "Single-command model pulls, clean OpenAI-compatible API, strong automatic CPU/GPU layer splitting when overflowing small VRAM GPUs (43.6 vs 27.8 tok/s over LM Studio on 8 GB laptop GPU)."
+    hardware_support: ["NVIDIA CUDA", "Apple Metal", "AMD ROCm", "Vulkan", "CPU"]
+    formats_supported: ["GGUF"]
+    status: "active"
+    launch_template: "OLLAMA_CONTEXT_LENGTH=32768 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama run <model>"
+    caveats:
+      - "Silently caps default context length by VRAM (only 4K under 24 GB VRAM, 32K for 24-48 GB) unless OLLAMA_CONTEXT_LENGTH is raised."
+    observed_at: "2026-11-30"
+    source_ids: ["src-56", "src-81", "src-117"]
+
+  - id: "lm-studio"
+    name: "LM Studio (with llmster daemon)"
+    domain: "desktop_foundation"
+    license: "Proprietary (Free for personal/work)"
+    niche: "Polished desktop GUI + headless daemon (llmster)"
+    strengths: "Wraps both llama.cpp and MLX on Apple Silicon; v0.4.0 llmster adds a headless systemd daemon with continuous batching, unified KV caching, stateful /v1/chat, and native MCP integration."
+    hardware_support: ["NVIDIA CUDA", "Apple Metal (MLX + llama.cpp)", "AMD ROCm", "Vulkan", "CPU"]
+    formats_supported: ["GGUF", "MLX"]
+    status: "active"
+    launch_template: "lms server start --port 1234"
+    caveats:
+      - "Proprietary license (unlike MIT llama.cpp / Ollama)."
+    observed_at: "2026-11-30"
+    source_ids: ["src-56", "src-81", "src-117"]
+
+  - id: "koboldcpp"
+    name: "KoboldCpp"
+    domain: "desktop_foundation"
+    license: "AGPL-3.0"
+    niche: "Single-binary creative writing & SillyTavern engine"
+    strengths: "Tracks llama.cpp closely in a zero-dependency executable with context shifting, dual KoboldAI/OpenAI APIs, and multimodal extras."
+    hardware_support: ["NVIDIA CUDA", "Vulkan", "AMD ROCm", "CPU"]
+    formats_supported: ["GGUF"]
+    status: "active"
+    caveats: []
+    observed_at: "2026-11-30"
+    source_ids: ["src-114"]
+
+  - id: "magnitude"
+    name: "Magnitude"
+    domain: "tiered_moe"
+    license: "Apache 2.0"
+    niche: "Three-tier GPU + RAM + NVMe MoE streaming & coding agents"
+    strengths: "Rust core autotuning chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; pins shared layers + hot experts in VRAM, warm in RAM, cold on NVMe via direct uncached read-only I/O (zero flash wear); 1-click integrations for Claude Code, Codex, Cline, OpenCode."
+    hardware_support: ["NVIDIA CUDA", "Apple Metal", "Vulkan", "CPU"]
+    formats_supported: ["GGUF", "FP8 (F8_E4M3)", "MXFP8"]
+    status: "active"
+    launch_template: "magnitude serve qwen3.8-flash-next"
+    caveats:
+      - "Vendor-reported 41-54 tok/s figures use 2-bit quants + speculative decoding and lack independent reproduction."
+      - "Abrupt topic switches cause NVMe cache-miss storms; sustaining 40 tok/s on 7 GB/s Gen4 NVMe requires >=97.8% VRAM/RAM hit rate."
+    observed_at: "2026-11-30"
+    source_ids: ["src-3", "src-111", "src-120", "src-121"]
+
+  - id: "strata"
+    name: "Strata (and RustingStrata)"
+    domain: "tiered_moe"
+    license: "Open Source (verify repo)"
+    niche: "Zero-Python C++20/CUDA MoE expert streaming (125B+)"
+    strengths: "Executes VRAM-missed experts concurrently on a persistent AVX-512/AVX2 CPU pool with optional NVMe tiering ('Xolotl Direct'), Hadamard-rotated 4-bit RAM KV caching (128K on 64 GB RAM), and native MTP speculation (82-88 tok/s comparative RAM-expert offload)."
+    hardware_support: ["NVIDIA CUDA + AVX-512/AVX2 CPU"]
+    formats_supported: ["GGUF / GGML", "GSQ-RCO"]
+    status: "active"
+    caveats:
+      - "Late-2026 Inkling 2 Mini patches regressed RTX 30/40 series speed; older NVIDIA owners should check RustingStrata."
+    observed_at: "2026-11-30"
+    source_ids: ["src-8", "src-61", "src-127"]
+
+  - id: "ik-llama-cpp"
+    name: "ik_llama.cpp"
+    domain: "tiered_moe"
+    license: "MIT"
+    niche: "SOTA quant & hybrid MoE proving ground fork"
+    strengths: "First-class IQK trellis/ternary quants (IQ4_K, IQ3_KT, IQ4_KT), MLA/FlashMLA, fused Gated DeltaNet, AVX-512 repacking, dynamic MoE caching, MTP/DFlash speculation, and BitNet support."
+    hardware_support: ["NVIDIA CUDA (Turing+)", "CPU (AVX2+/ARM_NEON+)"]
+    formats_supported: ["GGUF", "IQK", "BitNet"]
+    status: "active"
+    caveats:
+      - "ROCm, Vulkan, and Apple Metal are unsupported."
+      - "Unsloth _XL GGUFs containing FP16 tensors may fail to load."
+    observed_at: "2026-11-30"
+    source_ids: ["src-60"]
+
+  - id: "ktransformers"
+    name: "KTransformers"
+    domain: "tiered_moe"
+    license: "Apache 2.0"
+    niche: "Heterogeneous CPU-GPU MoE execution & SGLang backend"
+    strengths: "Pioneered DeepSeek/Qwen CPU-GPU MoE offload; expanded to AMD ROCm, Intel Arc, and Ascend NPUs, with upstream integration into SGLang."
+    hardware_support: ["NVIDIA CUDA", "AMD ROCm", "Intel Arc", "Ascend NPU"]
+    formats_supported: ["Safetensors", "GGUF"]
+    status: "active"
+    caveats: []
+    observed_at: "2026-11-30"
+    source_ids: ["src-124"]
+
+  - id: "vllm"
+    name: "vLLM (V1 Engine)"
+    domain: "production_serving"
+    license: "Apache 2.0 (PyTorch Foundation)"
+    niche: "Multi-user GPU serving default"
+    strengths: "V1-only architecture, PagedAttention, continuous batching, zero-overhead hash prefix cache, day-0 frontier support, bundled Humming quantized GEMM kernels, FP8 KV cache, and LMCache integration."
+    hardware_support: ["NVIDIA CUDA", "AMD ROCm", "Intel XPU/Arc", "TPU", "Gaudi", "Ascend"]
+    formats_supported: ["FP8", "NVFP4", "MXFP4", "AWQ", "GPTQ", "AutoRound", "GGUF (secondary)"]
+    status: "active"
+    launch_template: "vllm serve <org/model> --quantization fp8 --kv-cache-dtype fp8 --enable-prefix-caching --tensor-parallel-size 2"
+    caveats:
+      - "GGUF is secondary to Safetensors FP8/NVFP4/AWQ/GPTQ."
+      - "Cap Tensor Parallelism at TP=2 on PCIe rigs without NVLink."
+    observed_at: "2026-11-30"
+    source_ids: ["src-5", "src-101", "src-105", "src-128"]
+
+  - id: "sglang"
+    name: "SGLang"
+    domain: "production_serving"
+    license: "Apache 2.0"
+    niche: "Branching agent trees & high-concurrency serving"
+    strengths: "RadixAttention for radix-tree KV reuse across branching agent workflows and self-consistency, zero-overhead CPU scheduler, and KTransformers heterogeneous backend."
+    hardware_support: ["NVIDIA CUDA", "AMD ROCm", "TPU (SGL-JAX)"]
+    formats_supported: ["FP8", "NVFP4", "AWQ", "GPTQ"]
+    status: "active"
+    launch_template: "python3 -m sglang.launch_server --model-path <org/model> --port 30000"
+    caveats:
+      - "Zero MLPerf v6.0 audited submissions as of late 2026."
+    observed_at: "2026-11-30"
+    source_ids: ["src-124", "src-128"]
+
+  - id: "tensorrt-llm"
+    name: "TensorRT-LLM v1.0+"
+    domain: "production_serving"
+    license: "Apache 2.0"
+    niche: "Max-throughput NVIDIA fleets"
+    strengths: "Moved to PyTorch default backend (ending mandatory AOT builds); compiled paths still beat vLLM by +8-16% throughput and lower P95 TTFT at 100 concurrent requests; supports Blackwell DFlash (>15x on B300)."
+    hardware_support: ["NVIDIA CUDA only"]
+    formats_supported: ["FP8", "NVFP4", "AWQ", "INT4"]
+    status: "active"
+    caveats:
+      - "Strict NVIDIA vendor lock-in."
+    observed_at: "2026-11-30"
+    source_ids: ["src-6", "src-128", "src-132"]
+
+  - id: "exllamav3"
+    name: "ExLlamaV3 + TabbyAPI"
+    domain: "platform_native"
+    license: "MIT"
+    niche: "Top single-user NVIDIA VRAM quality-per-bit & prefill"
+    strengths: "Maintained successor to archived ExLlamaV2; QTIP trellis EXL3 format at arbitrary continuous bpw, up to 2.5x faster prompt prefill vs llama.cpp, and host-DRAM tied embeddings fitting Qwen3.8-27B 4.0 bpw in 12.5 GB VRAM."
+    hardware_support: ["NVIDIA CUDA (AMD & MoE CPU offload experimental)"]
+    formats_supported: ["EXL3", "EXL3 SC"]
+    status: "active"
+    launch_template: "python main.py # TabbyAPI config.yml -> model_name: <exl3-model>, cache_mode: Q8"
+    caveats:
+      - "Single-stream decode trails llama.cpp by 15-21% at matched file sizes on RTX 5090."
+    observed_at: "2026-11-30"
+    source_ids: ["src-46", "src-47", "src-55", "src-78"]
+
+  - id: "mlx"
+    name: "MLX / mlx-lm / oMLX"
+    domain: "platform_native"
+    license: "MIT"
+    niche: "Apple Silicon unified-memory native engine"
+    strengths: "Zero-copy unified-memory Metal kernels delivering 108 tok/s on Qwen3.8-Flash-Next (M5 Ultra 256 GB); oMLX adds continuous batching and RAM/SSD KV caching."
+    hardware_support: ["Apple Silicon (macOS) only"]
+    formats_supported: ["MLX Affine", "MLX DWQ", "MXFP4", "MXFP8"]
+    status: "active"
+    launch_template: "mlx_lm.server --model mlx-community/<model-dwq-4bit> --port 8080"
+    caveats:
+      - "Plain mlx-lm throughput drops sharply past 1 concurrent user (use oMLX for multi-agent workloads)."
+      - "Avoid plain 4-bit MLX affine (0.1132 KLD); prefer -DWQ or 6/8-bit."
+    observed_at: "2026-11-30"
+    source_ids: ["src-41", "src-54", "src-131"]
+
+  - id: "mistral-rs"
+    name: "mistral.rs"
+    domain: "rust_embedded"
+    license: "MIT"
+    niche: "Zero-Python Rust native & embedded serving"
+    strengths: "Pure Rust on Candle with PagedAttention (CUDA/Metal), In-Situ Quantization (ISQ: MXFP4/HQQ/UQFF), X-LoRA, AnyMoE, and built-in MCP/shell/web tools."
+    hardware_support: ["NVIDIA CUDA", "Apple Metal", "CPU (MKL/Accelerate)"]
+    formats_supported: ["GGUF", "UQFF", "MXFP4", "HQQ", "ISQ"]
+    status: "active"
+    launch_template: "mistralrs-server --port 8080 --isq Q4K plain -m <org/model>"
+    caveats:
+      - "ISQ spikes load-time VRAM during on-the-fly quantization."
+    observed_at: "2026-11-30"
+    source_ids: ["src-57", "src-72", "src-136"]
+
+  - id: "hallogen-tensorfold"
+    name: "Hallogen (AMD) / TensorFold (GB10)"
+    domain: "platform_native"
+    license: "Vendor-specific"
+    niche: "Hardware-tuned unified desktop optimizers"
+    strengths: "Unlocks 2x+ speed over baseline llama.cpp on Strix Halo (51 tok/s decode, 71s 133K prefill) and DGX Spark GB10 (up to 97.4 tok/s decode, 67s 133K prefill)."
+    hardware_support: ["AMD Strix Halo (Hallogen)", "NVIDIA DGX Spark GB10 (TensorFold)"]
+    formats_supported: ["Q4 / NVFP4 (platform-specific)"]
+    status: "active"
+    caveats:
+      - "Hardware-locked to their respective unified-memory platforms."
+    observed_at: "2026-11-30"
+    source_ids: ["src-85"]
+
+  - id: "llamaweb-webllm"
+    name: "LlamaWeb / WebLLM / Transformers.js v4"
+    domain: "browser"
+    license: "MIT / Apache 2.0"
+    niche: "Zero-install browser WebGPU inference"
+    strengths: "Runs tiny <=4B models in any WebGPU browser; Microsoft Research's LlamaWeb runs 177K GGUFs with -49% peak RAM and +54% decode over WebLLM."
+    hardware_support: ["WebGPU browsers (84%+ global support)"]
+    formats_supported: ["GGUF (LlamaWeb)", "MLC (WebLLM)", "ONNX (Transformers.js)"]
+    status: "active"
+    caveats:
+      - "LlamaWeb prefill trails WebLLM by 21-51%; mobile browsers hit strict VRAM device-loss limits."
+    observed_at: "2026-11-30"
+    source_ids: ["src-18", "src-141", "src-142"]
+
+moe_offload_benchmarks:
+  - engine_id: "strata"
+    label: "Strata (expert streaming, comparative)"
+    decode_tok_s_low: 82
+    decode_tok_s_high: 88
+    harness_type: "controlled_ram"
+    notes: "Controlled comparative measurement with RAM-resident expert pool; 60-140+ tok/s range depending on GPU."
+    evidence_tier: "community"
+    source_ids: ["src-8"]
+  - engine_id: "llama-cpp"
+    label: "llama.cpp (experts in RAM, comparative)"
+    decode_tok_s_low: 63
+    decode_tok_s_high: 64
+    harness_type: "controlled_ram"
+    notes: "Controlled comparative measurement with RAM-resident MoE expert offload."
+    evidence_tier: "community"
+    source_ids: ["src-8"]
+  - engine_id: "magnitude"
+    label: "Magnitude (RTX 3090 + 64 GB RAM + Gen4 SSD)"
+    decode_tok_s_low: 41
+    decode_tok_s_high: 41
+    harness_type: "vendor_ssd"
+    notes: "First-party vendor benchmark (2-bit + 64K context + speculative decoding); different harness from RAM-only rows and subject to topic-switch SSD cache misses."
+    evidence_tier: "vendor"
+    source_ids: ["src-3", "src-111"]
+  - engine_id: "vllm"
+    label: "vLLM (pinned RAM, comparative)"
+    decode_tok_s_low: 20.1
+    decode_tok_s_high: 20.1
+    harness_type: "controlled_ram"
+    notes: "Controlled comparative measurement using vLLM pinned host RAM offload."
+    evidence_tier: "community"
+    source_ids: ["src-8"]
+  - engine_id: "llama-cpp"
+    label: "Ordinary naive layer offload baseline"
+    decode_tok_s_low: 0.16
+    decode_tok_s_high: 0.16
+    harness_type: "naive_baseline"
+    notes: "Naive layer-by-layer CPU swap baseline illustrating why expert-aware engines deliver orders-of-magnitude gains."
+    evidence_tier: "community"
+    source_ids: ["src-8"]

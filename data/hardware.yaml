@@ -1,0 +1,545 @@
+hardware:
+  # ================= DISCRETE CONSUMER / PROSUMER GPUs =================
+  - id: "rtx-5090"
+    name: "NVIDIA RTX 5090"
+    vendor: "NVIDIA"
+    category: "discrete_gpu"
+    role_badge: "#1 Single-Card Speed King"
+    memory_gb: 32
+    memory_type: "GDDR7"
+    bandwidth_gb_s: 1792
+    fp8_native: true
+    fp4_native: true
+    tdp_watts: 575
+    msrp_usd: 1999
+    street_usd_low: 2199
+    street_usd_high: 4900
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 1200
+    tok_s_14b_q4_est: 210
+    reported_benchmarks:
+      - model_name: "Qwen3.8-27B"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 59
+        evidence_tier: "independent"
+        source_ids: ["src-26"]
+      - model_name: "14B Q4 Baseline"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 210
+        evidence_tier: "independent"
+        source_ids: ["src-26"]
+    verdict: "Unmatched single-card speed at MSRP (~$1,999); poor value when scalped above $3,500. Holds 27-32B Q4/Q6 + long context."
+    caveats:
+      - "Consumer Blackwell SM120 lacks TMEM and runs FlashAttention-2 (not FlashAttention-4)."
+      - "Requires 1200 W ATX 3.1 PSU with native 12V-2x6 cable for sustained 24/7 inference."
+      - "Late-2026 street scalping pushed listings to $4,500-$4,900."
+    observed_at: "2026-11-30"
+    source_ids: ["src-9", "src-26", "src-92", "src-160"]
+
+  - id: "rtx-5060-ti-16gb"
+    name: "NVIDIA RTX 5060 Ti 16 GB"
+    vendor: "NVIDIA"
+    category: "discrete_gpu"
+    role_badge: "#1 Budget Blackwell Entry"
+    memory_gb: 16
+    memory_type: "GDDR7"
+    bandwidth_gb_s: 448
+    fp8_native: true
+    fp4_native: true
+    tdp_watts: 180
+    msrp_usd: 429
+    street_usd_low: 550
+    street_usd_high: 650
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 650
+    tok_s_14b_q4_est: 53
+    reported_benchmarks:
+      - model_name: "Gemma 4 14B"
+        engine: "llama.cpp"
+        quant: "Q5"
+        decode_tok_s: 45
+        evidence_tier: "community"
+        notes: "Estimated 40-50 tok/s range."
+        source_ids: ["src-26"]
+    verdict: "Lowest-priced modern 16 GB NVIDIA card with native FP4/FP8 and low 180 W draw; ideal for single-user 8-14B models (and tight 27B GSQ-RCO IQ3_S fits)."
+    caveats:
+      - "Half the memory bandwidth of RTX 5070 Ti (448 vs 896 GB/s)."
+    observed_at: "2026-11-30"
+    source_ids: ["src-9", "src-26"]
+
+  - id: "rtx-5070-ti"
+    name: "NVIDIA RTX 5070 Ti"
+    vendor: "NVIDIA"
+    category: "discrete_gpu"
+    role_badge: "#1 Mid-High Speed/Dollar"
+    memory_gb: 16
+    memory_type: "GDDR7"
+    bandwidth_gb_s: 896
+    fp8_native: true
+    fp4_native: true
+    tdp_watts: 300
+    msrp_usd: 749
+    street_usd_low: 950
+    street_usd_high: 1050
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 750
+    tok_s_14b_q4_est: 105
+    reported_benchmarks:
+      - model_name: "7B Q4 Baseline"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 177
+        evidence_tier: "community"
+        source_ids: ["src-9"]
+    verdict: "Doubles RTX 5060 Ti bandwidth for fast 14B and tight 27B Q3/EXL3 runs; better value than RTX 5080 ($999 MSRP, only +7% bandwidth at 960 GB/s)."
+    caveats:
+      - "Still capped at 16 GB VRAM—27B dense models require aggressive 3.5-4.0 bpw quants or DRAM embeddings."
+    observed_at: "2026-11-30"
+    source_ids: ["src-9", "src-26"]
+
+  - id: "radeon-ai-pro-r9700"
+    name: "AMD Radeon AI PRO R9700"
+    vendor: "AMD"
+    category: "discrete_gpu"
+    role_badge: "#1 New Sub-$1.5K 32 GB"
+    memory_gb: 32
+    memory_type: "GDDR6 ECC (Linux)"
+    bandwidth_gb_s: 640
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 300
+    msrp_usd: 1299
+    street_usd_low: 1599
+    street_usd_high: 2708
+    ecosystem: "rocm"
+    software_tier: "tier_2"
+    recommended_psu_watts: 750
+    tok_s_14b_q4_est: 75
+    reported_benchmarks:
+      - model_name: "14B Q4 Baseline"
+        engine: "llama.cpp (Vulkan/ROCm)"
+        quant: "Q4"
+        decode_tok_s: 75
+        evidence_tier: "independent"
+        source_ids: ["src-26", "src-88"]
+    verdict: "Near MSRP ($1,299-$1,599), beats inflated used RTX 3090s on capacity (32 GB ECC) and power efficiency; solid Linux ROCm 10.1 & Vulkan support."
+    caveats:
+      - "Official Windows ROCm remains limited; use Linux ROCm 10.1 or Vulkan."
+      - "No native FP4 (INT4 supported); November eBay scalping averaged $2,708."
+    observed_at: "2026-11-30"
+    source_ids: ["src-26", "src-88"]
+
+  - id: "arc-pro-b70"
+    name: "Intel Arc Pro B70"
+    vendor: "Intel"
+    category: "discrete_gpu"
+    role_badge: "#1 Capacity-Per-Dollar New"
+    memory_gb: 32
+    memory_type: "GDDR6"
+    bandwidth_gb_s: 608
+    fp8_native: false
+    fp4_native: false
+    tdp_watts: 230
+    msrp_usd: 949
+    street_usd_low: 949
+    street_usd_high: 1099
+    ecosystem: "sycl"
+    software_tier: "tier_3"
+    recommended_psu_watts: 650
+    tok_s_14b_q4_est: 71
+    reported_benchmarks:
+      - model_name: "Qwen3.8-27B (4x B60 cluster)"
+        engine: "vLLM-XPU / SYCL"
+        quant: "Q4"
+        decode_tok_s: 93
+        evidence_tier: "community"
+        notes: "4x Arc Pro B60 (24 GB) measured 93 tok/s single-stream / 685 tok/s aggregate."
+        source_ids: ["src-26", "src-93"]
+    verdict: "Cheapest brand-new 32 GB card at just 230 W; compelling VRAM-per-dollar if you are comfortable with SYCL, Vulkan, and Intel vLLM-XPU."
+    caveats:
+      - "Lacks CUDA-only engines (ExLlamaV3, Humming, TensorRT-LLM) and native FP8/FP4."
+    observed_at: "2026-11-30"
+    source_ids: ["src-26", "src-93"]
+
+  - id: "rtx-3090-used"
+    name: "NVIDIA RTX 3090 (Used)"
+    vendor: "NVIDIA"
+    category: "discrete_gpu"
+    role_badge: "#1 Used 24 GB Liquid Market"
+    memory_gb: 24
+    memory_type: "GDDR6X"
+    bandwidth_gb_s: 936
+    fp8_native: false
+    fp4_native: false
+    tdp_watts: 350
+    msrp_usd: null
+    street_usd_low: 1400
+    street_usd_high: 1550
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 850
+    tok_s_14b_q4_est: 110
+    reported_benchmarks:
+      - model_name: "Qwen3.8-Flash-Next (with 64 GB RAM + Gen4 SSD)"
+        engine: "Magnitude"
+        quant: "2-bit + spec dec"
+        decode_tok_s: 41
+        evidence_tier: "vendor"
+        notes: "Vendor-reported steady-state ceiling; topic switches trigger SSD cache misses."
+        source_ids: ["src-3", "src-111"]
+    verdict: "Once unbeatable at $700; late-2026 inflation ($1,400-$1,550) weakens single-card value vs new 32 GB R9700/B70, though dual-3090 (48 GB) still anchors budget CUDA rigs."
+    caveats:
+      - "Pre-FP8 / pre-FP4 Ampere silicon; high 350 W draw (power-limit to 250-300 W for multi-GPU)."
+      - "Buying used carries thermal-pad aging and zero warranty."
+    observed_at: "2026-11-30"
+    source_ids: ["src-10", "src-11", "src-26", "src-95"]
+
+  - id: "rx-9070-xt"
+    name: "AMD Radeon RX 9070 XT"
+    vendor: "AMD"
+    category: "discrete_gpu"
+    role_badge: "#1 Mainstream AMD 16 GB"
+    memory_gb: 16
+    memory_type: "GDDR6"
+    bandwidth_gb_s: 640
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 304
+    msrp_usd: 599
+    street_usd_low: 599
+    street_usd_high: 720
+    ecosystem: "rocm"
+    software_tier: "tier_2"
+    recommended_psu_watts: 750
+    tok_s_14b_q4_est: 75
+    reported_benchmarks: []
+    verdict: "Faster bandwidth than RTX 5060 Ti 16 GB (640 vs 448 GB/s) with official Linux ROCm 10.1 and vLLM support; trails RTX 5070 Ti on bandwidth and CUDA parity."
+    caveats:
+      - "Use Linux ROCm 10.1 or Vulkan (Windows ROCm unsupported on RX 9000)."
+    observed_at: "2026-11-30"
+    source_ids: ["src-26", "src-88", "src-90"]
+
+  - id: "rtx-3060-12gb"
+    name: "NVIDIA RTX 3060 12 GB (Used)"
+    vendor: "NVIDIA"
+    category: "discrete_gpu"
+    role_badge: "#1 Ultra-Budget Entry"
+    memory_gb: 12
+    memory_type: "GDDR6"
+    bandwidth_gb_s: 360
+    fp8_native: false
+    fp4_native: false
+    tdp_watts: 170
+    msrp_usd: null
+    street_usd_low: 280
+    street_usd_high: 350
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 550
+    tok_s_14b_q4_est: 42
+    reported_benchmarks:
+      - model_name: "7B Q4 Baseline"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 76
+        evidence_tier: "community"
+        source_ids: ["src-9"]
+    verdict: "Best drop-in desktop VRAM-per-dollar for 7B-12B local models; largely insulated from RTX 3090/5090 price inflation."
+    caveats:
+      - "12 GB ceiling limits 27B models without heavy offload or sub-3-bit quants."
+    observed_at: "2026-11-30"
+    source_ids: ["src-9", "src-10"]
+
+  - id: "amd-mi50-32gb"
+    name: "AMD Instinct MI50 32 GB (Used)"
+    vendor: "AMD"
+    category: "legacy_trap"
+    role_badge: "Hobbyist Trap — Avoid for Plug-and-Play"
+    memory_gb: 32
+    memory_type: "HBM2"
+    bandwidth_gb_s: 1024
+    fp8_native: false
+    fp4_native: false
+    tdp_watts: 300
+    msrp_usd: null
+    street_usd_low: 600
+    street_usd_high: 830
+    ecosystem: "rocm"
+    software_tier: "unsupported"
+    recommended_psu_watts: 850
+    reported_benchmarks:
+      - model_name: "Qwen3.8-27B"
+        engine: "llama.cpp (Vulkan/community)"
+        quant: "Q4"
+        decode_tok_s: 23
+        evidence_tier: "independent"
+        notes: "20-25 tok/s decode; 4.2-5.2x slower prefill than Radeon R9700."
+        source_ids: ["src-87"]
+    verdict: "Looks tempting on HBM2 specs, but AMD dropped MI50 from ROCm 7/10; requires custom blower shrouds and suffers 4-5x slower prefill."
+    caveats:
+      - "Dropped from official ROCm 7/10; Vulkan or community forks only."
+      - "Passive server heatsink requires 3D-printed shroud and loud blower fan."
+    observed_at: "2026-11-30"
+    source_ids: ["src-11", "src-87", "src-98"]
+
+  - id: "rtx-pro-6000-blackwell"
+    name: "NVIDIA RTX PRO 6000 Blackwell"
+    vendor: "NVIDIA"
+    category: "workstation_gpu"
+    role_badge: "Single-Card Workstation Ceiling"
+    memory_gb: 96
+    memory_type: "GDDR7 ECC"
+    bandwidth_gb_s: 1792
+    fp8_native: true
+    fp4_native: true
+    tdp_watts: 600
+    msrp_usd: 16000
+    street_usd_low: 15500
+    street_usd_high: 16500
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 1200
+    reported_benchmarks: []
+    verdict: "Primary single-card option for 70B dense at Q8 or 120B MoEs (gpt-oss-120b, Mistral Small 4, Nemotron 3.5 Super) at full GPU bandwidth."
+    caveats:
+      - "Workstation SM120 still lacks datacenter SM100 TMEM (runs FA2, not FA4)."
+      - "Available in 600 W standard or 300 W Max-Q variants."
+    observed_at: "2026-11-30"
+    source_ids: ["src-26", "src-160"]
+
+  # ================= UNIFIED-MEMORY AI DESKTOPS (64-512 GB) =================
+  - id: "strix-halo-395-128gb"
+    name: "AMD Ryzen AI Max+ 395 'Strix Halo' (128 GB)"
+    vendor: "AMD"
+    category: "unified_desktop"
+    role_badge: "#1 Best Overall 128 GB Price/Performance"
+    memory_gb: 128
+    memory_type: "Unified LPDDR5X"
+    bandwidth_gb_s: 256
+    measured_bandwidth_gb_s: 239
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 140
+    msrp_usd: 3900
+    street_usd_low: 3800
+    street_usd_high: 4000
+    ecosystem: "rocm"
+    software_tier: "tier_2"
+    reported_benchmarks:
+      - model_name: "Qwen3.8-Flash-Next (94 GB Q4)"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 26.6
+        prefill_seconds_133k: 486
+        evidence_tier: "independent"
+        source_ids: ["src-85"]
+      - model_name: "Qwen3.8-Flash-Next (94 GB Q4)"
+        engine: "Hallogen (AMD optimized)"
+        quant: "Q4"
+        decode_tok_s: 51.0
+        prefill_seconds_133k: 71
+        evidence_tier: "independent"
+        source_ids: ["src-85"]
+    verdict: "Unbeatable 128 GB value (~$3,000 less than DGX Spark); AMD's Hallogen stack nearly doubles decode to 51 tok/s and cuts 133K prefill to 71s."
+    caveats:
+      - "Requires Hallogen or ROCm 10.1 (gfx1151, Ubuntu 24.04.4 HWE 6.17 / 26.04) to avoid slow baseline llama.cpp prefill."
+      - "OCuLink models (e.g., GMKtec EVO-X3) allow adding an external GPU later."
+    observed_at: "2026-11-30"
+    source_ids: ["src-85", "src-90"]
+
+  - id: "mac-mini-m5-pro-64gb"
+    name: "Apple Mac mini M5 Pro (64 GB)"
+    vendor: "Apple"
+    category: "unified_desktop"
+    role_badge: "Lowest-Cost 64 GB Unified Entry"
+    memory_gb: 64
+    memory_type: "Unified"
+    bandwidth_gb_s: 307
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 90
+    msrp_usd: 2599
+    street_usd_low: 2599
+    street_usd_high: 2799
+    ecosystem: "metal"
+    software_tier: "tier_1"
+    reported_benchmarks:
+      - model_name: "Qwen3.8-Flash-Next (48 GB variant test)"
+        engine: "Magnitude"
+        quant: "2-bit + spec dec"
+        decode_tok_s: 54
+        evidence_tier: "vendor"
+        notes: "Magnitude vendor claim on 48 GB M5 Pro using NVMe streaming."
+        source_ids: ["src-3"]
+    verdict: "Lowest-cost quiet Apple Silicon box capable of holding 30B Q8 or 70B Q4 checkpoints comfortably in unified memory."
+    caveats:
+      - "Plain MLX slows sharply with >1 concurrent user; use oMLX for batching."
+    observed_at: "2026-11-30"
+    source_ids: ["src-3", "src-86"]
+
+  - id: "mac-studio-m5-max-128gb"
+    name: "Apple Mac Studio M5 Max (128 GB)"
+    vendor: "Apple"
+    category: "unified_desktop"
+    role_badge: "Fastest Single-User 128 GB Bandwidth"
+    memory_gb: 128
+    memory_type: "Unified"
+    bandwidth_gb_s: 614
+    measured_bandwidth_gb_s: 502
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 180
+    msrp_usd: 5099
+    street_usd_low: 5099
+    street_usd_high: 5199
+    ecosystem: "metal"
+    software_tier: "tier_1"
+    reported_benchmarks:
+      - model_name: "Qwen3.8-Flash-Next (94 GB Q4)"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 47.7
+        prefill_seconds_133k: 162
+        evidence_tier: "independent"
+        notes: "MLX/oMLX is faster still on single-user decode."
+        source_ids: ["src-41", "src-85"]
+    verdict: "Silent, plug-and-play #1 single-user decode in the 128 GB tier with M5 Neural Accelerator prefill gains."
+    caveats:
+      - "Same 128 GB ceiling as outgoing M4 Max (546 GB/s); look for discounted M4 Max if capacity-per-dollar beats prefill speed."
+      - "No native NVFP4 Metal matmul; use MLX-DWQ / 6-8 bit affine or MXFP4."
+    observed_at: "2026-11-30"
+    source_ids: ["src-41", "src-85", "src-86"]
+
+  - id: "mac-studio-m5-ultra-256gb"
+    name: "Apple Mac Studio M5 Ultra (256 GB)"
+    vendor: "Apple"
+    category: "unified_desktop"
+    role_badge: "Best Local Frontier Sweet Spot"
+    memory_gb: 256
+    memory_type: "Unified"
+    bandwidth_gb_s: 1200
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 480
+    msrp_usd: 9499
+    street_usd_low: 9499
+    street_usd_high: 10799
+    ecosystem: "metal"
+    software_tier: "tier_1"
+    reported_benchmarks:
+      - model_name: "Qwen3.8-Flash-Next"
+        engine: "oMLX"
+        quant: "4-bit"
+        decode_tok_s: 108
+        evidence_tier: "independent"
+        source_ids: ["src-41", "src-42"]
+      - model_name: "GLM-5.3-Flash (320B)"
+        engine: "oMLX"
+        quant: "4-bit"
+        decode_tok_s: 41
+        evidence_tier: "independent"
+        source_ids: ["src-41", "src-42"]
+    verdict: "1.2 TB/s unified bandwidth in a quiet 480 W box; runs Qwen3.8-Flash-Next (108 tok/s), DeepSeek-V4-Flash, and GLM-5.3-Flash (41 tok/s) entirely in RAM."
+    caveats:
+      - "High upfront price ($9.5K-$10.8K); six 120 Gbps Thunderbolt 5 ports allow multi-Studio clustering."
+    observed_at: "2026-11-30"
+    source_ids: ["src-41", "src-42", "src-102"]
+
+  - id: "mac-studio-m5-ultra-512gb"
+    name: "Apple Mac Studio M5 Ultra (512 GB)"
+    vendor: "Apple"
+    category: "unified_desktop"
+    role_badge: "Only Quiet Deskside 500B+ Frontier Box"
+    memory_gb: 512
+    memory_type: "Unified"
+    bandwidth_gb_s: 1200
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 480
+    msrp_usd: 22299
+    street_usd_low: 22299
+    street_usd_high: 22299
+    ecosystem: "metal"
+    software_tier: "tier_1"
+    reported_benchmarks: []
+    verdict: "Only quiet deskside workstation able to keep full 3-4 bit GLM-5.3 (753B) or DeepSeek-V4.1-Flash (552B) completely resident in RAM."
+    caveats:
+      - "Extreme $22,299 price tag makes sense mainly for specialized sovereign/offline frontier teams."
+    observed_at: "2026-11-30"
+    source_ids: ["src-41", "src-102"]
+
+  - id: "dgx-spark-gb10-128gb"
+    name: "NVIDIA DGX Spark / Dell Pro Max GB10 (128 GB)"
+    vendor: "NVIDIA"
+    category: "unified_desktop"
+    role_badge: "Best Unified CUDA & Multi-Agent Concurrency"
+    memory_gb: 128
+    memory_type: "Unified LPDDR5X"
+    bandwidth_gb_s: 273
+    measured_bandwidth_gb_s: 240
+    fp8_native: true
+    fp4_native: true
+    tdp_watts: 170
+    msrp_usd: 4999
+    street_usd_low: 7000
+    street_usd_high: 8000
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    reported_benchmarks:
+      - model_name: "Qwen3.8-Flash-Next (94 GB Q4)"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 29.0
+        prefill_seconds_133k: 168
+        evidence_tier: "independent"
+        source_ids: ["src-85"]
+      - model_name: "Qwen3.8-Flash-Next (94 GB)"
+        engine: "TensorFold"
+        quant: "NVFP4"
+        decode_tok_s: 97.4
+        prefill_seconds_133k: 67
+        evidence_tier: "independent"
+        notes: "Single-user TensorFold peak (63-112 tok/s range); scales cleanly to 8 concurrent users."
+        source_ids: ["src-26", "src-85"]
+    verdict: "Pick over Strix Halo/Mac Studio when native Blackwell NVFP4, CUDA/vLLM parity, 67s 133K prefill, or 8-agent concurrency matter more than single-user bandwidth."
+    caveats:
+      - "Single short M.2 slot caps internal NVMe storage near 4 TB."
+      - "128 GB street pricing ($7K-$8K) is ~$3K higher than Strix Halo 395."
+    observed_at: "2026-11-30"
+    source_ids: ["src-26", "src-85", "src-103"]
+
+  - id: "beelink-strix-point-128gb"
+    name: "Beelink Strix Point (128 GB RAM Kit)"
+    vendor: "Beelink"
+    category: "unified_desktop"
+    role_badge: "Lowest-Cost 128 GB Entry (Slow Bandwidth)"
+    memory_gb: 128
+    memory_type: "DDR5 SO-DIMM"
+    bandwidth_gb_s: 81
+    measured_bandwidth_gb_s: 81
+    fp8_native: false
+    fp4_native: false
+    tdp_watts: 65
+    msrp_usd: 3000
+    street_usd_low: 2900
+    street_usd_high: 3100
+    ecosystem: "rocm"
+    software_tier: "tier_2"
+    reported_benchmarks:
+      - model_name: "Qwen3.8-Flash-Next (94 GB Q4)"
+        engine: "llama.cpp"
+        quant: "Q4"
+        decode_tok_s: 10.6
+        prefill_seconds_133k: 1608
+        evidence_tier: "independent"
+        source_ids: ["src-85"]
+    verdict: "Fits 94 GB MoE models at ~$3,000, but 81 GB/s bandwidth caps MoE decode at 10.6 tok/s, 27B dense at 4 tok/s, and 133K prefill at 26.8 minutes."
+    caveats:
+      - "No Hallogen stack support; spending ~$900 more for Strix Halo 395 gives ~5x faster decode and 22x faster prefill."
+    observed_at: "2026-11-30"
+    source_ids: ["src-85"]

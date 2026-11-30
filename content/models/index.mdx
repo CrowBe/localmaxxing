@@ -1,0 +1,83 @@
+---
+title: "Open-Weight Models Across Size Classes"
+description: "Top 5 ranked open-weight models across five hardware memory tiers (<=4B to >180B), with active parameters, licenses, benchmarks, and caveats."
+section: "models"
+last_verified: "2026-11-30"
+---
+
+# Top 5 Open-Weight Models Across Size Classes
+
+Selecting a local model in late 2026 is no longer a straightforward climb up the parameter ladder. Independent evaluations from Artificial Analysis alongside vendor model cards show a sharp divergence between **prose and arena preference**, **agentic coding and tool execution**, and **factual non-hallucination**, complicated by a widening licensing gap where flagship releases increasingly attach custom commercial thresholds or regional carve-outs rather than plain Apache 2.0 or MIT terms [12].
+
+## Class 1: Tiny and Edge Models (≤4B Parameters)
+
+Tiny models target smartphones, 8 GB CPU-only laptops, background agent routers, and in-browser WebGPU tabs [16]. Quality-per-parameter has shifted sharply since 2024: a modern 4B model handles tool calling and structured extraction better than 2024-era 13B checkpoints, and Google's published figures place **Gemma 4 E4B** ahead of the prior generation's Gemma 3 27B on both MMLU-Pro (69.4% vs. 67.6%) and Tau2 (42.2% vs. 16.2%) [16].
+
+| Rank | Model | Params (Total / Active) | Native Context | Modalities | License | Standout Strengths & Reported Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Gemma 4 E4B** (Google) | 4.5B effective | 128K | Text, Image, Audio | Apache 2.0 | Top multimodal edge generalist; Google reports 69.4% MMLU-Pro, 42.2% Tau2, and native function calling [16]. |
+| **2** | **Qwen3.5-4B** (Alibaba) | 4.7B dense | 262K | Text, Image, Video | Apache 2.0 | Top tiny agentic and long-document model; Qwen reports 79.9 TAU2-Bench, 50.3 BFCL-V4, and low KV-cache growth [16]. |
+| **3** | **Phi-4-mini-instruct** (Microsoft) | 3.8B dense | 128K | Text | MIT | Strong math and logic density for CPU laptops (~3 GB at Q4); dedicated function-calling format [16]. |
+| **4** | **Granite 4.2 3B** (IBM) | 3.7B dense | 128K (512K ext.) | Text | Apache 2.0 | Enterprise tool-calling specialist that reasons before tool calls; IBM reports 52.41 BFCL v4 and 50.99 tau3-bench [16]. |
+| **5** | **SmolLM3-3B** (Hugging Face) | 3.1B dense | 64K (128K YaRN) | Text | Apache 2.0 | Leading fully open checkpoint (weights, data mixtures, and training details published); XML or Pythonic tool calls [16]. |
+
+**Notable specialists:** Gemma 4 E2B (2.3B effective, vision/audio), Qwen3.5-0.8B and LFM2.5-1.2B (under 1 GB at 4-bit; Qwen3.5-0.8B restricts growing KV cache to 6/24 layers for 1.6 GB at 128K), Nemotron 3 Nano 4B (262K, English-only), MiniCPM5-2B, and Microsoft's **BitNet b1.58 2B4T** (2.4B native ternary MIT checkpoint capped at 4K context running on CPUs at 29 ms/token with ~12x lower energy than FP16) [16, 23].
+
+## Class 2: Small and Mid-Range Single-GPU Models (7B–15B Parameters)
+
+Models between 7B and 15B parameters are the comfortable fit for 8–16 GB discrete GPUs (RTX 5060 Ti 16 GB, RTX 5070 Ti, RX 9070 XT) and 16 GB unified-memory laptops once long-context KV cache is budgeted [16]. Architectural KV-cache efficiency is a major differentiator for RAG workflows: **Qwen3.5-9B** maintains a growing KV cache in only 8 of its 32 layers, consuming just **4.3 GB** for a 128K-token conversation compared to **18.3 GB** for Ministral 3 8B and **21.5 GB** for Granite 4.2 8B [16].
+
+| Rank | Model | Params (Total / Active) | Native Context | Modalities | License | Standout Strengths & Reported Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Gemma 4 12B** (Google) | 12.0B dense | 256K | Text, Image, Audio | Apache 2.0 | Strongest generalist under 15B; Google reports 77.2% MMLU-Pro and 69.0% Tau2; runs smoothly on 16 GB GPUs [16]. |
+| **2** | **Ministral 3 14B** (Mistral) | 13.9B dense | 256K | Text, Image | Apache 2.0 | EU-sovereign multimodal workhorse; Mistral compares its capability to the larger 24B Mistral Small 3.2 [13]. |
+| **3** | **Qwen3.5-9B** (Alibaba) | 9.7B dense | 262K | Text, Image, Video | Apache 2.0 | Best long-context memory efficiency (4.3 GB KV at 128K); Qwen reports 82.5 MMLU-Pro, 91.5 IFEval, and 66.1 BFCL-V4 [16]. |
+| **4** | **Granite 4.2 8B** (IBM) | 8.8B dense | 128K (512K ext.) | Text | Apache 2.0 | Predictable dense text-only enterprise agent; IBM reports 66.34 tau3-bench and strong German/multilingual support [13]. |
+| **5** | **Phi-4 14B** (Microsoft) | 14.0B dense | Model-dependent | Text | MIT | Mature math/logic specialist (~10–12 GB at Q4), though trailing 2026 peers on Chatbot Arena (1,256 Elo) [17]. |
+
+**Runners-up:** Ministral 3 8B (fits 12 GB in FP8), Qwen3 8B/14B, DeepSeek-R1-Distill-14B (MIT), LFM2.5-8B-A1B (1.5B active MoE for rapid CPU decode), and Swiss AI's Apertus 1.5 8B (Apache 2.0 with open training data) [13].
+
+## Class 3: Workstation Sweet Spot (20B–35B Dense and Compact MoE)
+
+The core enthusiast tier of late-2026 local AI—fitting inside a single 24–32 GB GPU (RTX 5090, used RTX 4090/3090, Radeon AI PRO R9700, Intel Arc Pro B70) or a 32–48 GB Apple Silicon Mac [1]. Practitioners face a clean three-way specialization: **Qwen3.8-27B** leads dense coding, analytical rigor, and factual reliability; **Inkling 2 Mini** loops its middle layers three times per token to lead long-horizon agentic coding and search at far lower active compute; and **Gemma 4 31B** leads human prose preference on Chatbot Arena [1, 2].
+
+| Rank | Model | Params (Total / Active) | Native Context | Modalities | License | Standout Strengths & Reported Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Qwen3.8-27B** (Alibaba) | 27.0B dense | 262K (1M YaRN) | Text, Image | Apache 2.0 | Best dense single-GPU coder and analyst; 48/64 linear-attn layers; 20.1 AA Index v5.0, 71.4% non-hallucination, Qwen reports 61.7% SWE-bench Pro, 73.0% Terminal-Bench 2.1, 90.3% LiveCodeBench v6, 90.5% GPQA-D [1]. |
+| **2** | **Inkling 2 Mini** (Thinking Machines) | 26.4B / 3.4B (5.4B eff. looped) | 1M | Text, Image | Apache 2.0 | Looped MoE (middle 12 layers run 3x = 48 passes, ~20 GB NVFP4+MXFP8); ties Qwen3.8-27B on AA Index (20.1); vendor card leads SWE-bench Verified (79.2%), SWE-bench Pro v2 Hard (77.9%), DeepSWE v1.1 (48.2%), BrowseComp (79.0%) [1, 2]. |
+| **3** | **Gemma 4 31B** (Google) | 30.7B dense | 256K | Text, Image | Apache 2.0 | Best prose and human-friendly writing; 1,452 Arena Elo and 85.2 MMLU-Pro, though weaker on agentic coding (46.1% SWE-bench Verified) [2]. |
+| **4** | **Gemma 4 26B-A4B** (Google) | 25.2B / 3.8B MoE | 256K | Text, Image | Apache 2.0 | High-speed local chat and multimodal MoE; 1,438 Arena Elo while decoding near 4B speeds [13]. |
+| **5** | **Muse Glimmer 30B** (Meta) | 30.0B dense | ~128K (verify card) | Text, Image | Apache 2.0 + usage policy | Concise generalist built for 24 GB GPUs (~17 GB at Q4); 76.0% SWE-bench Verified and 75.5% MCP Atlas, avoiding overthinking loops [2]. |
+
+**Key caveats:**
+- **Inkling 2 Mini:** Layer looping does not expand stored world knowledge—trails Qwen3.8-27B on factual reliability (63.4% vs. 71.4% AA-Omniscience non-hallucination), MultiChallenge (50.0%), and non-English quality, and can take destructive file actions if left unsandboxed [1].
+- **Qwen3.8-27B:** Community testers note stiffer prose and occasional overthinking on simple prompts compared to Gemma 4 [15].
+- **Runners-up:** Qwen3.6-35B-A3B (73.4% SWE-bench Verified, 83.7 VideoMMU), Devstral Small 2 24B, Nemotron 3 Nano / 3.5 Lightning (30B-A3B), gpt-oss-20b (~11.3 GB MXFP4, ~239 tok/s est. on RTX 4090), and Granite 4.2 30B [13].
+
+## Class 4: Medium Prosumer and Unified-Memory Models (40B–180B Parameters)
+
+At 64–128 GB of memory—typical of Mac Studio M5 Max/Ultra, AMD Strix Halo 128 GB, NVIDIA DGX Spark, a 96 GB RTX PRO 6000, dual 24–32 GB GPUs, or NVMe/RAM MoE streaming—ultra-sparse MoEs have displaced older 70B dense checkpoints [13].
+
+| Rank | Model | Params (Total / Active) | Native Context | Modalities | License | Standout Strengths & Reported Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Qwen3.8-Flash-Next** (Alibaba) | 180B / 6B active | 262K (1M YaRN) | Text, Image, Video | Qwen Community 1.0 | Qwen4 architecture preview (3:1 Gated DeltaNet + Sparse Attn); vendor reports 62.5% SWE-bench Pro, 91.9% LiveCodeBench v6, 73.9% CoWorkBench; **caveat: custom non-Apache license** [4]. |
+| **2** | **Nemotron 3.5 Super VL** (NVIDIA) | 124.5B / 12B MoE | 256K+ (512K eval) | Text, Image | OpenMDW-1.1 | Strongest permissive 120B multimodal agent; 999 AA-Briefcase v1.1, 71.1% SWE-bench Verified, 78.9% BrowseComp; native NVFP4 for DGX Spark [2]. |
+| **3** | **Mistral Small 4** (Mistral AI) | 119B / 6.5B MoE | 256K | Text, Image | Apache 2.0 | EU-sovereign Apache 2.0 MoE (~70.8 GB NVFP4); outscores gpt-oss-120b on AA-Briefcase (243 vs. 0) and finishes Intelligence Index 3.8x faster [13, 40]. |
+| **4** | **gpt-oss-120b** (OpenAI) | 117B / 5.1B MoE | 128K | Text | Apache 2.0 | Reliable production baseline; ships natively in MXFP4 (~64 GB), fitting a single 80 GB GPU or 96 GB Mac Studio [27]. |
+| **5** | **Qwen3.5-122B-A10B** (Alibaba) | 122B / 10B MoE | 262K | Text, Image, Video | Apache 2.0 | Permissive Apache 2.0 alternative to Flash-Next; 1,416 Arena Elo and 500 AA-Briefcase v1.1 [16]. |
+
+**Notable alternatives:** Nemotron 3.5 Bolt (74B/9B MoE with a 24 GB quant, 912 AA-Briefcase), Poolside Laguna S 2.1 (118B/8B, 1M context, OpenMDW-1.1), Mistral Medium 3.5 (128B dense, Modified MIT), and Llama 4 Scout (109B/17B, 10M context; custom EU restriction) [13].
+
+## Class 5: Large and Frontier MoE Models (>180B Parameters)
+
+Once exclusive to 8xH200 clusters, frontier open models now run on 256–512 GB Mac Studio M5 Ultras, multi-channel EPYC servers, and SSD-streaming consumer rigs [3, 12].
+
+| Rank | Model | Params (Total / Active) | Native Context | Modalities | License | Standout Strengths & Reported Evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Kimi K3.1 Pro / Kimi K3** (Moonshot AI) | 2.8T / 104B MoE | 1M | Text, Image | Custom Kimi License | Overall frontier leader; 1,672 AA-Briefcase Elo, 88.3% Terminal-Bench 2.1, 81.2% FrontierSWE, 93.5% GPQA-D, 94.5% MCPMark-Verified (~1.56 TB weights) [12]. |
+| **2** | **DeepSeek-V4.1-Flash (1017)** (DeepSeek-AI) | 552B / 8B prefill, 16B decode | 1M | Text | MIT | Leading MIT frontier coder/agent; 1,570 AA-Briefcase Elo; model card reports 90.6% Terminal-Bench 2.1 and 74.2% DeepSWE v1.1 (~510 GB weights) [12]. |
+| **3** | **GLM-5.3-Flash & GLM-5.3** (Z.ai) | 320B/18B (Flash); 753B/32B (Full) | 1M | Text, Image | MIT (Flash); Custom (Full) | Most deployable frontier MIT model (1,477 Arena Elo, 50.2% HLE no-tools, 63.4% DeepSWE v1.1; fits 256 GB Mac at Q4); thinking mode cannot be disabled [19]. |
+| **4** | **Inkling 2 Small** (Thinking Machines) | 594B / 17B MoE | Undisclosed | Undisclosed | Apache 2.0 | Highest frontier factual discipline; 1,527 AA-Briefcase Elo and #1 AA-Omniscience non-hallucination (73%) under Apache 2.0 (~532 GB weights) [1]. |
+| **5** | **Tencent Hunyuan Hy4** (Tencent) | Undisclosed (Hy3: 295B/21B) | Undisclosed | Multimodal | Check per release | Joint top two on AA Intelligence Index and #1 AA-Omniscience Accuracy (50%), offset by an 11% non-hallucination rate [12]. |
+
+**Other widely self-hosted >180B releases:** DeepSeek-V4-Flash (284B/13B MIT, ~137–160 GB at Q4 for 256 GB Macs), Reflection Beam 1.0 (501B/23B Apache 2.0), MiniMax-M3 (428B/23B, 1M context, pure sparse softmax attention), Mistral Large 4 (~1T/50B, ~610 GB NVFP4, 72% non-hallucination), Meta Muse Spark Open (816B/42B), and NVIDIA Nemotron 3 Ultra (550B/55B) [12].

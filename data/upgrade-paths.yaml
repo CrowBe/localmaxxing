@@ -1,0 +1,86 @@
+upgrade_paths:
+  - id: "free-quant-kv-tuning"
+    title: "Zero-Cost Software & Quantization Tuning"
+    applies_to_tiers: ["edge_cpu", "entry_gpu", "workstation_gpu", "prosumer_unified", "frontier_workstation"]
+    cost_tier: "free_tuning"
+    estimated_cost_usd_low: 0
+    estimated_cost_usd_high: 0
+    what_to_change: "Switch to K8V4 or Q8_0 KV cache (and raise Ollama's 4K default context), enable Native MTP speculative decoding (+1.4-2.2x lossless), use GSQ-RCO IQ3_S or ExLlamaV3 4.0 bpw on tight 16 GB cards, and use Hallogen (Strix Halo), TensorFold (DGX Spark), or oMLX (Apple Silicon) instead of baseline llama.cpp."
+    expected_gain: "25-50% KV memory savings, 1.4-2.2x faster decode via MTP, or up to 2x decode / 7x prefill on unified desktops."
+    watch_outs:
+      - "Avoid plain 4-bit MLX affine on Macs (use -DWQ instead)."
+      - "Do not enable NVFP4 W4A4 expecting 2.5x single-user speed on RTX 5090 (BS=1 decode gain is only +2-10%)."
+    source_ids: ["src-6", "src-29", "src-81", "src-83", "src-85"]
+
+  - id: "ram-64-128gb-moe-unlock"
+    title: "Upgrade Host RAM to 64-128 GB DDR5 for Tiered MoE Offloading"
+    applies_to_tiers: ["entry_gpu", "workstation_gpu"]
+    cost_tier: "under_500"
+    estimated_cost_usd_low: 180
+    estimated_cost_usd_high: 450
+    what_to_change: "Upgrade desktop memory to 2x48 GB (96 GB) or 2x32 GB (64 GB) DDR5-6000 CL30 (best stability on AM5) to run 120B-180B MoEs like Qwen3.8-Flash-Next via Strata, Magnitude, or llama.cpp CPU-expert offload."
+    expected_gain: "Unlocks frontier-class sparse MoEs (125B-180B) on a 16-32 GB GPU at 40-88 tok/s steady-state RAM-expert speeds."
+    watch_outs:
+      - "2026 DRAM inflation pushed 64 GB RDIMMs up sharply; stick to 2-DIMM kits on consumer AM5 boards for memory stability."
+    source_ids: ["src-3", "src-8", "src-9", "src-104"]
+
+  - id: "gen5-nvme-ssd-streaming"
+    title: "Add 2-4 TB Gen4/Gen5 NVMe Drive for Model Library & Cold Expert Streaming"
+    applies_to_tiers: ["entry_gpu", "workstation_gpu", "prosumer_unified"]
+    cost_tier: "under_500"
+    estimated_cost_usd_low: 180
+    estimated_cost_usd_high: 450
+    what_to_change: "Install a dedicated 2-4 TB NVMe SSD (13 GB/s Gen5 like Crucial T705 if your board supports it) for checkpoint storage and cold MoE expert streaming."
+    expected_gain: "Eases the VRAM/RAM cache-hit residency margin needed for 40 tok/s streaming from 97.8% (Gen4 7 GB/s) down to 95.9% (Gen5 13 GB/s), plus cuts cold model load times in half."
+    watch_outs:
+      - "Verify your motherboard lane-sharing table so adding a second M.2 drive does not downgrade PCIEX16_2 to x4."
+    source_ids: ["src-104", "src-105", "src-111"]
+
+  - id: "budget-gpu-entry-12-16gb"
+    title: "Step Up from CPU-Only / 8 GB GPU to 12-16 GB Discrete VRAM"
+    applies_to_tiers: ["edge_cpu"]
+    cost_tier: "mid_upgrade"
+    estimated_cost_usd_low: 280
+    estimated_cost_usd_high: 1050
+    what_to_change: "Drop in a used RTX 3060 12 GB ($280-$350), new RTX 5060 Ti 16 GB ($429 MSRP / ~$618 street), RX 9070 XT ($599 MSRP, Linux), or RTX 5070 Ti 16 GB ($749 MSRP / ~$1,008 street)."
+    expected_gain: "Jumps from <=4B CPU models to full-speed Gemma 4 12B, Qwen3.5-9B (128K RAG), and tight Qwen3.8-27B (GSQ-RCO IQ3_S or EXL3) at 45-105 tok/s."
+    watch_outs:
+      - "Ensure a quality 650-750 W ATX 3.1 PSU with native 12V-2x6 connector for RTX 50-series cards."
+    source_ids: ["src-9", "src-26", "src-92"]
+
+  - id: "workstation-32gb-gpu-jump"
+    title: "Jump to 32 GB Single-Card VRAM (Workstation Sweet Spot)"
+    applies_to_tiers: ["entry_gpu"]
+    cost_tier: "mid_upgrade"
+    estimated_cost_usd_low: 949
+    estimated_cost_usd_high: 2200
+    what_to_change: "Upgrade to Intel Arc Pro B70 32 GB ($949 MSRP, SYCL/Vulkan), AMD Radeon AI PRO R9700 32 GB ($1,299 MSRP, Linux ROCm 10.1), or NVIDIA RTX 5090 32 GB ($1,999 MSRP—avoid >$3,500 scalper prices)."
+    expected_gain: "Runs Qwen3.8-27B, Inkling 2 Mini, and Gemma 4 31B at Q4-Q6 with 32K-128K context entirely in VRAM (~59-100+ tok/s on RTX 5090) instead of squeezing into 16 GB."
+    watch_outs:
+      - "Skip $1,400-$1,550 inflated used RTX 3090s unless you specifically need dual-card CUDA."
+      - "RTX 5090 requires a 1200 W Platinum ATX 3.1 PSU for sustained 24/7 inference."
+    source_ids: ["src-11", "src-26", "src-92"]
+
+  - id: "unified-128gb-platform-jump"
+    title: "Platform Jump to 128 GB Unified Memory (100B-180B MoEs)"
+    applies_to_tiers: ["entry_gpu", "workstation_gpu"]
+    cost_tier: "platform_jump"
+    estimated_cost_usd_low: 3800
+    estimated_cost_usd_high: 8000
+    what_to_change: "Move to AMD Strix Halo 395 128 GB (~$3,800-$4,000 + Hallogen), Apple Mac Studio M5 Max 128 GB ($5,099 + oMLX), or NVIDIA DGX Spark GB10 128 GB (~$7K-$8K + TensorFold for multi-agent CUDA)."
+    expected_gain: "Runs Qwen3.8-Flash-Next (180B MoE), Nemotron 3.5 Super VL (124B), Mistral Small 4 (119B), and gpt-oss-120b fully resident at 48-97 tok/s without SSD streaming stalls."
+    watch_outs:
+      - "Skip Beelink Strix Point 128 GB (~$3K): 81 GB/s bandwidth caps decode at 10.6 tok/s and lacks Hallogen."
+    source_ids: ["src-41", "src-85", "src-86"]
+
+  - id: "frontier-256gb-ultra-jump"
+    title: "Frontier Jump to 256-512 GB Mac Studio M5 Ultra (300B-550B MoEs)"
+    applies_to_tiers: ["prosumer_unified"]
+    cost_tier: "platform_jump"
+    estimated_cost_usd_low: 9499
+    estimated_cost_usd_high: 22299
+    what_to_change: "Step up to Mac Studio M5 Ultra 256 GB ($9,499-$10,799) or 512 GB ($22,299) at 1.2 TB/s unified memory bandwidth."
+    expected_gain: "Runs Qwen3.8-Flash-Next at 108 tok/s and frontier GLM-5.3-Flash (320B) at 41 tok/s in 256 GB, or full DeepSeek-V4.1-Flash (552B) / GLM-5.3 (753B) entirely in RAM at 512 GB."
+    watch_outs:
+      - "High upfront capex; only pays back purely on dollars against heavy $200+/mo subscriptions or multi-user team API spend—primary justification is privacy, zero rate limits, and offline frontier access."
+    source_ids: ["src-41", "src-42", "src-102"]

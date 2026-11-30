@@ -1,0 +1,201 @@
+stacks:
+  # ================= NVIDIA BLACKWELL CONSUMER (RTX 50xx) =================
+  - id: "blackwell-single-user"
+    platform: "nvidia_blackwell"
+    workload: "single_user_quality"
+    primary_engine: "ExLlamaV3 + TabbyAPI"
+    alternative_engine: "llama.cpp v1.0 (15-21% faster decode on size-matched GGUFs; broader architecture support)"
+    engine_tags: ["EXL3", "TabbyAPI", "llama.cpp"]
+    quant_recommendation: "EXL3 (4.0-5.0 bpw) or Unsloth Dynamic UD-Q4_K_XL / GSQ-RCO IQ3_S (16 GB fit)"
+    kv_cache_recommendation: "Q8_0 (ExLlamaV3/llama.cpp) or K8V4 above 32K context"
+    quant_tags: ["EXL3", "UD-Q4_K_XL", "GSQ-RCO", "K8V4"]
+    kernel_speculative_path: "FlashAttention-2 (SM120) + Native MTP Speculative Decoding (1.4-2.2x lossless speedup for ~0.5-2 GB extra VRAM)"
+    kernel_tags: ["FA2", "SM120", "MTP"]
+    watch_out: "Consumer Blackwell (SM120: RTX 5090/5070 Ti/5060 Ti, RTX PRO 6000) lacks datacenter TMEM and runs FlashAttention-2 only — FlashAttention-4 requires B200/B300 (SM100/103). Single-user BS=1 NVFP4 gains are small (+2-10%) compared to MTP."
+    launch_command: "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
+    source_ids: ["src-6", "src-46", "src-55", "src-160"]
+
+  - id: "blackwell-giant-moe"
+    platform: "nvidia_blackwell"
+    workload: "giant_moe_streaming"
+    primary_engine: "Strata (C++20/CUDA) or Magnitude (3-tier VRAM/RAM/NVMe)"
+    alternative_engine: "llama.cpp v1.0 (-ot CPU expert offload) or ik_llama.cpp"
+    engine_tags: ["Strata", "Magnitude", "llama.cpp"]
+    quant_recommendation: "GSQ-RCO GGUF (2.5-3.5 bpw) or native MXFP4/FP8 expert weights"
+    kv_cache_recommendation: "Hadamard 4-bit RAM KV (Strata) or K8V4 / TurboQuant"
+    quant_tags: ["GSQ-RCO", "MXFP4", "TurboQuant"]
+    kernel_speculative_path: "Native MTP Speculative Decoding + AVX-512 CPU expert fallback + Direct uncached NVMe I/O"
+    kernel_tags: ["MTP", "AVX-512", "NVMe-Direct"]
+    watch_out: "Sustaining 40 tok/s on SSD streaming requires >=97.8% VRAM/RAM hit rate on Gen4 NVMe (95.9% on Gen5); abrupt topic switches trigger temporary cache-miss stalls."
+    launch_command: "magnitude serve qwen3.8-flash-next"
+    source_ids: ["src-3", "src-8", "src-111"]
+
+  - id: "blackwell-multi-user"
+    platform: "nvidia_blackwell"
+    workload: "multi_user_agents"
+    primary_engine: "vLLM (V1) or SGLang (for branching agent trees)"
+    alternative_engine: "TensorRT-LLM v1.0+ (+8-16% throughput on fixed workloads)"
+    engine_tags: ["vLLM", "SGLang", "TRT-LLM"]
+    quant_recommendation: "NVFP4 (W4A4 for high-batch Blackwell throughput) or FP8 E4M3"
+    kv_cache_recommendation: "FP8 KV cache + LMCache prefix sharing"
+    quant_tags: ["NVFP4", "FP8", "LMCache"]
+    kernel_speculative_path: "Humming JIT GEMM (--linear-backend humming --moe-backend humming) + Native MTP / DFlash"
+    kernel_tags: ["Humming", "NVFP4-W4A4", "MTP/DFlash"]
+    watch_out: "Cap Tensor Parallelism at TP=2 on PCIe motherboards without NVLink (TP=4 loses 40-50% time to PCIe AllReduce). Use DP+EP for DeepSeek MLA models."
+    launch_command: "vllm serve nvidia/Nemotron-3.5-Super-VL-NVFP4 --linear-backend humming --moe-backend humming --kv-cache-dtype fp8 --enable-prefix-caching"
+    source_ids: ["src-5", "src-28", "src-105", "src-128"]
+
+  - id: "blackwell-quickstart"
+    platform: "nvidia_blackwell"
+    workload: "quickstart_coding"
+    primary_engine: "LM Studio (llmster daemon) or Ollama"
+    alternative_engine: "llama.cpp v1.0 llama-server"
+    engine_tags: ["LM Studio", "Ollama", "llama.cpp"]
+    quant_recommendation: "Unsloth UD-Q4_K_XL or GGUF Q4_K_M / Gemma 4 QAT GGUF"
+    kv_cache_recommendation: "Q8_0 (explicitly raise Ollama context past its 4K/32K defaults)"
+    quant_tags: ["UD-Q4_K_XL", "Q4_K_M", "Q8_0"]
+    kernel_speculative_path: "FlashAttention-2 + built-in MTP when supported"
+    kernel_tags: ["FA2", "MTP"]
+    watch_out: "Ollama silently defaults to 4K context under 24 GB VRAM (32K on 24-48 GB)—always set OLLAMA_CONTEXT_LENGTH explicitly for coding agents."
+    launch_command: "OLLAMA_CONTEXT_LENGTH=32768 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama run qwen3.8:27b"
+    source_ids: ["src-81", "src-117"]
+
+  # ================= NVIDIA AMPERE / ADA (RTX 30xx / 40xx) =================
+  - id: "ampere-ada-single-user"
+    platform: "nvidia_ampere_ada"
+    workload: "single_user_quality"
+    primary_engine: "ExLlamaV3 + TabbyAPI or llama.cpp v1.0"
+    alternative_engine: "ik_llama.cpp (IQK quants)"
+    engine_tags: ["EXL3", "llama.cpp", "ik_llama.cpp"]
+    quant_recommendation: "EXL3 (4.0-5.0 bpw) or Unsloth UD-Q4_K_XL / GSQ-RCO IQ3_S"
+    kv_cache_recommendation: "K8V4 or Q8_0 (avoid FP16 above 32K)"
+    quant_tags: ["EXL3", "UD-Q4_K_XL", "K8V4"]
+    kernel_speculative_path: "FlashAttention-2 + Native MTP speculation"
+    kernel_tags: ["FA2", "MTP"]
+    watch_out: "RTX 30xx (Ampere) lacks native FP8/FP4; RTX 40xx (Ada) supports native FP8 but not FP4. Avoid Unsloth _XL GGUFs if using ik_llama.cpp."
+    launch_command: "llama-server -m Qwen3.8-27B-IQ3_S.gguf -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
+    source_ids: ["src-26", "src-55", "src-60"]
+
+  - id: "ampere-ada-giant-moe"
+    platform: "nvidia_ampere_ada"
+    workload: "giant_moe_streaming"
+    primary_engine: "RustingStrata / Magnitude or llama.cpp RAM-expert offload"
+    alternative_engine: "ik_llama.cpp"
+    engine_tags: ["RustingStrata", "Magnitude", "llama.cpp"]
+    quant_recommendation: "GSQ-RCO GGUF or 2-4 bit MoE GGUF"
+    kv_cache_recommendation: "K8V4 or TurboQuant+ (TQ k8v4)"
+    quant_tags: ["GSQ-RCO", "K8V4", "TurboQuant"]
+    kernel_speculative_path: "Hybrid GPU attention + AVX-512 CPU / NVMe expert streaming + MTP"
+    kernel_tags: ["AVX-512", "MTP", "NVMe-Direct"]
+    watch_out: "Late-2026 upstream Strata patches regressed RTX 30/40 series speed—use RustingStrata or benchmark against llama.cpp RAM-expert offload. Power-limit dual RTX 3090s to 250-300 W."
+    launch_command: "llama-server -m Qwen3.8-Flash-Next-Q4_K_M.gguf -ngl 99 -ot '.ffn_.*_exps.=CPU' -c 32768 -fa on -ctk q8_0 -ctv q4_0"
+    source_ids: ["src-8", "src-61", "src-92"]
+
+  - id: "ampere-ada-multi-user"
+    platform: "nvidia_ampere_ada"
+    workload: "multi_user_agents"
+    primary_engine: "vLLM (V1) or SGLang"
+    alternative_engine: "TensorRT-LLM"
+    engine_tags: ["vLLM", "SGLang"]
+    quant_recommendation: "AWQ / AutoRound INT4 (Ampere) or FP8 E4M3 (Ada)"
+    kv_cache_recommendation: "FP8 KV (Ada) or FP16/TQ k8v4 (Ampere)"
+    quant_tags: ["AWQ-Marlin", "AutoRound", "FP8"]
+    kernel_speculative_path: "Marlin / Humming quantized GEMM kernels (up to 10.9x over default AWQ kernel)"
+    kernel_tags: ["Marlin", "Humming", "PagedAttention"]
+    watch_out: "GEMM kernel selection dwarfs AWQ vs GPTQ algorithm choice—verify Marlin or Humming is active in vLLM startup logs."
+    launch_command: "vllm serve <org/model-awq> --quantization awq_marlin --enable-prefix-caching"
+    source_ids: ["src-5", "src-71", "src-128"]
+
+  # ================= AMD RDNA4 / STRIX HALO (R9700 / RX 9070 / 395) =================
+  - id: "amd-single-user"
+    platform: "amd_rdna4_strix"
+    workload: "single_user_quality"
+    primary_engine: "Hallogen (Strix Halo 395) or llama.cpp v1.0 (ROCm 10.1 / Vulkan)"
+    alternative_engine: "LM Studio / Ollama (Vulkan on Windows, ROCm 10.1 on Linux)"
+    engine_tags: ["Hallogen", "llama.cpp", "ROCm 10.1", "Vulkan"]
+    quant_recommendation: "GGUF Q4_K_M / UD-Q4_K_XL / GSQ-RCO IQ3_S or native MXFP4"
+    kv_cache_recommendation: "K8V4 or Q8_0"
+    quant_tags: ["UD-Q4_K_XL", "MXFP4", "K8V4"]
+    kernel_speculative_path: "ROCm 10.1 (faster TTFT) or Vulkan/RADV (often slightly faster single-stream decode) + MTP"
+    kernel_tags: ["ROCm-10.1", "Vulkan", "Hallogen"]
+    watch_out: "Do NOT use ZLUDA (lost commercial funding; hobby-only). Official Windows ROCm omits RX 9000/R9700—use Linux ROCm 10.1 (Ubuntu 24.04.4 HWE 6.17 / 26.04) or Vulkan. On Strix Halo, Hallogen nearly doubles decode (51 vs 26.6 tok/s) and slashes 133K prefill from 8.1 min to 71s."
+    launch_command: "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
+    source_ids: ["src-85", "src-88", "src-90", "src-146"]
+
+  - id: "amd-multi-user"
+    platform: "amd_rdna4_strix"
+    workload: "multi_user_agents"
+    primary_engine: "vLLM (ROCm AITER/FlyDSL) or SGLang"
+    alternative_engine: "KTransformers (ROCm heterogeneous MoE)"
+    engine_tags: ["vLLM-ROCm", "SGLang", "KTransformers"]
+    quant_recommendation: "FP8 E4M3 (RDNA4 / CDNA3+) or MXFP4 (CDNA4)"
+    kv_cache_recommendation: "FP8 KV cache"
+    quant_tags: ["FP8", "MXFP4"]
+    kernel_speculative_path: "ROCm 10.1 + AITER / FlyDSL MonoKernels + EAGLE-3 (AMD Quark 0.13)"
+    kernel_tags: ["AITER", "FlyDSL", "Quark-EAGLE3"]
+    watch_out: "Linux is mandatory for serious AMD multi-user vLLM/ROCm serving."
+    launch_command: "vllm serve <org/model-fp8> --kv-cache-dtype fp8 --enable-prefix-caching"
+    source_ids: ["src-88", "src-128", "src-164"]
+
+  # ================= APPLE SILICON (M4/M5 PRO, MAX, ULTRA) =================
+  - id: "apple-single-user"
+    platform: "apple_silicon"
+    workload: "single_user_quality"
+    primary_engine: "oMLX / mlx-lm (Apple Silicon native)"
+    alternative_engine: "LM Studio (MLX backend) or llama.cpp v1.0 (Metal)"
+    engine_tags: ["oMLX", "mlx-lm", "LM Studio"]
+    quant_recommendation: "MLX 6-bit / 8-bit affine (when RAM permits), MLX -DWQ 4-bit, or MXFP4"
+    kv_cache_recommendation: "oMLX RAM/SSD KV cache or Q8_0"
+    quant_tags: ["MLX-DWQ", "MLX-6bit", "MXFP4"]
+    kernel_speculative_path: "Zero-copy unified-memory Metal kernels + M5 Neural Accelerator prefill"
+    kernel_tags: ["Metal", "MLX", "Neural-Accel"]
+    watch_out: "Plain 4-bit MLX affine has mediocre KLD (0.1132)—search specifically for -DWQ or mixed-precision builds at 4-bit. Avoid NVFP4 on Mac (no native Metal matmul)."
+    launch_command: "mlx_lm.server --model mlx-community/Qwen3.8-Flash-Next-4bit-DWQ --port 8080"
+    source_ids: ["src-41", "src-53", "src-54", "src-131"]
+
+  - id: "apple-multi-user"
+    platform: "apple_silicon"
+    workload: "multi_user_agents"
+    primary_engine: "oMLX (continuous batching + RAM/SSD KV cache)"
+    alternative_engine: "LM Studio llmster daemon or Magnitude (for >RAM MoEs)"
+    engine_tags: ["oMLX", "llmster", "Magnitude"]
+    quant_recommendation: "MLX -DWQ 4-bit or MXFP4 / MXFP8"
+    kv_cache_recommendation: "oMLX persistent SSD/RAM prefix KV cache"
+    quant_tags: ["MLX-DWQ", "MXFP8", "oMLX-KV"]
+    kernel_speculative_path: "oMLX continuous batching + Thunderbolt 5 clustering (exo / llama.cpp RPC for multi-Mac)"
+    kernel_tags: ["oMLX", "TB5-Cluster"]
+    watch_out: "Plain mlx-lm throughput degrades sharply past 1 concurrent agent—switch to oMLX or llmster for parallel coding agents."
+    launch_command: "omlx serve mlx-community/GLM-5.3-Flash-4bit-DWQ --port 8080"
+    source_ids: ["src-41", "src-102", "src-131"]
+
+  # ================= INTEL ARC PRO (B60 / B70) =================
+  - id: "intel-arc-single-user"
+    platform: "intel_arc_pro"
+    workload: "single_user_quality"
+    primary_engine: "llama.cpp v1.0 (SYCL / Vulkan) or Intel vLLM-XPU"
+    alternative_engine: "Ollama / LM Studio (Vulkan)"
+    engine_tags: ["llama.cpp-SYCL", "Vulkan", "vLLM-XPU"]
+    quant_recommendation: "GGUF Q4_K_M / UD-Q4_K_XL / INT8"
+    kv_cache_recommendation: "Q8_0 or K8V4"
+    quant_tags: ["Q4_K_M", "UD-Q4_K_XL", "K8V4"]
+    kernel_speculative_path: "SYCL / Vulkan compute + MTP speculation"
+    kernel_tags: ["SYCL", "Vulkan", "MTP"]
+    watch_out: "No CUDA-centric engines (ExLlamaV3, Humming, TensorRT-LLM) and no native FP8/FP4 listed on Arc Pro B70—stick to GGUF or Intel vLLM-XPU."
+    launch_command: "llama-server -m Qwen3.8-27B-Q4_K_M.gguf -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
+    source_ids: ["src-26", "src-93"]
+
+  # ================= CPU-ONLY / BROWSER WEBGPU =================
+  - id: "cpu-browser-quickstart"
+    platform: "cpu_browser"
+    workload: "quickstart_coding"
+    primary_engine: "llama.cpp v1.0 (AVX-512 / NEON) or LlamaWeb (Browser WebGPU)"
+    alternative_engine: "Ollama, bitnet.cpp (for BitNet b1.58 2B4T), or WebLLM / Transformers.js v4"
+    engine_tags: ["llama.cpp", "LlamaWeb", "bitnet.cpp"]
+    quant_recommendation: "GGUF Q4_K_M on <=4B models (Gemma 4 E4B, Qwen3.5-4B, Phi-4-mini) or native BitNet b1.58"
+    kv_cache_recommendation: "Q8_0 (hybrid-linear Qwen3.5-0.8B/4B keeps KV minimal)"
+    quant_tags: ["Q4_K_M", "BitNet-1.58"]
+    kernel_speculative_path: "AVX-512 CPU instructions (+40% offload boost on AMD AM5) or WebGPU shaders"
+    kernel_tags: ["AVX-512", "WebGPU"]
+    watch_out: "Even fully populated 12-channel EPYC servers top out at 4.2-6.2 tok/s on 300-460 GB CPU-only MoEs; sweep thread counts near half physical cores to avoid contention."
+    launch_command: "llama-server -m Qwen3.5-4B-Q4_K_M.gguf -c 32768 -t 8 --port 8080"
+    source_ids: ["src-16", "src-18", "src-44", "src-104"]

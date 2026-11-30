@@ -1,0 +1,54 @@
+---
+title: "Hardware Rankings & Full-Build System Engineering"
+description: "Discrete GPU price/performance rankings (MSRP vs late-2026 street prices), 64-512 GB unified-memory desktops, and CPU/RAM/PCIe/NVMe/PSU engineering."
+section: "hardware"
+last_verified: "2026-11-30"
+---
+
+# Hardware Options, Full-Build Engineering, and Price/Performance Rankings
+
+Local LLM performance obeys two physical bottlenecks: **memory capacity** dictates which models load without spilling onto slow interconnects, while **memory bandwidth** caps single-user decode speed and **matrix compute (TFLOPS / Tensor Cores)** caps prompt prefill and batched concurrency [26]. Late-2026 buying math is heavily distorted by GPU and DRAM inflation: RTX 5090 street asking prices have reached **$4,500–$4,900** (>2x MSRP), used RTX 3090 prices climbed from ~$700 to **$1,400–$1,550**, and 64 GB DDR5 RDIMMs jumped from ~$255 to over $900 [9, 10, 11].
+
+## Discrete GPU Software Maturity Tiers
+
+- **Tier 1 (NVIDIA CUDA):** Lowest-friction baseline across llama.cpp, vLLM, SGLang, ExLlamaV3, TensorRT-LLM, and Humming [5].
+- **Tier 2 (AMD ROCm 10.1 / Vulkan):** Prebuilt `ubuntu-rocm-10.0` and `ubuntu-vulkan` llama.cpp binaries now work out of the box, and ROCm 10.1 fixed PyTorch reset bugs on RX 9070 / R9700—though official Windows ROCm still omits RX 9000/R9700 (use Vulkan on Windows, or Linux ROCm 10.1; avoid hobby-only ZLUDA) [88, 90, 146].
+- **Tier 3 (Intel SYCL / Vulkan / vLLM-XPU):** Arc Pro B60 (24 GB) and B70 (32 GB, $949 MSRP) offer aggressive capacity-per-dollar at 230 W, but lack CUDA-centric engines (ExLlamaV3, Humming, TensorRT-LLM) and native FP8/FP4 [26, 93].
+- **Avoid for Plug-and-Play:** Used **AMD MI50 32 GB** ($600–$830) and **Tesla P40 24 GB** ($230–$396) lack official ROCm/modern tensor compute, need noisy passive-shroud mods, and suffer 4–5x slower prefill than R9700 [11, 87].
+
+## Unified-Memory AI Desktops (64 GB to 512 GB)
+
+Once models exceed 48–64 GB (Qwen3.8-Flash-Next, gpt-oss-120b, Mistral Small 4, DeepSeek-V4-Flash, GLM-5.3-Flash), unified-memory desktops replace five-figure workstation GPU builds [13]:
+
+1. **Best Overall 128 GB Price/Performance — AMD Strix Halo 395 (~$3,800–$4,000, 128 GB, ~239 GB/s measured):** Matches DGX Spark on baseline llama.cpp decode (26.6 vs. 29 tok/s) for ~$3,000 less; AMD's **Hallogen** stack nearly doubles decode to **51 tok/s** and cuts 133K prefill from 8.1 min to **71 seconds** [85, 90].
+2. **Fastest Single-User 128 GB Bandwidth — Apple Mac Studio M5 Max ($5,099, 128 GB, 614 GB/s spec):** Silent, plug-and-play, 47.7 tok/s in llama.cpp (faster in MLX/oMLX) with 2.7-minute 133K prefill [41, 86].
+3. **Best Local Frontier Capacity — Apple Mac Studio M5 Ultra (256 GB $9,499–$10,799 · 512 GB $22,299 · 1.2 TB/s):** Runs Qwen3.8-Flash-Next at **108 tok/s** and GLM-5.3-Flash at **41 tok/s** via oMLX inside 480 W whole-machine power, with six 120 Gbps Thunderbolt 5 ports for multi-Studio clustering [41, 42, 102].
+4. **Best Unified CUDA & Multi-Agent Concurrency — NVIDIA DGX Spark GB10 (128 GB ~$7K–$8K street, 240–273 GB/s):** Excels on compute-heavy long prompts (**67s** 133K prefill via TensorFold), native Blackwell NVFP4, full CUDA/vLLM parity, and 8-user concurrency (peak 97.4 tok/s single-user TensorFold); single short M.2 slot caps internal storage near 4 TB [26, 85, 103].
+5. **Avoid Unless Budget-Locked — Beelink Strix Point 128 GB (~$3,000, 81 GB/s):** 81 GB/s bandwidth caps MoE decode at 10.6 tok/s, 27B dense at 4 tok/s, and 133K prefill at 26.8 minutes, with no Hallogen support [85].
+
+## Full-Build System Engineering
+
+### CPU and Instruction Sets
+For single-GPU desktops, **AMD Ryzen 9 9950X / Ryzen 7 9700X (AM5)** beat Intel Arrow Lake because AMD implements **AVX-512** (up to +40% on CPU-offloaded llama.cpp layers) and X870E boards expose x8/x8 bifurcation more consistently [104].
+
+### System RAM and Multi-Channel EPYC Servers
+Budget **64–96 GB DDR5-6000 CL30 (2x48 GB)** on desktop rigs for MoE overflow [104]. On used 8/12-channel EPYC servers, **memory channels outweigh core count**—even fully populated, CPU-only EPYC tops out at **4.2–6.2 tok/s** on 300–460 GB MoEs, and a second socket adds only ~2.2% unless NUMA-pinned; sweep threads near half physical cores [44].
+
+### Motherboards, PCIe Lanes, and Multi-GPU Parallelism (TP vs. PP vs. EP)
+Inspect the motherboard manual's lane-sharing table before buying so M.2 drives don't downgrade `PCIEX16_2` to x4, and verify negotiated widths with `nvidia-smi -q | grep -i "Link Width"` [105].
+
+- **Pipeline Parallelism (PP — llama.cpp / Ollama default):** Passes one activation tensor per layer handoff; barely slowed even by PCIe 4.0 x4 [105].
+- **Tensor Parallelism (TP — vLLM `--tensor-parallel-size N`):** Triggers two AllReduce syncs per layer (2,400 syncs/s at 30 tok/s on an 80-layer model). Without NVLink, PCIe eats 40–50% of execution time at TP=4—making **TP=2 the practical PCIe ceiling** [105].
+- **MLA Models (DeepSeek):** Because MLA has one KV head to shard, high TP duplicates KV cache across GPUs—use **Data Parallelism + Expert Parallelism (DP+EP)** instead [107].
+
+### NVMe Storage (Gen4 vs. Gen5 Residency Math)
+Allocate 2–4 TB of dedicated NVMe for model weights [104]. In SSD-streaming MoE engines, sustaining 40 tok/s requires **97.8%** VRAM/RAM cache residency on a 7 GB/s Gen4 NVMe, easing to **95.9%** on a 13 GB/s Gen5 NVMe (e.g., Crucial T705) and **92.5%** on mirrored 24 GB/s Gen5 drives [104, 111].
+
+### Power Supply (ATX 3.1 / 12V-2x6) and Thermal Duty Cycles
+AI inference holds GPUs at 95–100% draw for hours [92]. Always size an **ATX 3.1** PSU with native **12V-2x6** cables (never 4x8-pin adapters or tight bends within 35 mm of the plug):
+
+| GPU Configuration | Recommended PSU (ATX 3.1) | Thermal & Electrical Notes |
+| :--- | :--- | :--- |
+| **Single RTX 5060 Ti / 5070 Ti / 5080** | 650–850 W Gold | Comfortable on standard residential circuits [92]. |
+| **Single RTX 5090 (575 W TGP)** | 1200 W Platinum | Avoid 1000 W minimum for 24/7 loads; check connector temps [92]. |
+| **Dual RTX 5090 or 4x RTX 3090** | 1600 W+ Titanium (or dual PSUs / dual circuits) | Power-limit to ~450 W/5090 or 250–300 W/3090; check US 15 A / 120 V continuous wall limit (~1,440 W) [92]. |

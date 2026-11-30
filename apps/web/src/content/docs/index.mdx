@@ -1,0 +1,38 @@
+---
+title: LocalMaxxing
+description: Local AI inference reference wiki, hardware and cloud break-even decision engine, and Streamable HTTP MCP server.
+template: splash
+---
+
+import RigAuditorTool from "../../components/RigAuditorTool.tsx";
+
+<div class="not-content lm-home-masthead">
+  <p>
+    Audit any machine you own or plan to buy, match models, quants, and engines to real late-2026 hardware limits, and compare upfront cost honestly against monthly cloud subscriptions.
+  </p>
+  <div class="lm-home-actions">
+    <a class="lm-cta-primary" href="/mcp-guide/">Connect via MCP</a>
+    <a class="lm-link-secondary" href="/overview/">Read the full handbook &rarr;</a>
+  </div>
+</div>
+
+<RigAuditorTool client:load />
+
+<div class="not-content lm-pillar-grid">
+  <div class="lm-pillar-item">
+    <h2><a href="/models/">Open-Weight Models</a></h2>
+    <p>Ranked picks across five hardware memory tiers with total vs. active parameter scaling, licenses, and independent vs. vendor benchmark labels.</p>
+  </div>
+  <div class="lm-pillar-item">
+    <h2><a href="/quantization/">Quantization &amp; KV Cache</a></h2>
+    <p>Effective bits-per-weight math, 4-bit KL-divergence frontier, live VRAM footprint calculator, and asymmetric K8V4 / TurboQuant guidance.</p>
+  </div>
+  <div class="lm-pillar-item">
+    <h2><a href="/hardware/">Hardware &amp; Full Builds</a></h2>
+    <p>MSRP vs. street-price GPU rankings, 64–512 GB unified desktops, PCIe TP/PP/EP rules, NVMe residency math, and ATX 3.1 PSU sizing.</p>
+  </div>
+  <div class="lm-pillar-item">
+    <h2><a href="/engines/">Engines &amp; Kernel Stack</a></h2>
+    <p>Interactive hardware-by-workload stack builder, three-tier VRAM/RAM/NVMe MoE offloading, copy-paste CLI recipes, and kernel caveats.</p>
+  </div>
+</div>

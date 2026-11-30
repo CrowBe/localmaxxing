@@ -1,0 +1,273 @@
+quant_formats:
+  - id: "gguf-q4-k-m"
+    name: "GGUF K-Quants (Q4_K_M)"
+    layer_type: "Container + Heuristic Mixed"
+    effective_bpw: 4.89
+    bpw_range: [4.8, 8.5]
+    bytes_per_param: 0.611
+    kld_4bit: 0.0313
+    quality_tier: "very_good"
+    ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
+    engines: ["llama-cpp", "ollama", "lm-studio", "koboldcpp", "mistral-rs"]
+    best_use_case: "Safe everyday cross-platform default across any OS or mixed CPU/GPU offload."
+    caveats:
+      - "10-15% larger than EXL2/EXL3 at comparable quality."
+      - "Use Q5_K_M or Q6_K (0.0055 KLD) when VRAM permits."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-54", "src-55"]
+
+  - id: "gguf-q6-k"
+    name: "GGUF K-Quants (Q6_K)"
+    layer_type: "Container + Heuristic Mixed"
+    effective_bpw: 6.56
+    bpw_range: [6.5, 6.7]
+    bytes_per_param: 0.82
+    kld_4bit: 0.0055
+    quality_tier: "near_lossless"
+    ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
+    engines: ["llama-cpp", "ollama", "lm-studio", "koboldcpp", "mistral-rs"]
+    best_use_case: "Near-lossless GGUF precision when extra VRAM or unified memory headroom is available."
+    caveats:
+      - "Noticeably higher memory footprint than 4-bit formats."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-54", "src-55"]
+
+  - id: "unsloth-ud-q4-k-xl"
+    name: "Unsloth Dynamic 3.1 (UD-Q4_K_XL)"
+    layer_type: "Calibrated Per-Layer GGUF"
+    effective_bpw: 5.2
+    bpw_range: [1.8, 8.5]
+    bytes_per_param: 0.65
+    kld_4bit: 0.0084
+    quality_tier: "very_high"
+    ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
+    engines: ["llama-cpp", "ollama", "lm-studio"]
+    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration."
+    caveats:
+      - "_XL builds containing FP16 tensors can break ik_llama.cpp."
+      - "Unsloth v3.1 +10-15% accuracy claims are vendor-reported."
+    evidence_tier: "vendor"
+    observed_at: "2026-11-30"
+    source_ids: ["src-59", "src-60", "src-78"]
+
+  - id: "unsloth-ud-iq4-xs"
+    name: "Unsloth Dynamic 3.1 (UD-IQ4_XS)"
+    layer_type: "Calibrated Per-Layer GGUF"
+    effective_bpw: 4.05
+    bpw_range: [3.9, 4.3]
+    bytes_per_param: 0.506
+    kld_4bit: 0.0162
+    quality_tier: "very_high"
+    ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
+    engines: ["llama-cpp", "ollama", "lm-studio"]
+    best_use_case: "Compact ~4 bpw calibrated GGUF for tight VRAM budgets."
+    caveats:
+      - "Higher KLD drift (0.0162) than EXL3 (0.0066) at matched 4.05 bpw."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-54", "src-59"]
+
+  - id: "gsq-rco-iq3-s"
+    name: "ISTA-DASLab GSQ-RCO (IQ3_S)"
+    layer_type: "Learned-Grid + Budget Opt. GGUF"
+    effective_bpw: 3.5
+    bpw_range: [2.5, 3.5]
+    bytes_per_param: 0.4375
+    quality_tier: "leading"
+    ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
+    engines: ["llama-cpp", "ollama", "lm-studio", "strata"]
+    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B models (~11.8 GB) into 12-16 GB VRAM without engine forks."
+    caveats:
+      - "Subject to an active reproducibility debate with Unsloth on certain long-context benchmarks; test on your own prompts."
+    evidence_tier: "disputed"
+    observed_at: "2026-11-30"
+    source_ids: ["src-8", "src-29", "src-61", "src-70"]
+
+  - id: "exl3-4bpw"
+    name: "EXL3 / EXL3 SC (QTIP Trellis 4.05 bpw)"
+    layer_type: "Format + Sequence Quant"
+    effective_bpw: 4.05
+    bpw_range: [2.5, 8.0]
+    bytes_per_param: 0.506
+    kld_4bit: 0.0066
+    quality_tier: "leading"
+    ecosystems: ["cuda", "cuda_blackwell"]
+    engines: ["exllamav3"]
+    best_use_case: "Top quality-per-bit pure-VRAM consumer NVIDIA format for tight 16-32 GB fits and fast prompt prefill (up to 2.5x vs llama.cpp)."
+    caveats:
+      - "NVIDIA CUDA primary; AMD & MoE CPU offload are experimental."
+      - "llama.cpp decodes 15-21% faster at matched file sizes on RTX 5090."
+      - "EXL2 is archived and legacy."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-46", "src-47", "src-54", "src-55", "src-63"]
+
+  - id: "nvfp4"
+    name: "NVFP4 (E2M1, g16, E4M3 scale)"
+    layer_type: "Hardware Number Type (W4A4 / W4A16)"
+    effective_bpw: 4.5
+    bpw_range: [4.5, 4.8]
+    bytes_per_param: 0.5625
+    kld_4bit: 0.0102
+    quality_tier: "very_high"
+    ecosystems: ["cuda_blackwell"]
+    engines: ["vllm", "sglang", "tensorrt-llm", "llama-cpp"]
+    best_use_case: "NVIDIA Blackwell batched serving and long-prompt prefill (+28-58% on RTX 5090; 0.08 scale MSE)."
+    caveats:
+      - "Requires Blackwell (RTX 50xx, RTX PRO Blackwell, DGX Spark, B200) for native W4A4."
+      - "Single-user BS=1 decode only improves +2-10% on RTX 5090; W4A4 has higher KLD (0.0244) than W4A16 (0.0102)."
+      - "No native Apple Metal matmul."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-28", "src-46", "src-53", "src-54", "src-80"]
+
+  - id: "mxfp4"
+    name: "MXFP4 (OCP E2M1, g32, UE8M0 scale)"
+    layer_type: "Open OCP Number Type"
+    effective_bpw: 4.25
+    bpw_range: [4.25, 4.4]
+    bytes_per_param: 0.53125
+    quality_tier: "good"
+    ecosystems: ["cuda_blackwell", "rocm", "metal", "cuda"]
+    engines: ["llama-cpp", "mlx", "vllm", "mistral-rs"]
+    best_use_case: "Portable cross-vendor open FP4 standard; keep models natively trained in MXFP4 (gpt-oss, DeepSeek-V4 experts) in MXFP4."
+    caveats:
+      - "Higher raw scale MSE (0.72 vs NVFP4 0.08) unless paired with MR-GPTQ/OAS."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-48", "src-53", "src-66", "src-67"]
+
+  - id: "fp8-e4m3"
+    name: "FP8 (E4M3)"
+    layer_type: "Hardware Float Type"
+    effective_bpw: 8.2
+    bpw_range: [8.0, 8.4]
+    bytes_per_param: 1.025
+    quality_tier: "near_lossless"
+    ecosystems: ["cuda", "cuda_blackwell", "rocm", "metal"]
+    engines: ["vllm", "sglang", "tensorrt-llm", "magnitude", "mlx"]
+    best_use_case: "2026 near-lossless production default whenever VRAM permits; halves memory vs BF16 with native Tensor Core matmuls."
+    caveats:
+      - "Requires Ada (RTX 40), Hopper, Blackwell, AMD RDNA4/CDNA3+, or Apple MXFP8."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-26", "src-49"]
+
+  - id: "awq-gptq-int4"
+    name: "AWQ / GPTQ / AutoRound INT4"
+    layer_type: "GPU Calibrated INT4-INT7"
+    effective_bpw: 4.16
+    bpw_range: [4.16, 4.5]
+    bytes_per_param: 0.52
+    quality_tier: "very_good"
+    ecosystems: ["cuda", "cuda_blackwell", "rocm"]
+    engines: ["vllm", "sglang", "tensorrt-llm", "mistral-rs"]
+    best_use_case: "Batched server workhorses on pre-Blackwell NVIDIA GPUs using Marlin, Machete, or Humming GEMM kernels."
+    caveats:
+      - "GEMM kernel choice (e.g., Marlin: up to 10.9x throughput gain) outweighs AWQ vs GPTQ algorithmic differences."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-50", "src-58", "src-71"]
+
+  - id: "mlx-dwq-4bit"
+    name: "MLX Affine & MLX DWQ (4-bit)"
+    layer_type: "Apple Unified Format"
+    effective_bpw: 4.5
+    bpw_range: [4.5, 8.5]
+    bytes_per_param: 0.5625
+    kld_4bit: 0.1132
+    quality_tier: "very_good"
+    ecosystems: ["metal"]
+    engines: ["mlx", "omlx", "lm-studio"]
+    best_use_case: "Apple Silicon unified-memory deployments; prefer 6/8-bit affine when RAM allows, or -DWQ builds for 4-bit MoEs."
+    caveats:
+      - "Plain 4-bit MLX affine has high KLD (0.1132); always seek -DWQ or mixed-precision builds at 4-bit."
+      - "Apple Silicon (macOS) only."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-54", "src-63"]
+
+  - id: "hqq-aqlm"
+    name: "HQQ / AQLM"
+    layer_type: "Data-Free / Vector Codebook"
+    effective_bpw: 3.5
+    bpw_range: [2.0, 4.5]
+    bytes_per_param: 0.4375
+    quality_tier: "moderate"
+    ecosystems: ["cuda", "metal", "cpu"]
+    engines: ["mistral-rs"]
+    best_use_case: "HQQ suits fast on-the-fly quantization without calibration sets (mistral.rs ISQ); AQLM targets niche sub-3-bit compression."
+    caveats:
+      - "AQLM has sparse fast-kernel support in mainstream engines."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-57", "src-73"]
+
+  - id: "bitnet-158"
+    name: "BitNet b1.58 & QAT"
+    layer_type: "Native Ternary / Quant-Aware"
+    effective_bpw: 1.58
+    bpw_range: [1.58, 4.0]
+    bytes_per_param: 0.2
+    quality_tier: "specialized"
+    ecosystems: ["cpu", "cuda"]
+    engines: ["ik-llama-cpp", "llama-cpp"]
+    best_use_case: "Ultra-low-energy CPU edge inference for natively trained ternary weights (BitNet b1.58 2B4T) or QAT models (Gemma 4 QAT)."
+    caveats:
+      - "Cannot retroactively compress arbitrary dense/MoE models to 1.58-bit."
+    evidence_tier: "independent"
+    observed_at: "2026-11-30"
+    source_ids: ["src-23", "src-24", "src-28"]
+
+kv_cache_modes:
+  - id: "fp16"
+    name: "FP16 (Uncompressed)"
+    multiplier_vs_fp16: 1.0
+    recommended_engines: ["llama-cpp", "vllm", "exllamav3", "mlx"]
+    notes: "Baseline lossless KV cache; balloons linearly past 32K context on standard full-attention models."
+    evidence_tier: "independent"
+    source_ids: ["src-47"]
+  - id: "fp8"
+    name: "FP8 KV Cache"
+    multiplier_vs_fp16: 0.5
+    recommended_engines: ["vllm", "sglang", "tensorrt-llm"]
+    notes: "Near-lossless, highest-throughput production default on Hopper and Blackwell GPUs."
+    evidence_tier: "independent"
+    source_ids: ["src-82"]
+  - id: "q8_0"
+    name: "Q8_0 (8-bit Symmetric)"
+    multiplier_vs_fp16: 0.5
+    recommended_engines: ["llama-cpp", "ollama", "lm-studio", "koboldcpp"]
+    notes: "Safe local default in llama.cpp cutting KV RAM in half with negligible retrieval loss."
+    evidence_tier: "community"
+    source_ids: ["src-83"]
+  - id: "k8v4"
+    name: "K8V4 (Asymmetric 8-bit Keys, 4-bit Values)"
+    multiplier_vs_fp16: 0.375
+    recommended_engines: ["llama-cpp", "ollama", "lm-studio"]
+    notes: "Local llama.cpp sweet spot: Keys degrade sharply below 8-bit while Values tolerate 4-bit (~25% smaller than Q8_0, 82/96 vs 83/96 retrieval)."
+    evidence_tier: "community"
+    source_ids: ["src-83"]
+  - id: "q4_0"
+    name: "Q4_0 (4-bit Symmetric)"
+    multiplier_vs_fp16: 0.25
+    recommended_engines: ["llama-cpp", "exllamav3"]
+    notes: "Maximum standard compression, but quantizing Keys to 4-bit noticeably degrades long-context needle retrieval compared to K8V4."
+    evidence_tier: "community"
+    source_ids: ["src-83"]
+  - id: "turbo4"
+    name: "TurboQuant+ (TQ k8v4 / turbo4)"
+    multiplier_vs_fp16: 0.35
+    recommended_engines: ["llama-cpp", "vllm", "strata"]
+    notes: "Walsh-Hadamard rotated KV compression; Red Hat AI vLLM study confirmed TQ k8v4 matches BF16 accuracy, and community llama.cpp builds report up to 1.79x faster decode vs Q8_0 at 128K context."
+    evidence_tier: "independent"
+    source_ids: ["src-82", "src-84"]
+  - id: "turbo3"
+    name: "TurboQuant+ (turbo3)"
+    multiplier_vs_fp16: 0.22
+    recommended_engines: ["llama-cpp"]
+    notes: "Aggressive rotated 3-bit KV codec for ultra-long contexts on tight VRAM."
+    evidence_tier: "community"
+    source_ids: ["src-84"]

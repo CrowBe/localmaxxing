@@ -1,0 +1,23 @@
+{
+  "name": "localmaxxing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LocalMaxxing — Data-first local AI inference knowledge base, interactive hardware/stack decision engine, and Cloudflare-native MCP server.",
+  "scripts": {
+    "dev": "pnpm --filter @localmaxxing/core build && pnpm --filter @localmaxxing/web dev",
+    "dev:worker": "pnpm build:web && pnpm --filter @localmaxxing/mcp dev:cf",
+    "build:web": "pnpm --filter @localmaxxing/core build && pnpm --filter @localmaxxing/web build && pnpm --filter @localmaxxing/mcp build",
+    "build": "pnpm build:web && pnpm --filter @localmaxxing/mcp build:cf",
+    "deploy:dry-run": "pnpm build:web && pnpm --filter @localmaxxing/mcp deploy:dry-run",
+    "deploy": "pnpm build:web && pnpm --filter @localmaxxing/mcp deploy",
+    "typecheck": "pnpm --filter @localmaxxing/core typecheck && pnpm --filter @localmaxxing/mcp typecheck && pnpm --filter @localmaxxing/web typecheck",
+    "validate": "pnpm --filter @localmaxxing/core validate",
+    "test": "pnpm --filter @localmaxxing/core test && pnpm --filter @localmaxxing/mcp test",
+    "mcp:stdio": "pnpm --filter @localmaxxing/mcp start:stdio"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

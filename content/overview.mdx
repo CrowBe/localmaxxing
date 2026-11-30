@@ -1,0 +1,26 @@
+---
+title: "LocalMaxxing Overview: Local AI Inference (Late 2026)"
+description: "Executive overview of the four pillars of local AI inference: open-weight models, quantization & KV-cache math, hardware price/performance, and inference engines."
+section: "overview"
+last_verified: "2026-11-30"
+---
+
+# The LocalMaxxing Knowledge Base
+
+LocalMaxxing covers the full stack of local AI inference across four core technical pillars—**Open-Weight Models**, **Quantization & KV-Cache Compression**, **Hardware & Full-Build Engineering**, and **Inference Engines & Kernel Ecosystems**—paired with **Rig Auditing**, **Upgrade Paths**, and **Cloud Subscription Comparisons** backed by a single schema-validated dataset.
+
+## Two Structural Shifts Defining Late-2026 Local AI
+
+1. **Parameter efficiency and architectural sparsity have redrawn the hardware ceiling:** Dense and looped 26B–31B checkpoints such as **Qwen3.8-27B** and **Inkling 2 Mini** report resolving 77.8–79.2% of SWE-bench Verified tasks inside 16–32 GB of memory [1], while ultra-sparse Mixture-of-Experts (MoE) "Flash" architectures activate roughly 3–6% of their total parameters per token [3].
+2. **Inference engines have broken out of the single-VRAM box:** Three-tier runtimes such as **Magnitude**, **Strata**, and **Colibri** stream cold MoE experts from NVMe SSDs and system RAM into GPU VRAM, while JIT-compiled kernel libraries like **Humming** and parallel-block speculative drafters like **DFlash** and **XPress** push consumer and workstation silicon far closer to hardware limits [3, 5, 6].
+
+At the same time, severe 2026 GPU and DRAM supply inflation—pushing used **RTX 3090** street prices to **$1,400–$1,550** and **RTX 5090** retail listings well above its $1,999 MSRP—means practical local deployment depends as much on matching quantization and engine support to real street pricing as on headline specs [9, 10, 11].
+
+## Evidence Discipline
+
+Every benchmark, speed measurement, and price claim in LocalMaxxing carries an explicit **evidence tier** and `observed_at` date:
+
+- **Independent:** Third-party reproducible evaluations (Artificial Analysis, Spheron, Atomic.chat, MindStudio, Red Hat AI).
+- **Vendor:** First-party model cards or vendor blogs awaiting full independent reproduction (e.g., Magnitude's 41 tok/s SSD-streaming figures, DeepSeek-V4.1-Flash model-card scores).
+- **Community:** r/LocalLLaMA / developer benchmarks and gists.
+- **Disputed:** Active community debates where conflicting benchmarks exist (e.g., Unsloth Dynamic 3.1 vs. ISTA-DASLab GSQ-RCO).

@@ -1,0 +1,136 @@
+cloud_baselines:
+  - id: "claude-pro"
+    provider: "Anthropic"
+    plan_name: "Claude Pro"
+    monthly_usd: 20
+    annual_effective_monthly_usd: 17
+    flagship_tier_label: "Claude Sonnet / Opus (1x individual quota + Claude Code)"
+    approx_swe_bench_pct: 80
+    context_k: 200
+    usage_limits: "Rolling 5-hour & weekly rate limits; heavy coding-agent sessions hit caps quickly."
+    privacy_model: "Cloud-hosted; prompts leave your machine (opt-out training settings vary by tier)."
+    closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
+    local_advantages:
+      - "Zero 5-hour cooldowns or sudden mid-refactor rate limits."
+      - "100% local privacy, offline operation, and uncensored/custom system control."
+      - "If you already own a 24-32 GB GPU or 32-64 GB Mac, marginal cost is just electricity (~$3-$10/mo)."
+    cloud_advantages:
+      - "Hard to beat $20/mo on pure capex math: buying a $1,500 GPU solely to save $20/mo takes ~6+ years to break even."
+      - "Frontier cloud reasoning & broad world knowledge still beat 27B-31B dense models on obscure edge cases."
+    honest_verdict: "Don't buy a brand-new $2,000+ rig *just* to replace a $20/mo subscription on cost alone. Go local for $20/mo parity if you already own a 16-32 GB GPU/Mac, want strict privacy/offline use, or keep hitting 5-hour rate limits."
+    observed_at: "2026-11-30"
+    source_ids: ["src-cloud-1", "src-1"]
+
+  - id: "claude-max"
+    provider: "Anthropic"
+    plan_name: "Claude Max (5x)"
+    monthly_usd: 100
+    flagship_tier_label: "Claude Opus / Sonnet + Claude Code (5x Pro capacity)"
+    approx_swe_bench_pct: 82
+    context_k: 200
+    usage_limits: "5x Pro capacity; built for daily agentic coding workflows."
+    privacy_model: "Cloud-hosted."
+    closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
+    local_advantages:
+      - "A $1,500-$2,500 32 GB GPU rig (Qwen3.8-27B / Inkling 2 Mini) pays back in ~15-25 months vs $100/mo; a $4,000 Strix Halo 128 GB pays back in ~40 months while retaining hardware resale value."
+      - "Unlimited overnight coding loops, batch repo sweeps, and zero quota anxiety."
+    cloud_advantages:
+      - "Frontier Opus-tier reasoning still holds an edge on complex multi-file architectural debugging and broad world recall."
+      - "Zero local heat, fan noise, or driver/quant maintenance."
+    honest_verdict: "This is the real inflection point for local AI: a 24-32 GB workstation GPU running Qwen3.8-27B or Inkling 2 Mini (78-79% SWE-bench Verified) or a 128 GB Strix Halo running Qwen3.8-Flash-Next covers 80-90% of daily coding tasks with a realistic 1.5-3.5 year payback (or immediate savings via a hybrid local + $20 Pro tier)."
+    observed_at: "2026-11-30"
+    source_ids: ["src-cloud-1", "src-1", "src-4", "src-85"]
+
+  - id: "claude-ultra"
+    provider: "Anthropic"
+    plan_name: "Claude Ultra (10x)"
+    monthly_usd: 200
+    flagship_tier_label: "Claude Opus / Sonnet + Claude Code (10x Pro, no 5-hr limit)"
+    approx_swe_bench_pct: 83
+    context_k: 200
+    usage_limits: "10x weekly Pro quota; removes 5-hour rolling windows."
+    privacy_model: "Cloud-hosted."
+    closest_local_rig_tiers: ["prosumer_unified", "frontier_workstation"]
+    local_advantages:
+      - "At $2,400/yr, a $4,000 Strix Halo 128 GB breaks even in ~20 months and a $5,099 Mac Studio M5 Max breaks even in ~26 months (before resale value)."
+      - "Hybrid workflow (local 128 GB box + $20/mo cloud fallback) saves ~$180/mo ($2,160/yr) while keeping frontier escalation on tap."
+    cloud_advantages:
+      - "Full frontier cloud models remain stronger than 128 GB local MoEs on hardest 10% novel architecture tasks unless stepping up to a $10K+ 256 GB M5 Ultra."
+    honest_verdict: "Strongest economic case for buying dedicated local hardware: pairing a $4K-$5K 128 GB unified desktop with a $20/mo cloud fallback replaces most $200/mo spend in under 2 years."
+    observed_at: "2026-11-30"
+    source_ids: ["src-cloud-1", "src-41", "src-85"]
+
+  - id: "chatgpt-plus"
+    provider: "OpenAI"
+    plan_name: "ChatGPT Plus"
+    monthly_usd: 20
+    flagship_tier_label: "Flagship OpenAI Reasoning & Multimodal Models"
+    approx_swe_bench_pct: 80
+    context_k: 200
+    usage_limits: "Standard individual paid caps on top reasoning/agent modes."
+    privacy_model: "Cloud-hosted."
+    closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
+    local_advantages:
+      - "Gemma 4 31B (1,452 Arena Elo) and Qwen3.8-27B run locally on existing 24-32 GB GPUs or 32-48 GB Macs with zero subscription cost and complete privacy."
+    cloud_advantages:
+      - "Includes web search, voice, image generation, and frontier reasoning in one $20/mo bundle."
+    honest_verdict: "Keep $20/mo if you only want occasional all-in-one convenience; go local on existing hardware (or a sub-$1K upgrade) if you prioritize privacy, prose control, or uncapped usage."
+    observed_at: "2026-11-30"
+    source_ids: ["src-cloud-2", "src-2"]
+
+  - id: "chatgpt-pro-200"
+    provider: "OpenAI"
+    plan_name: "ChatGPT Pro 200"
+    monthly_usd: 200
+    flagship_tier_label: "Max-tier OpenAI Reasoning, Codex & High-Limit Agents"
+    approx_swe_bench_pct: 83
+    context_k: 200
+    usage_limits: "High-tier limits for heavy autonomous agents and fast inference."
+    privacy_model: "Cloud-hosted."
+    closest_local_rig_tiers: ["prosumer_unified", "frontier_workstation"]
+    local_advantages:
+      - "$2,400/yr funds a 128 GB Strix Halo in ~20 months or a 256 GB Mac Studio M5 Ultra (GLM-5.3-Flash / DeepSeek-V4-Flash) in ~4 years with full asset ownership."
+      - "Zero external telemetry on proprietary codebases."
+    cloud_advantages:
+      - "Peak cloud reasoning and deep research agents still lead on complex multi-hop tasks without managing local engines."
+    honest_verdict: "Heavy $200/mo users get the fastest ROI from local 128 GB unified desktops or dual-GPU rigs, especially using a hybrid local-first + $20/mo cloud-escalation setup."
+    observed_at: "2026-11-30"
+    source_ids: ["src-cloud-2", "src-41", "src-85"]
+
+  - id: "google-ai-pro"
+    provider: "Google"
+    plan_name: "Google AI Pro"
+    monthly_usd: 20
+    annual_effective_monthly_usd: 16.67
+    flagship_tier_label: "Flagship Gemini + Deep Research + 2 TB Google Storage"
+    approx_swe_bench_pct: 80
+    context_k: 1000
+    usage_limits: "High daily limits + bundled Deep Research & Workspace integration."
+    privacy_model: "Cloud-hosted."
+    closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
+    local_advantages:
+      - "Local Gemma 4 31B / Qwen3.8-27B / Inkling 2 Mini offer full local privacy, custom MCP/agent toolchains, and offline operation."
+    cloud_advantages:
+      - "Native 1M+ context at fast cloud speed plus bundled Deep Research and cloud storage make $20/mo tough to beat purely on price."
+    honest_verdict: "Great complement to a local setup—many LocalMaxxing builders keep one $20/mo cloud plan for deep research/1M-token web tasks while offloading daily coding and private work to local hardware."
+    observed_at: "2026-11-30"
+    source_ids: ["src-cloud-3", "src-2"]
+
+  - id: "heavy-coding-api"
+    provider: "Multi-Provider API"
+    plan_name: "Heavy Coding Agent API Spend (~$150/mo)"
+    monthly_usd: 150
+    flagship_tier_label: "Pay-per-token Frontier Coding Agents (Claude Code / OpenCode / Cline)"
+    approx_swe_bench_pct: 82
+    context_k: 200
+    usage_limits: "No hard caps, but runaway agent loops burn $10-$30/day rapidly."
+    privacy_model: "Zero-data-retention APIs available, still external network dependency."
+    closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
+    local_advantages:
+      - "Predictable fixed cost—run overnight test-fix loops, repo indexing, and background subagents at $0 marginal token cost."
+      - "A $1,300-$2,000 32 GB GPU pays back in ~9-14 months; a $4,000 Strix Halo pays back in ~27 months."
+    cloud_advantages:
+      - "Elastic burst concurrency and zero upfront hardware investment."
+    honest_verdict: "Agentic coding API bills are the #1 fastest payback use case for LocalMaxxing: route 80%+ of routine edits, tests, and exploration to local Qwen3.8-27B / Inkling 2 Mini / Qwen3.8-Flash-Next, and reserve cloud API calls for final reviews."
+    observed_at: "2026-11-30"
+    source_ids: ["src-cloud-1", "src-1", "src-3", "src-4"]
