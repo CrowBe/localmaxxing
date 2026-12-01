@@ -67,7 +67,7 @@ cloud_baselines:
     flagship_tier_label: "Flagship OpenAI Reasoning & Multimodal Models"
     approx_swe_bench_pct: 80
     context_k: 200
-    usage_limits: "Standard individual paid caps on top reasoning/agent modes."
+    usage_limits: "Standard individual paid caps; effective December 2026, ChatGPT and Codex share a single combined plan allowance."
     privacy_model: "Cloud-hosted."
     closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
     local_advantages:
@@ -75,8 +75,8 @@ cloud_baselines:
     cloud_advantages:
       - "Includes web search, voice, image generation, and frontier reasoning in one $20/mo bundle."
     honest_verdict: "Keep $20/mo if you only want occasional all-in-one convenience; go local on existing hardware (or a sub-$1K upgrade) if you prioritize privacy, prose control, or uncapped usage."
-    observed_at: "2026-11-30"
-    source_ids: ["src-cloud-2", "src-2"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-cloud-2", "src-2", "src-180"]
 
   - id: "chatgpt-pro-200"
     provider: "OpenAI"
@@ -85,7 +85,7 @@ cloud_baselines:
     flagship_tier_label: "Max-tier OpenAI Reasoning, Codex & High-Limit Agents"
     approx_swe_bench_pct: 83
     context_k: 200
-    usage_limits: "High-tier limits for heavy autonomous agents and fast inference."
+    usage_limits: "High-tier limits for heavy autonomous agents; effective December 2026, ChatGPT and Codex draw from a single shared plan allowance across Plus, Pro, and Business."
     privacy_model: "Cloud-hosted."
     closest_local_rig_tiers: ["prosumer_unified", "frontier_workstation"]
     local_advantages:
@@ -94,8 +94,8 @@ cloud_baselines:
     cloud_advantages:
       - "Peak cloud reasoning and deep research agents still lead on complex multi-hop tasks without managing local engines."
     honest_verdict: "Heavy $200/mo users get the fastest ROI from local 128 GB unified desktops or dual-GPU rigs, especially using a hybrid local-first + $20/mo cloud-escalation setup."
-    observed_at: "2026-11-30"
-    source_ids: ["src-cloud-2", "src-41", "src-85"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-cloud-2", "src-41", "src-85", "src-180"]
 
   - id: "google-ai-pro"
     provider: "Google"
@@ -105,7 +105,7 @@ cloud_baselines:
     flagship_tier_label: "Flagship Gemini + Deep Research + 2 TB Google Storage"
     approx_swe_bench_pct: 80
     context_k: 1000
-    usage_limits: "High daily limits + bundled Deep Research & Workspace integration."
+    usage_limits: "High daily limits + bundled Deep Research & Workspace integration (note: Gemini 4 Argon/Carbon developer API pricing doubled on 2026-12-01 to $4.00/$20.00 per 1M tokens, $0.20 cached)."
     privacy_model: "Cloud-hosted."
     closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
     local_advantages:
@@ -113,8 +113,8 @@ cloud_baselines:
     cloud_advantages:
       - "Native 1M+ context at fast cloud speed plus bundled Deep Research and cloud storage make $20/mo tough to beat purely on price."
     honest_verdict: "Great complement to a local setup—many LocalMaxxing builders keep one $20/mo cloud plan for deep research/1M-token web tasks while offloading daily coding and private work to local hardware."
-    observed_at: "2026-11-30"
-    source_ids: ["src-cloud-3", "src-2"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-cloud-3", "src-2", "src-178", "src-179"]
 
   - id: "heavy-coding-api"
     provider: "Multi-Provider API"
@@ -123,7 +123,7 @@ cloud_baselines:
     flagship_tier_label: "Pay-per-token Frontier Coding Agents (Claude Code / OpenCode / Cline)"
     approx_swe_bench_pct: 82
     context_k: 200
-    usage_limits: "No hard caps, but runaway agent loops burn $10-$30/day rapidly."
+    usage_limits: "No hard caps, but runaway agent loops burn $10-$30/day rapidly (and Gemini 4 Argon/Carbon API rates doubled to $4/$20 per 1M tokens on 2026-12-01)."
     privacy_model: "Zero-data-retention APIs available, still external network dependency."
     closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
     local_advantages:
@@ -132,5 +132,5 @@ cloud_baselines:
     cloud_advantages:
       - "Elastic burst concurrency and zero upfront hardware investment."
     honest_verdict: "Agentic coding API bills are the #1 fastest payback use case for LocalMaxxing: route 80%+ of routine edits, tests, and exploration to local Qwen3.8-27B / Inkling 2 Mini / Qwen3.8-Flash-Next, and reserve cloud API calls for final reviews."
-    observed_at: "2026-11-30"
-    source_ids: ["src-cloud-1", "src-1", "src-3", "src-4"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-cloud-1", "src-1", "src-3", "src-4", "src-178", "src-179"]

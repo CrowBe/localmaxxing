@@ -34,7 +34,7 @@ Because frontier MoEs activate only 3–6% of weights per token (e.g., Qwen3.8-F
 - **SGLang (RadixArk, Apache 2.0):** Leads branching agent trees via RadixAttention KV reuse and KTransformers offload [124, 128].
 - **TensorRT-LLM v1.0+:** PyTorch default backend ending mandatory AOT builds; compiled paths still lead vLLM by +8–16% at 100 concurrent requests (NVIDIA-only) [128, 132].
 - **ExLlamaV3 + TabbyAPI:** Top single-user NVIDIA quality-per-bit (EXL3 trellis) and 2.5x prefill vs. llama.cpp [46, 55].
-- **MLX / mlx-lm / oMLX:** Leading Apple Silicon speeds (108 tok/s Qwen3.8-Flash-Next on M5 Ultra); use **oMLX** for continuous batching and SSD/RAM KV caching [41, 131].
+- **MLX / mlx-lm / oMLX:** Leading Apple Silicon speeds (108 tok/s Qwen3.8-Flash-Next on M5 Ultra); use **oMLX** for continuous batching and SSD/RAM KV caching [41, 131]. `oMLX v0.8.5.dev1` (Nov 28, 2026) adds native FP4/FP8 ERNIE 5.5 Flash Preview + DSpark draft-head support (76.1–79.3 tok/s at 4K–32K on M5 Ultra, vendor benchmark), speeds up two concurrent 98K Inkling 2 Mini requests on M3 Ultra by +30%, and fixes 256 GB macOS idle watchdog panics (`#5693`) [171].
 - **Hallogen (AMD) / TensorFold (GB10):** Platform-locked optimizers proving baseline llama.cpp leaves 2x+ speed untapped on unified desktops [85].
 - **mistral.rs:** Zero-Python Rust engine with PagedAttention, In-Situ Quantization (ISQ), and built-in MCP/shell tools [57, 72].
 - **WebLLM / LlamaWeb / Transformers.js v4:** Zero-install browser WebGPU inference (Microsoft Research's LlamaWeb runs 177K GGUFs at -49% peak RAM and +54% decode vs. WebLLM) [18, 142].
