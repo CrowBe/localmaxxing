@@ -7,6 +7,13 @@ last_verified: "2026-12-01"
 
 # Changelog
 
+## v2026.12.2 — 2026-12-01 (Daily Signal Update — Engines, vLLM Suffix Decoding & Full Hy4 Card)
+
+- **Engines (`magnitude`, `strata`, `vllm`):** Logged **Magnitude** `@magnitudedev/cli@0.3.6–0.3.8` (unified 3-tier `io_uring` direct I/O streaming, 16–57 GB Mac prefill workspace savings, Intel Arc Pro B70 Mesa ANV fix, Apache-2.0 across all Cargo manifests) [181]; **Strata** `0.2.23` / `strata-inkling 0.1.71` (MIT license, DFlash 2 default drafter, 24 GB RAM-context spillover lifting 64-user RTX 4090 throughput 56→156 tok/s, doubled 4K GSQ-RCO IQ3_S prefill on RTX 4090/DGX Spark and +72–88% on Strix Halo) [182]; and **vLLM** `v0.34.0` Model Runner V2 GPU-native Suffix Decoding with adaptive verification (`--attention-backend TRITON_ATTN` on pre-Hopper) [183].
+- **Stacks (`ampere-ada-multi-user`):** Updated the NVIDIA Ampere/Ada multi-user agentic recipe to include vLLM v0.34.0 MRV2 GPU-native Suffix Decoding (`enable_adaptive_verification=true`, `TRITON_ATTN`) alongside Marlin/Humming kernels [183].
+- **Models & Backlog:** Fully resolved **Tencent Hunyuan Hy4** from `tencent/Hy4` (1,024K context, Tencent Hy License, Gated DSA + IndexCache + MLA, 3.3B DFly2 drafter, 74.9% DeepSWE v1.1, 78.6% MMMU-Pro) [185], clearing all four original backlog models. Logged IBM **Granite Vision 5.0 4B** (Apache 2.0, 87.4 11-benchmark chart/table/KVP average) in prose and added it to `unknown_fields_backlog` pending native context window and FP16 KV-cache sizing [184].
+- **Active Debates:** Updated `magnitude-ssd-streaming`, `strata-rtx30-40-regression`, and `gsq-rco-vs-unsloth` with late-November release evidence [181, 182].
+
 ## v2026.12.1 — 2026-12-01 (Daily Signal Update)
 
 - **Engines (`mlx` / oMLX):** Logged `oMLX v0.8.5.dev1` (2026-11-28) adding native FP4/FP8 ERNIE 5.5 Flash Preview + DSpark draft-head support, +30% concurrent 98K Inkling 2 Mini decode on M3 Ultra, and 256 GB macOS idle watchdog panic fixes (`#5693`) [171].

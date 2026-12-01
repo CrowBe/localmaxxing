@@ -2,7 +2,7 @@
 title: "Open-Weight Models Across Size Classes"
 description: "Top 5 ranked open-weight models across five hardware memory tiers (<=4B to >180B), with active parameters, licenses, benchmarks, and caveats."
 section: "models"
-last_verified: "2026-11-30"
+last_verified: "2026-12-01"
 ---
 
 # Top 5 Open-Weight Models Across Size Classes
@@ -21,7 +21,7 @@ Tiny models target smartphones, 8 GB CPU-only laptops, background agent routers,
 | **4** | **Granite 4.2 3B** (IBM) | 3.7B dense | 128K (512K ext.) | Text | Apache 2.0 | Enterprise tool-calling specialist that reasons before tool calls; IBM reports 52.41 BFCL v4 and 50.99 tau3-bench [16]. |
 | **5** | **SmolLM3-3B** (Hugging Face) | 3.1B dense | 64K (128K YaRN) | Text | Apache 2.0 | Leading fully open checkpoint (weights, data mixtures, and training details published); XML or Pythonic tool calls [16]. |
 
-**Notable specialists:** Gemma 4 E2B (2.3B effective, vision/audio), Qwen3.5-0.8B and LFM2.5-1.2B (under 1 GB at 4-bit; Qwen3.5-0.8B restricts growing KV cache to 6/24 layers for 1.6 GB at 128K), Nemotron 3 Nano 4B (262K, English-only), MiniCPM5-2B, and Microsoft's **BitNet b1.58 2B4T** (2.4B native ternary MIT checkpoint capped at 4K context running on CPUs at 29 ms/token with ~12x lower energy than FP16) [16, 23].
+**Notable specialists:** Gemma 4 E2B (2.3B effective, vision/audio), Qwen3.5-0.8B and LFM2.5-1.2B (under 1 GB at 4-bit; Qwen3.5-0.8B restricts growing KV cache to 6/24 layers for 1.6 GB at 128K), Nemotron 3 Nano 4B (262K, English-only), MiniCPM5-2B, IBM's **Granite Vision 5.0 4B** (Apache 2.0, 3.4B Granite-4.1-3B LLM + 0.6B SigLIP2, 87.4 average across 11 chart/table/KVP extraction benchmarks vs. 77.1 in v4.1; native context window pending on HF card) [184], and Microsoft's **BitNet b1.58 2B4T** (2.4B native ternary MIT checkpoint capped at 4K context running on CPUs at 29 ms/token with ~12x lower energy than FP16) [16, 23].
 
 ## Class 2: Small and Mid-Range Single-GPU Models (7B–15B Parameters)
 
@@ -33,7 +33,7 @@ Models between 7B and 15B parameters are the comfortable fit for 8–16 GB discr
 | **2** | **Ministral 3 14B** (Mistral) | 13.9B dense | 256K | Text, Image | Apache 2.0 | EU-sovereign multimodal workhorse; Mistral compares its capability to the larger 24B Mistral Small 3.2 [13]. |
 | **3** | **Qwen3.5-9B** (Alibaba) | 9.7B dense | 262K | Text, Image, Video | Apache 2.0 | Best long-context memory efficiency (4.3 GB KV at 128K); Qwen reports 82.5 MMLU-Pro, 91.5 IFEval, and 66.1 BFCL-V4 [16]. |
 | **4** | **Granite 4.2 8B** (IBM) | 8.8B dense | 128K (512K ext.) | Text | Apache 2.0 | Predictable dense text-only enterprise agent; IBM reports 66.34 tau3-bench and strong German/multilingual support [13]. |
-| **5** | **Phi-4 14B** (Microsoft) | 14.0B dense | Model-dependent | Text | MIT | Mature math/logic specialist (~10–12 GB at Q4), though trailing 2026 peers on Chatbot Arena (1,256 Elo) [17]. |
+| **5** | **Phi-4 14B** (Microsoft) | 14.0B dense | 16K | Text | MIT | Mature math/logic specialist (~10–12 GB at Q4), though trailing 2026 peers on Chatbot Arena (1,256 Elo); 16K native context verified on HF card [17, 175]. |
 
 **Runners-up:** Ministral 3 8B (fits 12 GB in FP8), Qwen3 8B/14B, DeepSeek-R1-Distill-14B (MIT), LFM2.5-8B-A1B (1.5B active MoE for rapid CPU decode), and Swiss AI's Apertus 1.5 8B (Apache 2.0 with open training data) [13].
 
@@ -78,6 +78,6 @@ Once exclusive to 8xH200 clusters, frontier open models now run on 256–512 GB 
 | **2** | **DeepSeek-V4.1-Flash (1017)** (DeepSeek-AI) | 552B / 8B prefill, 16B decode | 1M | Text | MIT | Leading MIT frontier coder/agent; 1,570 AA-Briefcase Elo; model card reports 90.6% Terminal-Bench 2.1 and 74.2% DeepSWE v1.1 (~510 GB weights) [12]. |
 | **3** | **GLM-5.3-Flash & GLM-5.3** (Z.ai) | 320B/18B (Flash); 753B/32B (Full) | 1M | Text, Image | MIT (Flash); Custom (Full) | Most deployable frontier MIT model (1,477 Arena Elo, 50.2% HLE no-tools, 63.4% DeepSWE v1.1; fits 256 GB Mac at Q4); thinking mode cannot be disabled [19]. |
 | **4** | **Inkling 2 Small** (Thinking Machines) | 594B / 17B MoE | 1M | Text, Image | Apache 2.0 | Highest frontier factual discipline; 1,527 AA-Briefcase Elo and #1 AA-Omniscience non-hallucination (73%) under Apache 2.0; native NVFP4 (>=500 GB VRAM) [1, 173]. |
-| **5** | **Tencent Hunyuan Hy4** (Tencent) | 770B / 49B MoE | 1M | Text, Image | Check per release | Joint top two on AA Intelligence Index and #1 AA-Omniscience Accuracy (50%), offset by an 11% non-hallucination rate; 770B/49B & 1M verified on Hy4-preview [12, 176]. |
+| **5** | **Tencent Hunyuan Hy4** (Tencent) | 770B / 49B MoE (+1.23B ViT) | 1M (1,024K) | Text, Image | Tencent Hy License | Joint top two on AA Intelligence Index and #1 AA-Omniscience Accuracy (50%, offset by 11% non-hallucination); Gated DSA + IndexCache + MLA + 3.3B DFly2 drafter; HF card reports 74.9% DeepSWE v1.1 and 78.6% MMMU-Pro (~1.55 TB BF16; use Hy4-Flash locally) [12, 176, 185]. |
 
-**Other widely self-hosted >180B releases:** DeepSeek-V4-Flash (284B/13B MIT, ~137–160 GB at Q4 for 256 GB Macs), Reflection Beam 1.0 (501B/23B Apache 2.0), MiniMax-M3 (428B/23B, 1M context, pure sparse softmax attention), Mistral Large 4 (~1T/50B, ~610 GB NVFP4, 72% non-hallucination), Meta Muse Spark Open (816B/42B), and NVIDIA Nemotron 3 Ultra (550B/55B) [12].
+**Other widely self-hosted >180B releases:** DeepSeek-V4-Flash (284B/13B MIT, ~137–160 GB at Q4 for 256 GB Macs), Reflection Beam 1.0 (501B/23B Apache 2.0), MiniMax-M3 (428B/23B, 1M context, pure sparse softmax attention), Mistral Large 4 (~1T/50B, ~610 GB NVFP4, 72% non-hallucination), Meta Muse Spark Open (816B/42B), NVIDIA Nemotron 3 Ultra (550B/55B) [12], and China Mobile's **Xing4.1 Preview** (285B/17B MoE, 1M context, trained on 8,192 Ascend 910C chips; license and modalities pending confirmation) [172].
