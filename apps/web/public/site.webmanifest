@@ -1,0 +1,14 @@
+{
+  "name": "LocalMaxxing",
+  "short_name": "LocalMaxxing",
+  "description": "Data-first local AI inference wiki, hardware decision engine, and MCP.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0B1020",
+  "background_color": "#0B1020",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
