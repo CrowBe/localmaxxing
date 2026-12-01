@@ -34,7 +34,5 @@ Use `/schedule` in Antigravity/T3 Code on a bi-weekly or monthly cadence with a 
 
 > Read the latest Weekly LocalMaxxing Signal Digest (or run `scripts/update/collect-signals.ts`), research any new open-weight model releases, late-2026/2027 GPU street price shifts, engine releases, or cloud subscription pricing changes with sources, update `data/*.yaml` and `content/*.mdx` (tagging `evidence_tier` and `observed_at`), add a changelog entry, run `pnpm validate && pnpm build && pnpm test && pnpm typecheck`, and open a GitHub PR.
 
-### Layer 3 — Quarterly Gemini Web Deep Research Import
-Whenever you run a fresh Deep Research report in the Gemini web UI:
-1. Share the Google Doc (read-only link) or export Markdown.
-2. Ask Antigravity: *"Diff this Google Doc against `data/*.yaml` and `content/`, update any changed models, prices, benchmarks, or debates with citations and `evidence_tier`, run `pnpm validate && pnpm test && pnpm build`, and open a PR."*
+### Layer 3 — Daily Gemini Research Doc + T3 Code Listener
+See [`docs/GEMINI_DAILY_TASK.md`](./GEMINI_DAILY_TASK.md) for the daily Gemini prompt (Google Drive doc with 7-day rolling retention) and the lightweight listener (`pnpm signals:gemini`) that checks for new reports, prunes docs older than 7 days, skips `no_changes` days, and stages `.cache/latest-gemini-report.md` for an automated PR.

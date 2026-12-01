@@ -301,7 +301,7 @@ models:
     architecture: "dense"
     total_params_b: 14.0
     active_params_b: 14.0
-    context_native_k: null
+    context_native_k: 16
     modalities: ["text"]
     license: "MIT"
     permissive_license: true
@@ -310,7 +310,7 @@ models:
     default_recommended_quant: "gguf-q4-k-m"
     strengths: "Mature math and logic specialist (~10-12 GB at Q4)."
     caveats:
-      - "Trails late-2026 peers on Chatbot Arena (1,256 Elo); context cap varies by variant."
+      - "Trails late-2026 peers on Chatbot Arena (1,256 Elo); native context verified at 16K on microsoft/phi-4."
     hardware_fit_summary: "~10-12 GB at Q4; fits 16 GB GPUs."
     benchmarks:
       - metric: "Arena Elo"
@@ -318,8 +318,8 @@ models:
         unit: "Elo"
         evidence_tier: "independent"
         source_ids: ["src-17"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-17"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-17", "src-175"]
 
   # ================= CLASS 3: WORKSTATION SWEET SPOT (20B-35B) =================
   - id: "qwen3-8-27b"
@@ -505,8 +505,8 @@ models:
     size_class: "workstation"
     rank: 5
     architecture: "dense"
-    total_params_b: 30.0
-    active_params_b: 30.0
+    total_params_b: 29.6
+    active_params_b: 29.6
     context_native_k: 128
     modalities: ["text", "image"]
     license: "Apache 2.0 + usage policy"
@@ -516,7 +516,7 @@ models:
     default_recommended_quant: "gguf-q4-k-m"
     strengths: "Concise generalist built for 24 GB GPUs (~17 GB at Q4) with strong coding (76.0% SWE-bench Verified) and MCP Atlas (75.5%) while avoiding overthinking loops."
     caveats:
-      - "Exact native context cap unverified across reviewed cards; attaches usage policy alongside Apache 2.0."
+      - "Official card verifies 131,072+ native context (128K), includes ~1.8B ViT-G/14 perception encoder (no audio I/O), and attaches usage policy alongside Apache 2.0."
     hardware_fit_summary: "~17 GB at Q4; fits cleanly on 24 GB GPUs (RTX 3090/4090) or 32 GB+ Macs."
     benchmarks:
       - metric: "SWE-bench Verified"
@@ -529,8 +529,20 @@ models:
         unit: "%"
         evidence_tier: "independent"
         source_ids: ["src-2"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-2"]
+      - metric: "RTX 5090 DFlash K-quant Decode"
+        value: 233.4
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "17 GB K-quant with DFlash speculative decoding (controlled RAM/VRAM)"
+        source_ids: ["src-174"]
+      - metric: "M5 Max DFlash K-quant Decode"
+        value: 50.2
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "17 GB K-quant with DFlash speculative decoding (controlled RAM)"
+        source_ids: ["src-174"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-2", "src-174"]
 
   - id: "qwen3-6-35b-a3b"
     name: "Qwen3.6-35B-A3B"
@@ -892,17 +904,17 @@ models:
     architecture: "moe"
     total_params_b: 594.0
     active_params_b: 17.0
-    context_native_k: null
-    modalities: ["text"]
+    context_native_k: 1000
+    modalities: ["text", "image"]
     license: "Apache 2.0"
     permissive_license: true
     kv_attention_type: "sparse"
     kv_gb_per_32k_fp16: 7.0
-    default_recommended_quant: "gguf-q4-k-m"
-    strengths: "Highest frontier factual discipline: 1,527 AA-Briefcase Elo and #1 AA-Omniscience non-hallucination rate (73%) under plain Apache 2.0 (~532 GB weights)."
+    default_recommended_quant: "nvfp4"
+    strengths: "Highest frontier factual discipline: 1,527 AA-Briefcase Elo and #1 AA-Omniscience non-hallucination rate (73%) under plain Apache 2.0; 48-layer hybrid local/global attention MoE (8 of 384 experts) natively trained in NVFP4 with 1M context and text+image input."
     caveats:
-      - "Native context window and full modalities not disclosed in reviewed model cards."
-    hardware_fit_summary: "~340-365 GB at 4-bit (~532 GB native); requires 512 GB unified memory or multi-GPU/EPYC server."
+      - "NVFP4 checkpoint requires >=500 GB aggregated VRAM (e.g., 2x B300 or 4x H200); MXFP8 requires >=800 GB."
+    hardware_fit_summary: "~340-365 GB at 4-bit (~500 GB NVFP4 / ~800 GB MXFP8); requires 512 GB unified memory or multi-GPU/EPYC server."
     benchmarks:
       - metric: "AA-Briefcase"
         value: 1527
@@ -914,8 +926,8 @@ models:
         unit: "%"
         evidence_tier: "independent"
         source_ids: ["src-1"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-1"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-1", "src-173"]
 
   - id: "tencent-hunyuan-hy4"
     name: "Tencent Hunyuan Hy4"
@@ -923,20 +935,20 @@ models:
     size_class: "frontier"
     rank: 5
     architecture: "moe"
-    total_params_b: null
-    active_params_b: null
-    context_native_k: null
+    total_params_b: 770.0
+    active_params_b: 49.0
+    context_native_k: 1000
     modalities: ["text", "image"]
     license: "Check per release (Hy3: Apache 2.0)"
     permissive_license: false
     kv_attention_type: "full"
     kv_gb_per_32k_fp16: 8.0
     default_recommended_quant: "fp8-e4m3"
-    strengths: "Joint top two on AA Intelligence Index and #1 on AA-Omniscience Accuracy (50%)."
+    strengths: "Joint top two on AA Intelligence Index and #1 on AA-Omniscience Accuracy (50%); 770B total / 49B active MoE with 1M context (verified from official Hy4-preview release)."
     caveats:
       - "Low 11% non-hallucination rate on AA-Omniscience v1.1 (tends to guess rather than abstain)."
-      - "Parameter count, context window, and exact license undisclosed in reviewed cards."
-    hardware_fit_summary: "Frontier-class deployment (verify card before sizing hardware)."
+      - "Parameter count (770B/49B) and 1M context verified from official Hy4-preview announcement; full Nov 4 Hy4 release LICENSE text still pending verbatim verification."
+    hardware_fit_summary: "Frontier-class 770B/49B MoE (~400+ GB at 4-bit); requires 512 GB+ unified memory or multi-GPU server."
     benchmarks:
       - metric: "AA-Omniscience Accuracy"
         value: 50.0
@@ -948,8 +960,8 @@ models:
         unit: "%"
         evidence_tier: "independent"
         source_ids: ["src-12"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-12"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-12", "src-176"]
 
   - id: "deepseek-v4-flash"
     name: "DeepSeek-V4-Flash"

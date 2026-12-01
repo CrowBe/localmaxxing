@@ -180,7 +180,7 @@ engines:
     domain: "platform_native"
     license: "MIT"
     niche: "Apple Silicon unified-memory native engine"
-    strengths: "Zero-copy unified-memory Metal kernels delivering 108 tok/s on Qwen3.8-Flash-Next (M5 Ultra 256 GB); oMLX adds continuous batching and RAM/SSD KV caching."
+    strengths: "Zero-copy unified-memory Metal kernels delivering 108 tok/s on Qwen3.8-Flash-Next (M5 Ultra 256 GB); oMLX adds continuous batching, RAM/SSD KV caching, and Lightning MTP. oMLX v0.8.5.dev1 (2026-11-28) adds native FP4/FP8 ERNIE 5.5 Flash Preview with DSpark draft head (76.1-79.3 tok/s at 4K-32K on M5 Ultra, vendor benchmark), boosts two concurrent 98K Inkling 2 Mini requests on M3 Ultra by +30% (75.5->97.8 tok/s), and saves 1.29 GiB on DeepSeek-V4.1."
     hardware_support: ["Apple Silicon (macOS) only"]
     formats_supported: ["MLX Affine", "MLX DWQ", "MXFP4", "MXFP8"]
     status: "active"
@@ -188,8 +188,9 @@ engines:
     caveats:
       - "Plain mlx-lm throughput drops sharply past 1 concurrent user (use oMLX for multi-agent workloads)."
       - "Avoid plain 4-bit MLX affine (0.1132 KLD); prefer -DWQ or 6/8-bit."
-    observed_at: "2026-11-30"
-    source_ids: ["src-41", "src-54", "src-131"]
+      - "oMLX v0.8.5.dev1 is a dev release (stable remains v0.8.4) that fixes prior 256 GB macOS idle watchdog panics (#5693) and Inkling 2 offload errors (#5687); ERNIE 5.5 Flash Preview requires Trust Remote Code."
+    observed_at: "2026-12-01"
+    source_ids: ["src-41", "src-54", "src-131", "src-171"]
 
   - id: "mistral-rs"
     name: "mistral.rs"
