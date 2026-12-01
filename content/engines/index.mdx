@@ -2,7 +2,7 @@
 title: "Inference Engines, Tiered MoE Offloaders, and Kernel Ecosystems"
 description: "Desktop foundations, 3-tier GPU/RAM/NVMe MoE streaming engines, production servers, platform-native stacks, and quantized GEMM/attention/speculative kernels."
 section: "engines"
-last_verified: "2026-11-30"
+last_verified: "2026-12-01"
 ---
 
 # Inference Engines, Tiered MoE Offloaders, and Kernel Ecosystems
@@ -22,15 +22,15 @@ Whenever a model fits cleanly in VRAM, warm single-stream decode across **Ollama
 
 Because frontier MoEs activate only 3–6% of weights per token (e.g., Qwen3.8-Flash-Next activates 10 of 24,576 expert modules per step), hierarchical runtimes treat **VRAM → Host RAM → NVMe SSD** as an explicit three-tier cache [3]:
 
-- **Magnitude (Rust, Apache 2.0):** Autotunes chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; streams cold experts from NVMe via direct uncached read-only I/O (zero flash wear) with 1-click coding agent integrations. *Caveat:* Vendor 41–54 tok/s claims (2-bit + spec dec) lack independent reproduction, and abrupt topic switches cause SSD cache-miss storms [3, 111].
-- **Strata (C++20 + Custom CUDA, & RustingStrata):** Zero-Python engine for 125B+ MoEs using GGML/GSQ-RCO quants, persistent AVX-512/AVX2 CPU expert fallback, optional NVMe tiering ("Xolotl Direct"), Hadamard 4-bit RAM KV caching (128K on 64 GB RAM), and MTP speculation (82–88 tok/s comparative RAM-expert offload). *Caveat:* Recent Inkling 2 Mini patches regressed RTX 30/40 series speed—use RustingStrata on older NVIDIA cards [8, 61].
+- **Magnitude (Rust, Apache 2.0):** Autotunes chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; streams cold experts from NVMe via direct uncached read-only I/O (zero flash wear) with 1-click coding agent integrations. `v0.3.6–0.3.8` (Nov 28–29, 2026) unify the 3-tier pipeline with batched Linux `io_uring` direct I/O and zero-rebind CUDA graphs (vendor-reported up to 1.88x faster decode, 2.07x faster prefill), cap prefill workspace arenas to save 16–57 GB on 128–256 GB Macs, fix Intel Arc Pro B70 Mesa ANV Vulkan init, and declare Apache-2.0 across all Rust manifests. *Caveat:* Vendor 41–54 tok/s and v0.3.6 speedup claims lack independent third-party reproduction across topic switches [3, 111, 181].
+- **Strata (C++20 + Custom CUDA, MIT; & RustingStrata):** Zero-Python engine for 125B+ MoEs using GGML/GSQ-RCO quants, persistent AVX-512/AVX2 CPU expert fallback, optional NVMe tiering ("Xolotl Direct"), Hadamard 4-bit RAM KV caching (128K on 64 GB RAM), and MTP speculation (82–88 tok/s comparative RAM-expert offload). `Strata 0.2.23` / `strata-inkling 0.1.71` (Nov 28, 2026) switch the default Inkling-2-Mini drafter to DFlash 2 (0.55 GB), add 24 GB RAM-context spillover (lifting 64-user RTX 4090 throughput 56→156 tok/s), and double 4K GSQ-RCO IQ3_S prefill on RTX 4090/DGX Spark (+72–88% on Strix Halo). *Caveat:* Awaiting community single-user RTX 30/40 confirmation (RustingStrata remains a fallback), and default SM120 fast mode slows 16K doc decode on RTX 5090 by 19% (`STRATA_INK_SM120_EXACT=1` reverts) [8, 61, 182].
 - **ik_llama.cpp:** SOTA proving ground featuring IQK trellis/ternary quants, FlashMLA, fused Gated DeltaNet, dynamic MoE caching, and BitNet—supports CPU and NVIDIA CUDA only (no ROCm/Vulkan/Metal; avoid Unsloth `_XL` FP16 GGUFs) [60].
 - **KTransformers (Apache 2.0):** Expanded to AMD ROCm, Intel Arc, and Ascend NPUs; integrated as a backend library inside SGLang [124].
 - **Colibri / FreeToken / Janas-LLM:** Emerging C/desktop 3-tier MoE engines bringing 80B–284B models to consumer laptops and desktops [7, 125, 126].
 
 ## 3. Production, Platform-Native, Rust, Compiler, and Browser Runtimes
 
-- **vLLM (V1 Engine, PyTorch Foundation):** Neutral-governance multi-user default with PagedAttention, prefix caching, day-0 frontier models, and bundled Humming kernels [128].
+- **vLLM (V1 Engine / MRV2, PyTorch Foundation):** Neutral-governance multi-user default with PagedAttention, prefix caching, day-0 frontier models, and bundled Humming kernels [128]. `v0.34.0` Model Runner V2 (Nov 30, 2026) ships GPU-native draft-model-free **Suffix Decoding** (36 MB VRAM ring buffer, removing the CPU Arctic Inference dependency) delivering 1.05–1.33x higher throughput than CPU suffix trees with `enable_adaptive_verification: true` (requires FA3 on Hopper or `--attention-backend TRITON_ATTN` on pre-Hopper GPUs) [183].
 - **SGLang (RadixArk, Apache 2.0):** Leads branching agent trees via RadixAttention KV reuse and KTransformers offload [124, 128].
 - **TensorRT-LLM v1.0+:** PyTorch default backend ending mandatory AOT builds; compiled paths still lead vLLM by +8–16% at 100 concurrent requests (NVIDIA-only) [128, 132].
 - **ExLlamaV3 + TabbyAPI:** Top single-user NVIDIA quality-per-bit (EXL3 trellis) and 2.5x prefill vs. llama.cpp [46, 55].

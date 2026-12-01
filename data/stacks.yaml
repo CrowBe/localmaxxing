@@ -94,17 +94,17 @@ stacks:
   - id: "ampere-ada-multi-user"
     platform: "nvidia_ampere_ada"
     workload: "multi_user_agents"
-    primary_engine: "vLLM (V1) or SGLang"
+    primary_engine: "vLLM (V1 / MRV2) or SGLang"
     alternative_engine: "TensorRT-LLM"
-    engine_tags: ["vLLM", "SGLang"]
-    quant_recommendation: "AWQ / AutoRound INT4 (Ampere) or FP8 E4M3 (Ada)"
-    kv_cache_recommendation: "FP8 KV (Ada) or FP16/TQ k8v4 (Ampere)"
-    quant_tags: ["AWQ-Marlin", "AutoRound", "FP8"]
-    kernel_speculative_path: "Marlin / Humming quantized GEMM kernels (up to 10.9x over default AWQ kernel)"
-    kernel_tags: ["Marlin", "Humming", "PagedAttention"]
-    watch_out: "GEMM kernel selection dwarfs AWQ vs GPTQ algorithm choice—verify Marlin or Humming is active in vLLM startup logs."
-    launch_command: "vllm serve <org/model-awq> --quantization awq_marlin --enable-prefix-caching"
-    source_ids: ["src-5", "src-71", "src-128"]
+    engine_tags: ["vLLM", "MRV2", "SGLang"]
+    quant_recommendation: "AWQ / AutoRound INT4 with Humming/Marlin (Ampere) or FP8 E4M3 (Ada)"
+    kv_cache_recommendation: "FP8 KV with extensible post-warmup sizing (Ada) or FP16/TQ k8v4 (Ampere)"
+    quant_tags: ["AWQ-Marlin", "AutoRound", "FP8", "Humming"]
+    kernel_speculative_path: "Marlin / Humming quantized GEMM kernels + vLLM v0.34.0 MRV2 GPU-native Suffix Decoding (method=suffix, enable_adaptive_verification=true) with TRITON_ATTN on pre-Hopper"
+    kernel_tags: ["Marlin", "Humming", "Suffix-Decoding", "TRITON_ATTN"]
+    watch_out: "Verify Marlin or Humming is active in vLLM startup logs. When enabling GPU Suffix Decoding, keep enable_adaptive_verification=true (leaving it off drops throughput below non-speculative at >=32 concurrent requests) and pass --attention-backend TRITON_ATTN on pre-Hopper GPUs; for strict multi-tenant isolation or deterministic seeded sampling, set suffix_decoding_corpus_tokens=0."
+    launch_command: "vllm serve Qwen/Qwen3.8-27B --speculative-config '{\"method\": \"suffix\", \"enable_adaptive_verification\": true}' --attention-backend TRITON_ATTN --enable-prefix-caching"
+    source_ids: ["src-5", "src-71", "src-128", "src-183"]
 
   # ================= AMD RDNA4 / STRIX HALO (R9700 / RX 9070 / 395) =================
   - id: "amd-single-user"

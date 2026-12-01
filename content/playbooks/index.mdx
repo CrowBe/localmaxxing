@@ -2,7 +2,7 @@
 title: "Deployment Playbooks & Copy-Paste Launch Recipes"
 description: "Budget-tier local AI deployment playbooks paired with runnable CLI recipes for llama.cpp, Ollama, vLLM, MLX/oMLX, and Magnitude plus a GGUF naming decoder."
 section: "playbooks"
-last_verified: "2026-11-30"
+last_verified: "2026-12-01"
 ---
 
 # Practical Deployment Playbooks & Launch Recipes
@@ -65,6 +65,15 @@ vllm serve nvidia/Nemotron-3.5-Super-VL-NVFP4 \
   --enable-prefix-caching \
   --tensor-parallel-size 2
 ```
+
+### vLLM v0.34.0 MRV2 — Multi-User Agentic Serving with GPU-Native Suffix Decoding (Pre-Hopper)
+```bash
+vllm serve Qwen/Qwen3.8-27B \
+  --speculative-config '{"method": "suffix", "enable_adaptive_verification": true}' \
+  --attention-backend TRITON_ATTN \
+  --enable-prefix-caching
+```
+*Note:* Keep `enable_adaptive_verification: true` (leaving it off degrades throughput at ≥32 concurrent requests) and set `suffix_decoding_corpus_tokens: 0` if strict multi-tenant isolation or deterministic seeded sampling is required [183].
 
 ## Quick GGUF / Quant Naming Decoder
 

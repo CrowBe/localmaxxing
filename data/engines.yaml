@@ -62,30 +62,31 @@ engines:
     domain: "tiered_moe"
     license: "Apache 2.0"
     niche: "Three-tier GPU + RAM + NVMe MoE streaming & coding agents"
-    strengths: "Rust core autotuning chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; pins shared layers + hot experts in VRAM, warm in RAM, cold on NVMe via direct uncached read-only I/O (zero flash wear); 1-click integrations for Claude Code, Codex, Cline, OpenCode."
+    strengths: "Rust core autotuning chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; pins shared layers + hot experts in VRAM, warm in RAM, cold on NVMe via direct uncached read-only I/O (zero flash wear); 1-click integrations for Claude Code, Codex, Cline, OpenCode. v0.3.6-0.3.8 (2026-11-28/29) unify 3-tier VRAM/RAM/SSD streaming with batched Linux io_uring direct I/O and zero-rebind CUDA graph replay (vendor-reported up to 1.88x faster decode, 2.07x faster prefill, and ~2.6 GB lower host RAM), bound prefill workspace arenas to save 16-57 GB on 128-256 GB Macs, fix Intel Arc Pro B70 Mesa ANV Vulkan init (#297), add per-request cache_salt (#309), and declare Apache-2.0 across all Rust manifests (#273)."
     hardware_support: ["NVIDIA CUDA", "Apple Metal", "Vulkan", "CPU"]
     formats_supported: ["GGUF", "FP8 (F8_E4M3)", "MXFP8"]
     status: "active"
     launch_template: "magnitude serve qwen3.8-flash-next"
     caveats:
-      - "Vendor-reported 41-54 tok/s figures use 2-bit quants + speculative decoding and lack independent reproduction."
+      - "Vendor-reported 41-54 tok/s figures and v0.3.6 1.88x/2.07x speedups lack independent third-party reproduction across topic switches."
       - "Abrupt topic switches cause NVMe cache-miss storms; sustaining 40 tok/s on 7 GB/s Gen4 NVMe requires >=97.8% VRAM/RAM hit rate."
-    observed_at: "2026-11-30"
-    source_ids: ["src-3", "src-111", "src-120", "src-121"]
+    observed_at: "2026-11-29"
+    source_ids: ["src-3", "src-111", "src-120", "src-121", "src-181"]
 
   - id: "strata"
     name: "Strata (and RustingStrata)"
     domain: "tiered_moe"
-    license: "Open Source (verify repo)"
+    license: "MIT"
     niche: "Zero-Python C++20/CUDA MoE expert streaming (125B+)"
-    strengths: "Executes VRAM-missed experts concurrently on a persistent AVX-512/AVX2 CPU pool with optional NVMe tiering ('Xolotl Direct'), Hadamard-rotated 4-bit RAM KV caching (128K on 64 GB RAM), and native MTP speculation (82-88 tok/s comparative RAM-expert offload)."
+    strengths: "Executes VRAM-missed experts concurrently on a persistent AVX-512/AVX2 CPU pool with optional NVMe tiering ('Xolotl Direct'), Hadamard-rotated 4-bit RAM KV caching (128K on 64 GB RAM), and native MTP speculation (82-88 tok/s comparative RAM-expert offload). Strata 0.2.23 & strata-inkling 0.1.71 (2026-11-28) spill part of context memory to system RAM on 24 GB GPUs (lifting 64-user Inkling-2-Mini SQ-20 v2 from 56->156 tok/s on RTX 4090, 626->1,237 on RTX 5090, 675->1,393 on RTX PRO 6000), double 4K GSQ-RCO IQ3_S prefill on RTX 4090 (1,360->3,721 tok/s) and DGX Spark (753->1,450 tok/s) while speeding up Strix Halo 72-88% (887->1,528 tok/s at 4K), and replace DSpark with DFlash 2 (0.55 GB) by default (360.5 tok/s chat RTX 5090, 260.7 tok/s code RTX 5060 Ti 16 GB, 140.3 tok/s R9700, 131.3 tok/s M5 Max, +25-32% opt-in on Arc Pro B70)."
     hardware_support: ["NVIDIA CUDA + AVX-512/AVX2 CPU"]
     formats_supported: ["GGUF / GGML", "GSQ-RCO"]
     status: "active"
     caveats:
-      - "Late-2026 Inkling 2 Mini patches regressed RTX 30/40 series speed; older NVIDIA owners should check RustingStrata."
-    observed_at: "2026-11-30"
-    source_ids: ["src-8", "src-61", "src-127"]
+      - "Late-2026 Inkling 2 Mini patches regressed RTX 30/40 series speed; strata-inkling 0.1.71 and 0.2.22 recover RTX 4090 multi-user/prefill and dual-GPU expert placement, pending community single-user confirmation (RustingStrata remains a fallback)."
+      - "Default SM120 fast mode slightly alters wording and slows 16K-token document decode on RTX 5090 by 19% (180.9->147.3 tok/s); use STRATA_INK_SM120_EXACT=1 or STRATA_INK_SM120=0 to revert."
+    observed_at: "2026-11-28"
+    source_ids: ["src-8", "src-61", "src-127", "src-182"]
 
   - id: "ik-llama-cpp"
     name: "ik_llama.cpp"
@@ -120,7 +121,7 @@ engines:
     domain: "production_serving"
     license: "Apache 2.0 (PyTorch Foundation)"
     niche: "Multi-user GPU serving default"
-    strengths: "V1-only architecture, PagedAttention, continuous batching, zero-overhead hash prefix cache, day-0 frontier support, bundled Humming quantized GEMM kernels, FP8 KV cache, and LMCache integration."
+    strengths: "V1-only architecture, PagedAttention, continuous batching, zero-overhead hash prefix cache, day-0 frontier support, bundled Humming quantized GEMM kernels, FP8 KV cache, and LMCache integration. v0.34.0 Model Runner V2 (2026-11-30) adds GPU-native draft-model-free Suffix Decoding (1M-token GPU ring buffer + hash index in 36 MB VRAM, 11-34 us Triton propose time, removing the CPU Arctic Inference dependency); with enable_adaptive_verification=true, delivers 1.05-1.33x higher throughput than CPU suffix trees (1.45x at BS=1 and 1.22x at BS=64 on Qwen2.5-7B L4; 1.47x on GSM8K RL rollouts; 1.64x on templated VLM JSON reports)."
     hardware_support: ["NVIDIA CUDA", "AMD ROCm", "Intel XPU/Arc", "TPU", "Gaudi", "Ascend"]
     formats_supported: ["FP8", "NVFP4", "MXFP4", "AWQ", "GPTQ", "AutoRound", "GGUF (secondary)"]
     status: "active"
@@ -128,8 +129,9 @@ engines:
     caveats:
       - "GGUF is secondary to Safetensors FP8/NVFP4/AWQ/GPTQ."
       - "Cap Tensor Parallelism at TP=2 on PCIe rigs without NVLink."
+      - "GPU Suffix Decoding adaptive verification replays variable-length decode batches in CUDA graphs; requires FA3 on Hopper or --attention-backend TRITON_ATTN on pre-Hopper GPUs (without adaptive verification, throughput drops below no-speculation at >=32 concurrent requests)."
     observed_at: "2026-11-30"
-    source_ids: ["src-5", "src-101", "src-105", "src-128"]
+    source_ids: ["src-5", "src-101", "src-105", "src-128", "src-183"]
 
   - id: "sglang"
     name: "SGLang"
