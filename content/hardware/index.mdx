@@ -2,7 +2,7 @@
 title: "Hardware Rankings & Full-Build System Engineering"
 description: "Discrete GPU price/performance rankings (MSRP vs late-2026 street prices), 64-512 GB unified-memory desktops, and CPU/RAM/PCIe/NVMe/PSU engineering."
 section: "hardware"
-last_verified: "2026-11-30"
+last_verified: "2026-12-02"
 ---
 
 # Hardware Options, Full-Build Engineering, and Price/Performance Rankings
@@ -23,7 +23,7 @@ Once models exceed 48–64 GB (Qwen3.8-Flash-Next, gpt-oss-120b, Mistral Small 4
 1. **Best Overall 128 GB Price/Performance — AMD Strix Halo 395 (~$3,800–$4,000, 128 GB, ~239 GB/s measured):** Matches DGX Spark on baseline llama.cpp decode (26.6 vs. 29 tok/s) for ~$3,000 less; AMD's **Hallogen** stack nearly doubles decode to **51 tok/s** and cuts 133K prefill from 8.1 min to **71 seconds** [85, 90].
 2. **Fastest Single-User 128 GB Bandwidth — Apple Mac Studio M5 Max ($5,099, 128 GB, 614 GB/s spec):** Silent, plug-and-play, 47.7 tok/s in llama.cpp (faster in MLX/oMLX) with 2.7-minute 133K prefill [41, 86].
 3. **Best Local Frontier Capacity — Apple Mac Studio M5 Ultra (256 GB $9,499–$10,799 · 512 GB $22,299 · 1.2 TB/s):** Runs Qwen3.8-Flash-Next at **108 tok/s** and GLM-5.3-Flash at **41 tok/s** via oMLX inside 480 W whole-machine power, with six 120 Gbps Thunderbolt 5 ports for multi-Studio clustering [41, 42, 102].
-4. **Best Unified CUDA & Multi-Agent Concurrency — NVIDIA DGX Spark GB10 (128 GB ~$7K–$8K street, 240–273 GB/s):** Excels on compute-heavy long prompts (**67s** 133K prefill via TensorFold), native Blackwell NVFP4, full CUDA/vLLM parity, and 8-user concurrency (peak 97.4 tok/s single-user TensorFold); single short M.2 slot caps internal storage near 4 TB [26, 85, 103].
+4. **Best Unified CUDA & Multi-Agent Concurrency — NVIDIA DGX Spark (GB10) & RTX Spark (N1X) (128 GB ~$7K–$8K street, 240–273 GB/s):** Excels on compute-heavy long prompts (**67s** 133K prefill via TensorFold), native Blackwell NVFP4, full CUDA/vLLM parity, and 8-user concurrency (peak 97.4 tok/s single-user TensorFold); single short M.2 slot caps internal storage near 4 TB [26, 85, 103]. At GTC Washington D.C. (Dec 1, 2026), NVIDIA added **NVIDIA Sync clustering for up to 8 DGX Spark nodes (1 TB unified memory)** alongside experimental native **Ubuntu 26.04 LTS** and **Omarchy Linux** images (plus a Nemotron 3.5 Bolt Snap package) for **RTX Spark (N1X)** ARM64 Blackwell notebooks/desktops (20 Grace cores, 6,144 CUDA cores, 1 PFLOPS FP4, up to 128 GB unified LPDDR5X, 45–80 W notebook / 140 W desktop TDP; reduced SKU with 18 CPU cores / 5,120 CUDA cores / 32–64 GB) [195, 196].
 5. **Avoid Unless Budget-Locked — Beelink Strix Point 128 GB (~$3,000, 81 GB/s):** 81 GB/s bandwidth caps MoE decode at 10.6 tok/s, 27B dense at 4 tok/s, and 133K prefill at 26.8 minutes, with no Hallogen support [85].
 
 ## Full-Build System Engineering

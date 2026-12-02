@@ -113,15 +113,15 @@ quant_formats:
     kld_4bit: 0.0102
     quality_tier: "very_high"
     ecosystems: ["cuda_blackwell"]
-    engines: ["vllm", "sglang", "tensorrt-llm", "llama-cpp"]
-    best_use_case: "NVIDIA Blackwell batched serving and long-prompt prefill (+28-58% on RTX 5090; 0.08 scale MSE)."
+    engines: ["vllm", "sglang", "tensorrt-llm", "llama-cpp", "basalt"]
+    best_use_case: "NVIDIA Blackwell batched serving, long-prompt prefill (+28-58% on RTX 5090; 0.08 scale MSE), and Basalt v0.6.1 --kv nvfp4 KV-cache compression (10 KiB/pos on Inkling 2 Mini, 37.5% smaller than FP8; 18 KiB/pos on Qwen3.8-27B at +0.0024 KLD)."
     caveats:
       - "Requires Blackwell (RTX 50xx, RTX PRO Blackwell, DGX Spark, B200) for native W4A4."
       - "Single-user BS=1 decode only improves +2-10% on RTX 5090; W4A4 has higher KLD (0.0244) than W4A16 (0.0102)."
       - "No native Apple Metal matmul."
     evidence_tier: "independent"
-    observed_at: "2026-11-30"
-    source_ids: ["src-28", "src-46", "src-53", "src-54", "src-80"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-28", "src-46", "src-53", "src-54", "src-80", "src-186"]
 
   - id: "mxfp4"
     name: "MXFP4 (OCP E2M1, g32, UE8M0 scale)"
@@ -244,12 +244,12 @@ kv_cache_modes:
     evidence_tier: "community"
     source_ids: ["src-83"]
   - id: "k8v4"
-    name: "K8V4 (Asymmetric 8-bit Keys, 4-bit Values)"
+    name: "K8V4 (Asymmetric 8-bit Keys, 4-bit Values; Basalt Rotated K8V5)"
     multiplier_vs_fp16: 0.375
-    recommended_engines: ["llama-cpp", "ollama", "lm-studio"]
-    notes: "Local llama.cpp sweet spot: Keys degrade sharply below 8-bit while Values tolerate 4-bit (~25% smaller than Q8_0, 82/96 vs 83/96 retrieval)."
+    recommended_engines: ["llama-cpp", "ollama", "lm-studio", "basalt"]
+    notes: "Local llama.cpp sweet spot: Keys degrade sharply below 8-bit while Values tolerate 4-bit (~25% smaller than Q8_0, 82/96 vs 83/96 retrieval). Basalt v0.6.1 also ships rotated --kv k8v5 (Q8_0 K + Q5_1 V) sitting between int8 and k8v4, plus --kv nvfp4 and --ple-q iq4_nl (-23 GiB on Flash-Next PLE table)."
     evidence_tier: "community"
-    source_ids: ["src-83"]
+    source_ids: ["src-83", "src-186"]
   - id: "q4_0"
     name: "Q4_0 (4-bit Symmetric)"
     multiplier_vs_fp16: 0.25
