@@ -15,6 +15,21 @@ stacks:
     launch_command: "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
     source_ids: ["src-6", "src-46", "src-55", "src-160"]
 
+  - id: "blackwell-basalt-moe-ram-offload"
+    platform: "nvidia_blackwell"
+    workload: "single_user_quality"
+    primary_engine: "Basalt (v0.6.1, sm_120 / DGX Spark GB10)"
+    alternative_engine: "Strata (C++20/CUDA) or llama.cpp v1.0"
+    engine_tags: ["Basalt", "SM120-Native", "RAM-Doorbell", "CUDA-Graphs"]
+    quant_recommendation: "Basalt v2 pack with NVFP4 routed experts + MXFP8/Q8_0 projections (or IQ4_NL PLE n-gram table via --ple-q iq4_nl to save 23 GiB on Qwen3.8-Flash-Next)"
+    kv_cache_recommendation: "--kv int8 (default high-accuracy), --kv k8v5 (rotated Q8_0 K / Q5_1 V), or --kv nvfp4 for tight VRAM long-context"
+    quant_tags: ["NVFP4", "MXFP8", "K8V5"]
+    kernel_speculative_path: "Embedded DFlash 2 block-diffusion drafter (32K draft vocab) or native MTP / DFly2"
+    kernel_tags: ["DFlash-2", "MTP"]
+    watch_out: "In Basalt >=0.5.7, gpu: auto is removed; multi-GPU setups must explicitly set --gpu all --gpu-mode peer (for spilled MoE experts) or --gpu-mode split (for 2-stage pipelined layer splits)."
+    launch_command: "basalt serve --model Qwen3.6-35B-A3B-NVFP4.basalt --kv int8"
+    source_ids: ["src-186"]
+
   - id: "blackwell-giant-moe"
     platform: "nvidia_blackwell"
     workload: "giant_moe_streaming"
@@ -183,6 +198,21 @@ stacks:
     watch_out: "No CUDA-centric engines (ExLlamaV3, Humming, TensorRT-LLM) and no native FP8/FP4 listed on Arc Pro B70—stick to GGUF or Intel vLLM-XPU."
     launch_command: "llama-server -m Qwen3.8-27B-Q4_K_M.gguf -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
     source_ids: ["src-26", "src-93"]
+
+  - id: "intel-arc-pro-b70-sglang-flash-next"
+    platform: "intel_arc_pro"
+    workload: "giant_moe_streaming"
+    primary_engine: "SGLang (Intel XPU USM Host RAM Offload)"
+    alternative_engine: "llama.cpp v1.0 (SYCL / Vulkan)"
+    engine_tags: ["SGLang", "USM-Host-RAM", "Expert-Cache"]
+    quant_recommendation: "EXL3 3.05 bpw (85.14 GB disk footprint; routed experts and full 51B n-gram table pinned in host USM RAM)"
+    kv_cache_recommendation: "64K context cap (65,536 tokens) with 64 GiB private /dev/shm mount"
+    quant_tags: ["EXL3"]
+    kernel_speculative_path: "GPU expert cache without dropping expert picks (Sybil Registry 6-check validated Intel XPU USM offload)"
+    kernel_tags: ["XPU", "USM-Offload"]
+    watch_out: "Requires 128 GB available host system RAM (checked against host MemAvailable rather than Docker cgroup counters due to Intel driver USM allocations) and swap disabled (memoryBytes == memorySwapBytes); image-only vision (no video decoder in pinned image)."
+    launch_command: "python3 lab/lab.py render registry/recipes/intel/intel-arc-pro-b70-32gb/qwen3.8-flash-next.sglang.64k.json"
+    source_ids: ["src-188"]
 
   # ================= CPU-ONLY / BROWSER WEBGPU =================
   - id: "cpu-browser-quickstart"

@@ -88,6 +88,23 @@ engines:
     observed_at: "2026-11-28"
     source_ids: ["src-8", "src-61", "src-127", "src-182"]
 
+  - id: "basalt"
+    name: "Basalt"
+    domain: "tiered_moe"
+    license: "Unverified (see repo)"
+    niche: "NVIDIA Blackwell (sm_120 & DGX Spark GB10 Arm64) high-speed MoE & dense engine with RAM expert offload"
+    strengths: "Single C++/CUDA binary purpose-built for Blackwell (RTX 50-series, RTX PRO 6000, DGX Spark GB10 Arm64) with page-locked RAM expert tiering (mapped CPU doorbell execution), peer-GPU expert hosting (--gpu-mode peer), and 2-stage pipelined layer splits (--gpu-mode split). v0.6.1 (2026-12-01) adds Qwen3.6-35B-A3B (544 tok/s conversation / 1,005 tok/s struct decode, 25,517 tok/s 16K prefill on 1x RTX 5090 at 400W) and GLM-5.3-Flash, lifts 1x RTX 5090 Inkling 2 Mini decode +13.1% to 638.8 tok/s (DFlash 2 + 32K draft vocab), boosts DeepSeek-V4.1-Flash IQ1_M on 1x RTX 5090 by +18.2% decode / +33.2% 64K prefill, and adds --kv nvfp4 (10 KiB/pos on Inkling 2 Mini, 37.5% smaller than FP8; 18 KiB/pos on Qwen3.8-27B) and rotated --kv k8v5 (Q8_0 K + Q5_1 V), plus OpenAI/Anthropic/KoboldCpp APIs and POST /sleep & /wake GPU handoff."
+    hardware_support: ["NVIDIA Blackwell sm_120 (Linux & Windows x64)", "NVIDIA DGX Spark GB10 sm_121 (Linux Arm64)", "Optional Ada sm_89 secondary peer card (-DPEER_ADA=ON)"]
+    formats_supported: [".basalt v2 (converted from BF16, NVFP4, MXFP8, MXFP4, or Unsloth/QUASAR GGUF/Safetensors via convert.py)"]
+    status: "active"
+    launch_template: "basalt serve --model Inkling-2-Mini-NVFP4-MX8.basalt --kv int8 --parallel 8"
+    caveats:
+      - "Requires NVIDIA Blackwell primary GPU (sm_120/121), CUDA 13 runtime, and R580+ (615.71.09+ on Linux) driver; older pre-Blackwell GPUs cannot act as the main card."
+      - "Hy4-flash on a single card currently hits an illegal memory access in prompt quantization at >=600K tokens."
+      - "Exact SPDX license string not yet verified from jesdga95/basalt repo."
+    observed_at: "2026-12-01"
+    source_ids: ["src-186", "src-187"]
+
   - id: "ik-llama-cpp"
     name: "ik_llama.cpp"
     domain: "tiered_moe"

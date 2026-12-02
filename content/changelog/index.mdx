@@ -2,10 +2,17 @@
 title: "Knowledge Base Changelog"
 description: "Dated log of LocalMaxxing knowledge base releases, benchmark updates, and tracked open verification items."
 section: "changelog"
-last_verified: "2026-12-01"
+last_verified: "2026-12-02"
 ---
 
 # Changelog
+
+## v2026.12.3 — 2026-12-02 (Daily Signal Update — Amazon Ergo 1.1T, Basalt 0.6.1, Ai2 Olmicro 2.7B, Clipstral 1.2B, RTX Spark Linux & Arc Pro B70 SGLang Recipe)
+
+- **Engines & Quantization (`basalt`, `nvfp4`, `k8v4`):** Added **Basalt** (`jesdga95/basalt` v0.6.1, Dec 1, 2026) for NVIDIA Blackwell (`sm_120` & DGX Spark GB10 Arm64) with page-locked RAM expert tiering, explicit `--gpu-mode peer` / `split`, 638.8 tok/s Inkling 2 Mini and 544–1,005 tok/s Qwen3.6-35B-A3B RTX 5090 speeds, rotated `--kv k8v5`, `--kv nvfp4` (10 KiB/pos on Inkling 2 Mini), and `--ple-q iq4_nl` (-23 GiB on Flash-Next PLE table); exact SPDX license tracked in `unknown_fields_backlog` [186, 187].
+- **Stacks (`blackwell-basalt-moe-ram-offload`, `intel-arc-pro-b70-sglang-flash-next`):** Added the Basalt v0.6.1 Blackwell MoE RAM-offload recipe [186] and Sybil Solutions' 6-check validated **Intel Arc Pro B70 32 GB + 128 GB host USM RAM SGLang recipe** running Qwen3.8-Flash-Next EXL3 3.05 bpw at 64K context [188].
+- **Models & Backlog:** Added **Ai2 Olmicro 2.7B** (Apache 2.0, 4:1 Gated DeltaNet hybrid, 64K context, 0.75 GiB FP16 KV at 32K, 68.6% OlmoBaseEval QA, 35.0% AIME 2026 post-Dolci 3 SFT) [191, 192] and added community vLLM NVFP4 (922.5 tok/s 1x RTX 5090; 383.9 tok/s 2x RTX 3090 at 64K; 533.5 tok/s 4x RTX 3090 at 256K) and Basalt v0.6.1 (638.8 tok/s 1x RTX 5090) matrix runs to **Inkling 2 Mini** [186, 187]. Documented **Amazon Ergo 1.0** (1.1T/55B MXFP4 MoE, 1M context, 74.2% DeepSWE, 31.5 FrontierSWE v2, 1,615 AA-Briefcase Elo, $20M/yr MaaS threshold) [189, 190] and **Mistral Clipstral 1.2B** (`Mistral-Multimodal-Embed-1B`) [193] in prose and logged their undisclosed KV/license fields to `unknown_fields_backlog`. Resolved `modalities` (`text`) and `kv_attention_type` (`mla` + DSA) for China Telecom's **Xing4.1-Preview** (breaks legacy `llama.cpp` / `KTransformers` Xing4.0 loaders) [194].
+- **Hardware (`dgx-spark-gb10-128gb`):** Logged GTC Washington D.C. (Dec 1, 2026) experimental native **Ubuntu 26.04 LTS** and **Omarchy Linux** images for **RTX Spark (N1X)** ARM64 Blackwell laptops/desktops (20 Grace cores, 6,144 CUDA cores, up to 128 GB LPDDR5X) and **8-node DGX Spark clustering** via NVIDIA Sync (1 TB unified memory) [195, 196].
 
 ## v2026.12.2 — 2026-12-01 (Daily Signal Update — Engines, vLLM Suffix Decoding & Full Hy4 Card)
 

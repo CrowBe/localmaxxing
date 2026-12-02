@@ -170,6 +170,41 @@ models:
     observed_at: "2026-11-30"
     source_ids: ["src-16", "src-23", "src-75"]
 
+  - id: "allenai-olmicro-2-7b"
+    name: "Olmicro 2.7B (Suite: 275M-2.7B)"
+    vendor: "Allen Institute for AI (Ai2)"
+    size_class: "tiny"
+    rank: null
+    architecture: "hybrid_linear"
+    total_params_b: 2.69
+    active_params_b: 2.69
+    context_native_k: 64
+    modalities: ["text"]
+    license: "Apache 2.0"
+    permissive_license: true
+    kv_attention_type: "hybrid_linear"
+    kv_gb_per_32k_fp16: 0.75
+    default_recommended_quant: "gguf-q6-k"
+    native_precision: "BF16"
+    strengths: "30-layer 4:1 Gated DeltaNet (24 layers) + full-attention (6 layers) hybrid with no positional encodings; requires only 24 KiB/token of 16-bit KV cache (0.75 GiB at 32K; 8 KiB/token on the 275M variant). Outperforms SmolLM3-3B (68.6 vs 67.8) and Qwen2.5-3B (64.5) on OlmoBaseEval generative QA, reaches 35.0% on AIME 2026 after Dolci 3 Think SFT, and ships with all 1,707 intermediate training checkpoints and optimizer states."
+    caveats:
+      - "Released checkpoints are base models (requiring SFT/RL post-training for chat and safety)."
+      - "Fast Gated DeltaNet execution requires flash-linear-attention==0.5.2 or the Olmicro vLLM plugin."
+    hardware_fit_summary: "Runs natively in BF16 (~5.4 GB) or Q4/Q8 (<2-3 GB) on any 8 GB CPU laptop, iGPU notebook, or consumer GPU."
+    benchmarks:
+      - metric: "OlmoBaseEval Generative QA"
+        value: 68.6
+        unit: "%"
+        evidence_tier: "vendor"
+        source_ids: ["src-191"]
+      - metric: "AIME 2026 (post-Dolci 3 Think SFT)"
+        value: 35.0
+        unit: "%"
+        evidence_tier: "vendor"
+        source_ids: ["src-191"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-191", "src-192"]
+
   # ================= CLASS 2: SMALL / SINGLE-GPU (7B-15B) =================
   - id: "gemma-4-12b"
     name: "Gemma 4 12B"
@@ -430,8 +465,32 @@ models:
         unit: "%"
         evidence_tier: "independent"
         source_ids: ["src-1"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-1", "src-2", "src-30"]
+      - metric: "vLLM NVFP4 1x RTX 5090 Peak Decode"
+        value: 922.5
+        unit: "tok/s"
+        evidence_tier: "community"
+        notes: "Controlled RAM/VRAM community matrix run on LocalMaxxing."
+        source_ids: ["src-187"]
+      - metric: "vLLM NVFP4 2x RTX 3090 Peak Decode (64K)"
+        value: 383.9
+        unit: "tok/s"
+        evidence_tier: "community"
+        notes: "Controlled RAM/VRAM community matrix run (0% drop at 64K)."
+        source_ids: ["src-187"]
+      - metric: "vLLM NVFP4 4x RTX 3090 Peak Decode (256K)"
+        value: 533.5
+        unit: "tok/s"
+        evidence_tier: "community"
+        notes: "Controlled RAM/VRAM community matrix run at 256K context."
+        source_ids: ["src-187"]
+      - metric: "Basalt v0.6.1 1x RTX 5090 Decode"
+        value: 638.8
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM/VRAM run with DFlash 2 + 32K draft vocab (+13.1% vs prior Basalt)."
+        source_ids: ["src-186"]
+    observed_at: "2026-12-01"
+    source_ids: ["src-1", "src-2", "src-30", "src-186", "src-187"]
 
   - id: "gemma-4-31b"
     name: "Gemma 4 31B"

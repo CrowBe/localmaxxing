@@ -78,8 +78,14 @@ describe("Stack Recommender", () => {
     expect(rec.stack.watch_out).toContain("SM120");
   });
 
-  it("falls back cleanly when an uncommon platform+workload pair is requested", () => {
+  it("matches the validated Intel Arc Pro B70 SGLang USM host RAM offload recipe", () => {
     const rec = recommendStack(kb, "intel_arc_pro", "giant_moe_streaming");
+    expect(rec.matchedExact).toBe(true);
+    expect(rec.stack.id).toBe("intel-arc-pro-b70-sglang-flash-next");
+  });
+
+  it("falls back cleanly when an uncommon platform+workload pair is requested", () => {
+    const rec = recommendStack(kb, "intel_arc_pro", "multi_user_agents");
     expect(rec.matchedExact).toBe(false);
     expect(rec.stack.platform).toBe("intel_arc_pro");
   });
