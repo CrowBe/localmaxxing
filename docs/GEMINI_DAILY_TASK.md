@@ -4,24 +4,20 @@ This document contains the canonical prompt for your daily Gemini scheduled task
 
 ---
 
-## 1. Gemini Scheduled Task Prompt (Live-Pointer Mode — Recommended)
+## 1. Gemini Scheduled Task Prompt (Google Drive Live-Brief Mode — Recommended)
 
-Instead of manually editing your Gemini scheduled prompt whenever the backlog, debates, or engine watchlist change, `pnpm build` auto-generates a live, self-updating research brief from `data/*.yaml` at:
+Gemini's web app relies on Google Search grounding and often fails to fetch unindexed raw `.md`/`.yaml` URLs directly (even on public repos), whereas it has **native Google Drive access** to the `LocalMaxxing Daily Reports` folder.
 
-- **Primary live brief:** `https://localai.smartlikeacrow.com/research-brief.md`
-- **GitHub raw fallback:** `https://raw.githubusercontent.com/CrowBe/localmaxxing/main/docs/GEMINI_DAILY_TASK.md` + `https://raw.githubusercontent.com/CrowBe/localmaxxing/main/data/kb-meta.yaml`
+After every deploy, the daily T3 listener automatically syncs the freshly built `packages/core/dist/research-brief.md` into a Google Doc in `LocalMaxxing Daily Reports` titled **`LocalMaxxing Research Brief (Live)`** (and it is also published publicly at `https://localai.smartlikeacrow.com/research-brief.md`).
 
 Paste this permanent pointer prompt into your scheduled Gemini task once:
 
 ```markdown
-Fetch and follow the complete LocalMaxxing daily research brief at:
-https://localai.smartlikeacrow.com/research-brief.md
+Open and read the Google Doc titled `LocalMaxxing Research Brief (Live)` in my Google Drive folder `LocalMaxxing Daily Reports` (if unavailable, fall back to `https://localai.smartlikeacrow.com/research-brief.md`).
 
-If that URL is temporarily unreachable, fall back to:
-1. https://raw.githubusercontent.com/CrowBe/localmaxxing/main/docs/GEMINI_DAILY_TASK.md
-2. https://raw.githubusercontent.com/CrowBe/localmaxxing/main/data/kb-meta.yaml
+Follow every instruction in that brief to run today's 24–72 hour local AI inference research sweep using its live backlog, active debates, coverage gaps, verification rules, and exact YAML output format.
 
-Execute today's 24–72 hour sweep using the live backlog, active debates, coverage gaps, verification rules, and exact YAML output format specified in that brief. Write the resulting Markdown report to a single Google Doc in the `LocalMaxxing Daily Reports` Drive folder titled `LocalMaxxing Daily Signal — YYYY-MM-DD` (using today's ISO date) and enforce the 7-day rolling retention rule. Do not force-resolve disputed claims — tag contested vendor claims as `evidence_tier: "disputed"`.
+Write the resulting Markdown report to a single new Google Doc in `LocalMaxxing Daily Reports` titled `LocalMaxxing Daily Signal — YYYY-MM-DD` (using today's ISO date). Enforce the 7-day rolling retention rule on `LocalMaxxing Daily Signal — *` reports only (never delete `LocalMaxxing Research Brief (Live)`). Do not force-resolve disputed claims — tag contested vendor claims as `evidence_tier: "disputed"`.
 ```
 
 ---

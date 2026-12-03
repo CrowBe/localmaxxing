@@ -94,7 +94,7 @@ function generateResearchBrief(kb: KnowledgeBase, siteUrl: string): string {
     `Run a daily sweep covering the **past 24–72 hours** (using today's ISO date \`YYYY-MM-DD\`) for material, verifiable updates to the local AI inference ecosystem. Produce **one Google Doc** in the Drive folder \`LocalMaxxing Daily Reports\` titled:`,
     `\`LocalMaxxing Daily Signal — YYYY-MM-DD\``,
     ``,
-    `**Retention rule:** Keep only the **7 most recent daily reports** in \`LocalMaxxing Daily Reports\`. Delete or trash any \`LocalMaxxing Daily Signal — *\` doc older than 7 days, or list expired titles in \`cleanup_candidates\` so the downstream listener prunes them.`,
+    `**Retention rule:** Keep only the **7 most recent daily reports** in \`LocalMaxxing Daily Reports\`. Delete or trash any \`LocalMaxxing Daily Signal — *\` doc older than 7 days, or list expired titles in \`cleanup_candidates\` so the downstream listener prunes them. (Never delete \`LocalMaxxing Research Brief (Live)\`.)`,
     ``,
     `---`,
     ``,
