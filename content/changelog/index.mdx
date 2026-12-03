@@ -2,10 +2,17 @@
 title: "Knowledge Base Changelog"
 description: "Dated log of LocalMaxxing knowledge base releases, benchmark updates, and tracked open verification items."
 section: "changelog"
-last_verified: "2026-12-02"
+last_verified: "2026-12-03"
 ---
 
 # Changelog
+
+## v2026.12.4 — 2026-12-03 (Daily Signal Update — SGLang Paged Experts, Basalt 0.6.2 & MIT License, TensorFold Zig Engine, Amazon Ergo EXL3 on 4x Spark & Arc Pro B70 Inkling 2 Mini)
+
+- **Engines (`sglang`, `basalt`, `hallogen-tensorfold`):** Added LMSYS/RadixArk's GPU-native 3-tier **SGLang Paged Experts** (`--enable-paged-experts` and `--paged-experts-enable-disk`) along with controlled RTX 5070 Ti 16 GB RAM (116.2 tok/s on 48 GB Qwen3-Next-80B-A3B NVFP4; 241.5 tok/s on Qwen3-30B-A3B GPTQ-Int4) and PCIe 5.0 NVMe disk-tier (14.9 tok/s on 186 GB Qwen3.8-Flash-Next-FP8; 13.0 tok/s on 167 GB DeepSeek-V4-Flash-0731) `moe_offload_benchmarks` [197]. Updated **Basalt** to `v0.6.2` (fixing the critical DeepSeek-V4.1-Flash `#1134` Engram pre-staging buffer race that caused multi-turn topic-switch corruption in `v0.6.1`, reducing 2-card IQ1_M errors from 2/8 to 0/24) and verified its **MIT** license [198, 199]. Updated **TensorFold** with confirmation of its open-source, zero-Python single-binary **Zig** architecture with custom CUDA and Metal kernels, 3-year **Omacom Foundation** premier sponsorship for Omarchy 4.6 multi-machine desktop pairing, 2x DGX Spark DeepSeek-V4.1-Flash speeds (57 tok/s text / 92 tok/s code, 2.1–2.3x stock vLLM kit), and `run-zig.sh` operational knobs (`TF_DSV41_SESSION_RAM_MIB`, `TF_DSV41_STALL_ROUND_S`) [200, 201].
+- **Stacks (`consumer-16gb-sglang-paged-experts`, `dgx-spark-4x-dgpp-amazon-ergo-exl3`, `blackwell-basalt-moe-ram-offload`):** Added the single-GPU 16 GB SGLang Paged Experts recipe [197] and the 4x DGX Spark (512 GB) **DGPP 0.2.0** cluster recipe running **Amazon Ergo 1.0** in custom **EXL3 3.25 bpw** (~37–55 tok/s decode, ~400 tok/s prefill, ~115K KV cap) [202]; bumped the Basalt Blackwell recipe to `v0.6.2` [198, 199].
+- **Models & Quantization (`inkling-2-mini`, `exl3-4bpw`, Backlog):** Added verified **2x Intel Arc Pro B70 32 GB** `own-xpu-runtime` benchmarks to **Inkling 2 Mini** (253.9–272.0 tok/s decode at 64K context on UD-IQ4_XS, up to 326 tok/s on earlier builds, 999 tok/s prefill) [203]. Logged `HawkBearPig/Ergo-EXL3-*` (3.08–3.25 bpw) under **EXL3** matching or beating Amazon's official 626 GB MXFP4 checkpoint on KLD and top-1 fidelity while fitting a 4x DGX Spark cluster [202]. Verified **Apache 2.0** licensing and `sentence-transformers` integration (PR #2, 16-frame ~1 min video scope) for **Mistral Clipstral 1.2B** (`mistralai/Mistral-Multimodal-Embed-1B`) [204] and cleared `basalt`'s license from `unknown_fields_backlog`.
+- **Active Debates (`magnitude-ssd-streaming`):** Added SGLang Paged Experts' controlled PCIe 5.0 NVMe disk-tier measurements (13.0–14.9 tok/s on 167–186 GB Flash MoEs, 7.4–8.9 s TTFT on ~1.5K prompts) as a rigorous reference baseline alongside ongoing Magnitude SSD-streaming evaluation [197].
 
 ## v2026.12.3 — 2026-12-02 (Daily Signal Update — Amazon Ergo 1.1T, Basalt 0.6.1, Ai2 Olmicro 2.7B, Clipstral 1.2B, RTX Spark Linux & Arc Pro B70 SGLang Recipe)
 

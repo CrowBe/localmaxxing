@@ -2,7 +2,7 @@
 title: "Quantization Formats, Number Types, and KV-Cache Compression"
 description: "Separating file containers, quantization algorithms, and hardware number types, effective bits-per-weight math, low-bit debates, and K8V4/FP8/TurboQuant KV-cache compression."
 section: "quantization"
-last_verified: "2026-12-02"
+last_verified: "2026-12-03"
 ---
 
 # Quantization Formats, Number Types, and KV-Cache Compression
@@ -35,7 +35,7 @@ On Qwen3.8-27B, DASLab reports its **11.8 GB IQ3_S (3.50 bpw)** matches the 53.8
 
 ### EXL3 vs. GGUF Speed Asymmetry
 
-ExLlamaV2 is archived and read-only; **ExLlamaV3 (EXL3)** builds on Cornell's QTIP trellis coding to quantize sequences at arbitrary continuous bitrates [46]. EXL3 / EXL3 SC leads quality-per-bit (0.0066 KLD at 4.05 bpw) [54, 63], and Atomic.chat measured ExLlamaV3/TabbyAPI processing 2,048-token prompts **up to 2.5x faster** than llama.cpp on RTX 5090—whereas llama.cpp decoded tokens **15–21% faster** at matched sizes [55]. On tied-embedding models like Qwen3.8-27B, ExLlamaV3 can keep embeddings in host DRAM so a 4.0 bpw build fits inside **12.5 GB VRAM** on a 16 GB card [78].
+ExLlamaV2 is archived and read-only; **ExLlamaV3 (EXL3)** builds on Cornell's QTIP trellis coding to quantize sequences at arbitrary continuous bitrates [46]. EXL3 / EXL3 SC leads quality-per-bit (0.0066 KLD at 4.05 bpw) [54, 63], and Atomic.chat measured ExLlamaV3/TabbyAPI processing 2,048-token prompts **up to 2.5x faster** than llama.cpp on RTX 5090—whereas llama.cpp decoded tokens **15–21% faster** at matched sizes [55]. On tied-embedding models like Qwen3.8-27B, ExLlamaV3 can keep embeddings in host DRAM so a 4.0 bpw build fits inside **12.5 GB VRAM** on a 16 GB card [78]. At frontier scale, community `HawkBearPig/Ergo-EXL3-*` builds (3.08, 3.23, and 3.25 bpw) of the 1.1T **Amazon Ergo 1.0** match or beat Amazon's official 626 GB MXFP4 (~4.25 bpw) checkpoint on KLD and top-1 fidelity while shrinking weights below 480 GB to fit a **4x DGX Spark (512 GB)** cluster via DGPP 0.2.0 (~37–55 tok/s) [202].
 
 ### Why "NVFP4 Is 2.5x Faster" Misleads Single-User Builders
 
