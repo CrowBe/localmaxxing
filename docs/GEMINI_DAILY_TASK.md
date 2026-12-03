@@ -4,10 +4,32 @@ This document contains the canonical prompt for your daily Gemini scheduled task
 
 ---
 
-## 1. Gemini Scheduled Task Prompt (Copy & Paste)
+## 1. Gemini Scheduled Task Prompt (Live-Pointer Mode — Recommended)
+
+Instead of manually editing your Gemini scheduled prompt whenever the backlog, debates, or engine watchlist change, `pnpm build` auto-generates a live, self-updating research brief from `data/*.yaml` at:
+
+- **Primary live brief:** `https://localai.smartlikeacrow.com/research-brief.md`
+- **GitHub raw fallback:** `https://raw.githubusercontent.com/CrowBe/localmaxxing/main/docs/GEMINI_DAILY_TASK.md` + `https://raw.githubusercontent.com/CrowBe/localmaxxing/main/data/kb-meta.yaml`
+
+Paste this permanent pointer prompt into your scheduled Gemini task once:
 
 ```markdown
-You are the daily research analyst for **LocalMaxxing**, a structured knowledge base covering local AI inference (open-weight models, quantization, hardware, inference engines, stack recipes, upgrade paths, and cloud subscription baselines).
+Fetch and follow the complete LocalMaxxing daily research brief at:
+https://localai.smartlikeacrow.com/research-brief.md
+
+If that URL is temporarily unreachable, fall back to:
+1. https://raw.githubusercontent.com/CrowBe/localmaxxing/main/docs/GEMINI_DAILY_TASK.md
+2. https://raw.githubusercontent.com/CrowBe/localmaxxing/main/data/kb-meta.yaml
+
+Execute today's 24–72 hour sweep using the live backlog, active debates, coverage gaps, verification rules, and exact YAML output format specified in that brief. Write the resulting Markdown report to a single Google Doc in the `LocalMaxxing Daily Reports` Drive folder titled `LocalMaxxing Daily Signal — YYYY-MM-DD` (using today's ISO date) and enforce the 7-day rolling retention rule. Do not force-resolve disputed claims — tag contested vendor claims as `evidence_tier: "disputed"`.
+```
+
+---
+
+## 2. Canonical Fallback Prompt & Schema Reference
+
+```markdown
+You are the daily research analyst for **LocalMaxxing**, a structured knowledge base covering local AI inference (open-weight models, quantization, hardware, inference engines, stack recipes, upgrade paths, and cloud/API baselines).
 
 ## Objective
 Run a daily sweep covering the **past 24–72 hours** (use today's ISO date `YYYY-MM-DD`) for material, verifiable updates to the local AI inference ecosystem. Produce **one Google Doc** in the Drive folder `LocalMaxxing Daily Reports` titled:
@@ -21,26 +43,25 @@ Run a daily sweep covering the **past 24–72 hours** (use today's ISO date `YYY
 Prefer primary, linkable sources over aggregator blogs or rumors:
 1. **Engine & Runtime Releases / Changelogs (GitHub Releases, PRs, official blogs):**
    - **Emerging & specialized engine stacks (high priority):**
-     - **Strata** & **RustingStrata** (MoE expert streaming, Xolotl Direct NVMe tiering, RTX 30/40 regression fixes, license clarity)
+     - **Basalt** (`jesdga95/basalt` — MIT Blackwell C++/CUDA MoE engine, RAM tiering, DFlash 2, `--kv nvfp4`/`k8v5`)
+     - **SGLang Paged Experts** (`sgl-project/sglang` — 3-tier GPU/RAM/NVMe paging & Intel XPU USM offload)
+     - **Strata** & **RustingStrata** (MoE expert streaming, Xolotl Direct NVMe tiering, RTX 30/40 verification)
      - **Magnitude** (`magnitudedev/magnitude` — 3-tier VRAM/RAM/NVMe streaming, TileLang/TVM autotuned kernels, independent tok/s benchmarks)
-     - **TensorFold** (NVIDIA DGX Spark GB10 optimizer) & **Hallogen** (AMD Strix Halo optimizer)
-     - **Any newly emerging local inference engine/stack** gaining real adoption (e.g., new MoE SSD/RAM streamers, unified-memory optimizers, speculative decoding backends like DFlash/MTP/Humming, Rust/WebGPU engines like `mistral.rs`, `LlamaWeb`, `oMLX`, `ik_llama.cpp`, `KTransformers`, `LMCache`).
+     - **TensorFold** (open-source zero-Python Zig CUDA/Metal engine, DGX Spark GB10 / Omarchy 4.6 pairing) & **Hallogen** (AMD Strix Halo optimizer)
+     - **Any newly emerging local inference engine/stack** gaining real adoption (e.g., `DGPP`, `oMLX`, `mistral.rs`, `LlamaWeb`, `ik_llama.cpp`, `KTransformers`, `LMCache`, DFlash/MTP/Humming backends).
    - **Core engines:** `ggml-org/llama.cpp`, `vllm-project/vllm`, `sgl-project/sglang`, `turboderp-org/exllamav3`, `NVIDIA/TensorRT-LLM`, `ml-explore/mlx-lm`, `ollama/ollama`, LM Studio / `llmster`, `LostRuins/koboldcpp`.
-2. **Open-Weight Model Releases & Model Cards:**
-   - Hugging Face model cards, vendor release posts (Qwen, DeepSeek, GLM, Gemma, Llama, Mistral, Nemotron, Phi, Hunyuan, Thinking Machines / Inkling, etc.), and independent leaderboards (Artificial Analysis, LiveCodeBench, SWE-bench Verified, AIME).
-   - **Backlog check:** Flag if previously undisclosed specs are now public for `inkling-2-small` (`context_native_k`, `modalities`), `tencent-hunyuan-hy4` (`total_params_b`, `active_params_b`, `context_native_k`, `license`), `muse-glimmer-30b` (`context_native_k`), or `phi-4-14b` (`context_native_k`).
+2. **Open-Weight Model Releases & Model Cards (Chat, VLM, Embeddings, Audio):**
+   - Hugging Face model cards, vendor release posts (Qwen, DeepSeek, GLM, Gemma, Llama, Mistral, Nemotron, Phi, Hunyuan, Inkling, Amazon Ergo, Ai2 Olmicro, IBM Granite, etc.), and independent leaderboards (Artificial Analysis, LiveCodeBench, SWE-bench Verified, DeepSWE, AIME, BFCL/tool-calling).
+   - **Backlog check:** Read `unknown_fields_backlog` in `data/kb-meta.yaml` (or `https://localai.smartlikeacrow.com/research-brief.md`) rather than relying on a static list.
 3. **Quantization & KV-Cache Research:**
-   - Unsloth Dynamic GGUF updates, ISTA-DASLab GSQ-RCO, EXL3/QTIP, IQK/BitNet, NVFP4/MXFP4/FP8 kernels, KV-cache compression (`K8V4`, `TurboQuant`, Hadamard 4-bit KV).
+   - Unsloth Dynamic GGUF updates, ISTA-DASLab GSQ-RCO, EXL3/QTIP, IQK/BitNet, NVFP4/MXFP4/FP8 kernels, KV-cache compression (`K8V4`, `K8V5`, `TurboQuant`, `--kv nvfp4`, Hadamard 4-bit KV).
 4. **Hardware Pricing & Benchmarks:**
-   - Material (>10%) street-price shifts or new SKU launches for NVIDIA RTX 50/40/30 series & RTX PRO / DGX Spark GB10, AMD Radeon / Strix Halo, Apple Silicon (M4/M5 Max/Ultra), Intel Arc Pro.
+   - Material (>10%) street-price shifts or new SKU launches for NVIDIA RTX 50/40/30 series & RTX PRO 6000 / DGX Spark GB10 / RTX Spark N1X, AMD Radeon / Strix Halo, Apple Silicon (M4/M5 desktop & MacBook Pro), Intel Arc Pro.
    - Controlled community/independent tok/s and 133K prefill benchmarks (r/LocalLLaMA, r/LocalLLM, llama.cpp discussions, MLPerf, reputable hardware reviewers).
-5. **Cloud Subscription Baselines:**
-   - Pricing, context-window, or usage-limit changes for frontier cloud coding/chat plans (Claude, ChatGPT, Gemini, etc.) that affect local-vs-cloud TCO comparisons.
+5. **Cloud Subscriptions & Hosted Open-Weight API Baselines:**
+   - Pricing, context-window, or usage-limit changes for frontier cloud plans (Claude, ChatGPT, Gemini) AND budget hosted open-weight APIs (DeepSeek API, OpenRouter, Together, Fireworks, Cerebras/Groq).
 6. **Active Community Debates:**
-   - Check for new independent evidence on:
-     - `magnitude-ssd-streaming` (independent reproduction of Magnitude's 41–54 tok/s SSD streaming claims)
-     - `strata-rtx30-40-regression` (upstream fix or RustingStrata status)
-     - `gsq-rco-vs-unsloth` (reproducibility of 2.5–3.5 bpw long-context claims)
+   - Read `active_debates` in `data/kb-meta.yaml` (or `https://localai.smartlikeacrow.com/research-brief.md`). Do not force-resolve disputed claims; keep contested vendor claims tagged `evidence_tier: "disputed"`.
 
 ---
 
@@ -52,6 +73,7 @@ Prefer primary, linkable sources over aggregator blogs or rumors:
   - `observed_at`: `YYYY-MM-DD`
   - A direct, working `url` (no bare domain homepages if a specific release/post URL exists).
 - **Never fabricate missing fields:** If a model card omits a spec (e.g., `context_native_k` or `license`), explicitly mark it `null` and note it for `unknown_fields_backlog`.
+- **Non-chat models (embeddings / rerankers / audio):** Use `role: "embedding" | "reranker" | "audio"`, `architecture: "encoder"` (for dual-encoders), `kv_attention_type: "none"`, and `kv_gb_per_32k_fp16: 0`.
 - **Separate benchmark harnesses:** Never mix vendor SSD-streaming numbers with controlled RAM-only offload numbers; label `harness_type` as `controlled_ram` | `vendor_ssd` | `naive_baseline`.
 
 ---
@@ -78,10 +100,10 @@ Include **only** sections that have changes. For each item, specify `action: add
 
 - **`data/engines.yaml`** (including `moe_offload_benchmarks`):
   - Fields: `id`, `name`, `domain` (`desktop_foundation` | `tiered_moe` | `production_serving` | `platform_native` | `rust_embedded` | `compiler` | `browser` | `lan_distributed` | `legacy`), `license`, `niche`, `strengths`, `hardware_support`, `formats_supported`, `status` (`active` | `experimental` | `maintenance`), `launch_template`, `caveats`, `observed_at`, `source_refs`.
-- **`data/stacks.yaml`** (new or updated platform + workload stack recipes, e.g., Strata, Magnitude, TensorFold, Hallogen, or newly emerging stacks):
+- **`data/stacks.yaml`** (new or updated platform + workload stack recipes):
   - Fields: `id`, `platform` (`nvidia_blackwell` | `nvidia_ampere_ada` | `amd_rdna4_strix` | `apple_silicon` | `intel_arc_pro` | `cpu_browser`), `workload` (`single_user_quality` | `giant_moe_streaming` | `multi_user_agents` | `quickstart_coding`), `primary_engine`, `alternative_engine`, `engine_tags`, `quant_recommendation`, `kv_cache_recommendation`, `quant_tags`, `kernel_speculative_path`, `kernel_tags`, `watch_out`, `launch_command`, `source_refs`.
 - **`data/models.yaml`**:
-  - Fields: `id`, `name`, `vendor`, `size_class` (`tiny` | `small` | `workstation` | `medium` | `frontier`), `architecture` (`dense` | `moe` | `looped_moe` | `hybrid_linear` | `ternary`), `total_params_b`, `active_params_b`, `context_native_k`, `modalities` (`text` | `image` | `audio` | `video`), `license`, `permissive_license`, `kv_attention_type` (`full` | `hybrid_linear` | `mla` | `sparse`), `kv_gb_per_32k_fp16`, `default_recommended_quant`, `strengths`, `caveats`, `hardware_fit_summary`, `benchmarks` (with `metric`, `value`, `unit`, `evidence_tier`, `source_refs`), `observed_at`, `source_refs`.
+  - Fields: `id`, `name`, `vendor`, `role` (`chat` | `embedding` | `reranker` | `audio`), `size_class` (`tiny` | `small` | `workstation` | `medium` | `frontier`), `architecture` (`dense` | `moe` | `looped_moe` | `hybrid_linear` | `ternary` | `encoder`), `total_params_b`, `active_params_b`, `context_native_k`, `modalities` (`text` | `image` | `audio` | `video`), `license`, `permissive_license`, `kv_attention_type` (`full` | `hybrid_linear` | `mla` | `sparse` | `none`), `kv_gb_per_32k_fp16`, `default_recommended_quant`, `strengths`, `caveats`, `hardware_fit_summary`, `benchmarks` (with `metric`, `value`, `unit`, `evidence_tier`, `source_refs`), `observed_at`, `source_refs`.
 - **`data/quantization.yaml`**, **`data/hardware.yaml`**, **`data/cloud-baselines.yaml`**, **`data/upgrade-paths.yaml`**:
   - Same pattern: `action`, `id`, changed fields only, `evidence_tier`, `observed_at`, `source_refs`.
 - **`data/kb-meta.yaml`**:

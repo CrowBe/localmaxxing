@@ -68,6 +68,16 @@ describe("VRAM & KV-Cache Calculator", () => {
     });
     expect(est.notes.some((n) => n.includes("K8V4"))).toBe(true);
   });
+
+  it("handles non-autoregressive embedding models with zero KV cache", () => {
+    const est = estimateVram(kb, {
+      modelId: "mistral-clipstral-1-2b",
+      contextK: 64,
+      kvCacheMode: "fp16",
+    });
+    expect(est.kvCacheGb).toBe(0);
+    expect(est.notes.some((n) => n.includes("Non-autoregressive"))).toBe(true);
+  });
 });
 
 describe("Stack Recommender", () => {
@@ -169,6 +179,42 @@ describe("Rig Auditor & Upgrade Path Advisor", () => {
     );
     expect(apple.detected.hardwareId).toBe("mac-studio-m5-max-128gb");
     expect(apple.detected.os).toBe("macos");
+
+    const rtx4090 = parseHardwareProbeText(
+      kb,
+      "0, NVIDIA GeForce RTX 4090, 24564 MiB\nMem: 64Gi Linux",
+    );
+    expect(rtx4090.detected.hardwareId).toBe("rtx-4090-used");
+
+    const mbp = parseHardwareProbeText(
+      kb,
+      "MacBook Pro M5 Max 128 GB macOS",
+    );
+    expect(mbp.detected.hardwareId).toBe("macbook-pro-m5-max-128gb");
+  });
+
+  it("evaluates split Hallogen/TensorFold, Blackwell-only Basalt, and Intel XPU SGLang rules", () => {
+    const macAudit = auditMachine(kb, {
+      hardwareId: "macbook-pro-m5-max-128gb",
+    });
+    expect(
+      macAudit.engineCompatibility.find((e) => e.engineId === "basalt")?.fitTier,
+    ).toBe("unsupported");
+    expect(
+      macAudit.engineCompatibility.find((e) => e.engineId === "tensorfold")?.fitTier,
+    ).toBe("supported");
+    expect(
+      macAudit.engineCompatibility.find((e) => e.engineId === "hallogen")?.fitTier,
+    ).toBe("unsupported");
+
+    const arcAudit = auditMachine(kb, {
+      hardwareId: "arc-pro-b70",
+      ramGb: 128,
+      workload: "giant_moe_streaming",
+    });
+    expect(
+      arcAudit.engineCompatibility.find((e) => e.engineId === "sglang")?.fitTier,
+    ).toBe("recommended");
   });
 });
 

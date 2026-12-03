@@ -102,6 +102,65 @@ hardware:
     observed_at: "2026-11-30"
     source_ids: ["src-9", "src-26"]
 
+  - id: "rtx-5080"
+    name: "NVIDIA RTX 5080"
+    vendor: "NVIDIA"
+    category: "discrete_gpu"
+    role_badge: "Fastest 16 GB Blackwell (Poor Value Over 5070 Ti)"
+    memory_gb: 16
+    memory_type: "GDDR7"
+    bandwidth_gb_s: 960
+    fp8_native: true
+    fp4_native: true
+    tdp_watts: 360
+    msrp_usd: 999
+    street_usd_low: 1100
+    street_usd_high: 2200
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 850
+    tok_s_14b_q4_est: 112
+    reported_benchmarks: []
+    verdict: "Only +7% memory bandwidth over RTX 5070 Ti (960 vs. 896 GB/s) with the exact same 16 GB VRAM cap; skip when street prices exceed ~$1,200 (Nov 2026 US street reached ~$2,200)."
+    caveats:
+      - "16 GB VRAM cap limits 27B-32B dense models identically to RTX 5070 Ti; Consumer Blackwell SM120 runs FlashAttention-2 only."
+      - "Hardware Unboxed Nov 2026 tracker logged RTX 5080 street prices up +7% MoM (~$2,200 US), making 32 GB cards (Arc Pro B70, R9700) or RTX 5070 Ti far better value."
+    observed_at: "2026-12-03"
+    source_ids: ["src-26", "src-177", "src-206"]
+
+  - id: "rtx-4090-used"
+    name: "NVIDIA RTX 4090 (Used / Ada Flagship)"
+    vendor: "NVIDIA"
+    category: "discrete_gpu"
+    role_badge: "Top 24 GB Enthusiast Workhorse (Native FP8)"
+    memory_gb: 24
+    memory_type: "GDDR6X"
+    bandwidth_gb_s: 1008
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 450
+    msrp_usd: 1599
+    street_usd_low: 2300
+    street_usd_high: 3350
+    ecosystem: "cuda"
+    software_tier: "tier_1"
+    recommended_psu_watts: 1000
+    tok_s_14b_q4_est: 120
+    reported_benchmarks:
+      - model_name: "Inkling 2 Mini (64-user batched)"
+        engine: "Strata (strata-inkling 0.1.71)"
+        quant: "GSQ-RCO IQ3_S"
+        decode_tok_s: 156
+        evidence_tier: "vendor"
+        notes: "Post-0.1.71 fix for 24 GB RAM-context spillover (up from 56 tok/s); 4K prompt prefill measured at 3,721 tok/s."
+        source_ids: ["src-182"]
+    verdict: "Outstanding 24 GB local AI workhorse if already owned (1,008 GB/s + native FP8), but inflated late-2026 used prices ($2,300-$3,350) make it hard to recommend buying over 32 GB cards unless you need Ada FP8 CUDA."
+    caveats:
+      - "No native FP4 (unlike Blackwell); watch power connector seating at 450 W TDP (undervolting/power-limiting to 300-350 W loses <5% inference speed)."
+      - "Late-2026 used street pricing ($2,300-$2,450 sold, up to $3,350 asking) sits well above $1,599 launch MSRP."
+    observed_at: "2026-12-03"
+    source_ids: ["src-182", "src-205"]
+
   - id: "radeon-ai-pro-r9700"
     name: "AMD Radeon AI PRO R9700"
     vendor: "AMD"
@@ -374,9 +433,9 @@ hardware:
         engine: "Magnitude"
         quant: "2-bit + spec dec"
         decode_tok_s: 54
-        evidence_tier: "vendor"
-        notes: "Magnitude vendor claim on 48 GB M5 Pro using NVMe streaming."
-        source_ids: ["src-3"]
+        evidence_tier: "disputed"
+        notes: "Disputed first-party Magnitude vendor claim on 48 GB M5 Pro using NVMe streaming; independent cache-miss reproduction remains pending."
+        source_ids: ["src-3", "src-111", "src-197"]
     verdict: "Lowest-cost quiet Apple Silicon box capable of holding 30B Q8 or 70B Q4 checkpoints comfortably in unified memory."
     caveats:
       - "Plain MLX slows sharply with >1 concurrent user; use oMLX for batching."
@@ -415,6 +474,29 @@ hardware:
       - "No native NVFP4 Metal matmul; use MLX-DWQ / 6-8 bit affine or MXFP4."
     observed_at: "2026-11-30"
     source_ids: ["src-41", "src-85", "src-86"]
+
+  - id: "macbook-pro-m5-max-128gb"
+    name: "Apple MacBook Pro M5 Max (128 GB)"
+    vendor: "Apple"
+    category: "unified_desktop"
+    role_badge: "Best Portable 128 GB AI Workstation"
+    memory_gb: 128
+    memory_type: "Unified"
+    bandwidth_gb_s: 614
+    fp8_native: true
+    fp4_native: false
+    tdp_watts: 140
+    msrp_usd: 4899
+    street_usd_low: 4899
+    street_usd_high: 5499
+    ecosystem: "metal"
+    software_tier: "tier_1"
+    reported_benchmarks: []
+    verdict: "Brings Mac Studio M5 Max's 614 GB/s unified memory and 128 GB MoE capacity (Qwen3.8-Flash-Next, Nemotron 3.5 Super VL, Mistral Small 4) into a silent portable laptop."
+    caveats:
+      - "Sustained multi-hour long-context prefill runs warmer/louder than Mac Studio; avoid plain 4-bit MLX affine (prefer -DWQ or 6-bit)."
+    observed_at: "2026-12-03"
+    source_ids: ["src-41", "src-207"]
 
   - id: "mac-studio-m5-ultra-256gb"
     name: "Apple Mac Studio M5 Ultra (256 GB)"

@@ -349,11 +349,29 @@ function evaluateEngineCompatibility(
           } else {
             fitTier = workload === "multi_user_agents" ? "recommended" : "supported";
             reason =
-              "RadixAttention excels at branching agent trees and shared system-prompt reuse.";
+              "RadixAttention excels at branching agent trees and shared system-prompt reuse (plus 3-tier Paged Experts on CUDA).";
           }
+        } else if (ecosystem === "sycl") {
+          fitTier = workload === "giant_moe_streaming" ? "recommended" : "supported";
+          reason =
+            "Supports Intel Arc Pro XPU USM host-RAM expert offload (validated 64K Qwen3.8-Flash-Next recipe on Arc Pro B70 32 GB + 128 GB RAM).";
         } else {
           fitTier = "unsupported";
-          reason = "Targets NVIDIA CUDA, AMD ROCm, and TPU environments.";
+          reason = "Targets NVIDIA CUDA, AMD ROCm, Intel XPU (SYCL), and TPU environments.";
+        }
+        break;
+
+      case "basalt":
+        if (ecosystem === "cuda" && isBlackwell) {
+          fitTier =
+            workload === "single_user_quality" || workload === "giant_moe_streaming"
+              ? "recommended"
+              : "supported";
+          reason =
+            "Purpose-built MIT-licensed C++/CUDA Blackwell (sm_120/sm_121) binary with page-locked RAM expert tiering and embedded DFlash 2.";
+        } else {
+          fitTier = "unsupported";
+          reason = "Requires an NVIDIA Blackwell primary GPU (sm_120 RTX 50-series/RTX PRO 6000 or sm_121 DGX Spark GB10; CUDA 13).";
         }
         break;
 
@@ -415,16 +433,26 @@ function evaluateEngineCompatibility(
         }
         break;
 
-      case "hallogen-tensorfold":
+      case "hallogen":
         if (knownHwId === "strix-halo-395-128gb") {
           fitTier = "recommended";
-          reason = "Hardware-tuned Hallogen runtime delivers ~2x speed over baseline llama.cpp on Strix Halo.";
-        } else if (knownHwId === "dgx-spark-gb10-128gb") {
-          fitTier = "recommended";
-          reason = "Hardware-tuned TensorFold runtime unlocks up to 97.4 tok/s decode on DGX Spark GB10.";
+          reason = "Hardware-tuned Hallogen runtime delivers ~2x speed over baseline llama.cpp on AMD Strix Halo 395.";
         } else {
           fitTier = "unsupported";
-          reason = "Hardware-locked to AMD Strix Halo 395 (Hallogen) or NVIDIA DGX Spark GB10 (TensorFold).";
+          reason = "Hardware-locked to AMD Strix Halo 395 unified-memory systems.";
+        }
+        break;
+
+      case "tensorfold":
+        if (knownHwId === "dgx-spark-gb10-128gb") {
+          fitTier = "recommended";
+          reason = "Zero-Python Zig runtime with custom CUDA kernels unlocks up to 97.4 tok/s decode on DGX Spark GB10 (and 2x Spark pairing).";
+        } else if (ecosystem === "cuda" || ecosystem === "metal") {
+          fitTier = "supported";
+          reason = "Open-source zero-Python Zig inference binary with native custom CUDA and Metal kernels.";
+        } else {
+          fitTier = "unsupported";
+          reason = "Currently targets NVIDIA CUDA (incl. DGX Spark GB10) and Apple Metal.";
         }
         break;
 
@@ -707,7 +735,10 @@ export function auditMachine(
       frontier: 95,
     };
 
-    if (fitStatus === "in_memory" || fitStatus === "tiered_moe_offload") {
+    if (
+      (m.role ?? "chat") === "chat" &&
+      (fitStatus === "in_memory" || fitStatus === "tiered_moe_offload")
+    ) {
       const modePenalty = fitStatus === "tiered_moe_offload" ? -18 : 0;
       const speedBonus = Math.min((estTokS ?? 0) / 5, 15);
       const score = classWeight[m.size_class] + rankBonus + modePenalty + speedBonus;
@@ -888,21 +919,24 @@ export function parseHardwareProbeText(
   const hwPatterns: Array<{ id: string; regex: RegExp }> = [
     { id: "rtx-pro-6000-blackwell", regex: /rtx\s+pro\s+6000/i },
     { id: "rtx-5090", regex: /rtx\s*5090/i },
+    { id: "rtx-5080", regex: /rtx\s*5080/i },
     { id: "rtx-5070-ti", regex: /rtx\s*5070\s*ti/i },
     { id: "rtx-5060-ti-16gb", regex: /rtx\s*5060\s*ti/i },
     { id: "rtx-4090-used", regex: /rtx\s*4090/i },
     { id: "rtx-3090-used", regex: /rtx\s*3090/i },
-    { id: "rtx-3060-12gb-used", regex: /rtx\s*3060\b/i },
+    { id: "rtx-3060-12gb", regex: /rtx\s*3060\b/i },
     { id: "radeon-ai-pro-r9700", regex: /r9700|radeon\s+ai\s+pro/i },
     { id: "rx-9070-xt", regex: /rx\s*9070\s*xt/i },
+    { id: "amd-mi50-32gb", regex: /\bmi50\b|instinct\s+mi50/i },
     { id: "arc-pro-b70", regex: /arc\s*pro\s*b70|\bb70\b/i },
     { id: "dgx-spark-gb10-128gb", regex: /dgx\s*spark|\bgb10\b/i },
     { id: "strix-halo-395-128gb", regex: /strix\s*halo|ryzen\s+ai\s+max\+?\s*395/i },
+    { id: "beelink-strix-point-128gb", regex: /beelink.*strix\s*point|strix\s*point.*128/i },
     { id: "mac-studio-m5-ultra-512gb", regex: /m5\s*ultra.*512|512\s*gb.*m5\s*ultra/i },
     { id: "mac-studio-m5-ultra-256gb", regex: /m5\s*ultra/i },
+    { id: "macbook-pro-m5-max-128gb", regex: /macbook\s*pro.*m5\s*max|m5\s*max.*macbook/i },
     { id: "mac-studio-m5-max-128gb", regex: /m5\s*max/i },
     { id: "mac-mini-m5-pro-64gb", regex: /m5\s*pro/i },
-    { id: "tesla-p40-trap", regex: /tesla\s*p40|\bp40\b/i },
   ];
 
   let matchedHw: Hardware | undefined;

@@ -8,10 +8,16 @@ const TRACKED_REPOS = [
   "vllm-project/vllm",
   "sgl-project/sglang",
   "turboderp-org/exllamav3",
+  "jesdga95/basalt",
   "magnitudedev/magnitude",
+  "ml-explore/mlx-lm",
+  "ollama/ollama",
+  "LostRuins/koboldcpp",
   "EricLBuehler/mistral.rs",
   "LMCache/LMCache",
   "ikawrakow/ik_llama.cpp",
+  "kvcache-ai/ktransformers",
+  "NVIDIA/TensorRT-LLM",
 ];
 
 interface ReleaseInfo {

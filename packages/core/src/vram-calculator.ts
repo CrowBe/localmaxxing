@@ -88,7 +88,11 @@ export function calculateVramForModel(
   }
 
   const notes: string[] = [];
-  if (model.kv_attention_type === "hybrid_linear") {
+  if (model.kv_attention_type === "none") {
+    notes.push(
+      "Non-autoregressive encoder/embedding model — no growing KV cache across generation tokens; memory footprint is weights plus batch activation overhead.",
+    );
+  } else if (model.kv_attention_type === "hybrid_linear") {
     notes.push(
       "Hybrid linear-attention architecture significantly reduces KV-cache growth at long contexts compared to standard full-attention transformers.",
     );
@@ -97,7 +101,7 @@ export function calculateVramForModel(
       "Multi-Head Latent Attention (MLA) compresses KV cache substantially; avoid high Tensor Parallelism without NVLink (use DP+EP instead).",
     );
   }
-  if (contextK > 32 && kvCacheMode === "fp16") {
+  if (model.kv_attention_type !== "none" && contextK > 32 && kvCacheMode === "fp16") {
     notes.push(
       "Context exceeds 32K with FP16 KV cache — switching to K8V4 or FP8 KV cuts KV RAM by 50-62.5% with negligible quality loss.",
     );

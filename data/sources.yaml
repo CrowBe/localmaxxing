@@ -1143,3 +1143,33 @@ sources:
     url: "https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B"
     publisher: "Hugging Face (Mistral AI)"
     accessed_at: "2026-12-03"
+  - id: "src-205"
+    number: 205
+    title: "NVIDIA GeForce RTX 4090 Specifications"
+    url: "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/"
+    publisher: "NVIDIA"
+    accessed_at: "2026-12-03"
+  - id: "src-206"
+    number: 206
+    title: "NVIDIA GeForce RTX 5080 Specifications"
+    url: "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5080/"
+    publisher: "NVIDIA"
+    accessed_at: "2026-12-03"
+  - id: "src-207"
+    number: 207
+    title: "Apple MacBook Pro Technical Specifications (M5 Max)"
+    url: "https://www.apple.com/macbook-pro/specs/"
+    publisher: "Apple"
+    accessed_at: "2026-12-03"
+  - id: "src-208"
+    number: 208
+    title: "DeepSeek API Official Pricing & Context Caching"
+    url: "https://api-docs.deepseek.com/quick_start/pricing"
+    publisher: "DeepSeek"
+    accessed_at: "2026-12-03"
+  - id: "src-209"
+    number: 209
+    title: "OpenRouter Models & Hosted Open-Weight API Rates"
+    url: "https://openrouter.ai/models"
+    publisher: "OpenRouter"
+    accessed_at: "2026-12-03"

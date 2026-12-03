@@ -151,6 +151,21 @@ stacks:
     launch_command: "vllm serve Qwen/Qwen3.8-27B --speculative-config '{\"method\": \"suffix\", \"enable_adaptive_verification\": true}' --attention-backend TRITON_ATTN --enable-prefix-caching"
     source_ids: ["src-5", "src-71", "src-128", "src-183"]
 
+  - id: "ampere-ada-quickstart"
+    platform: "nvidia_ampere_ada"
+    workload: "quickstart_coding"
+    primary_engine: "LM Studio (llmster daemon) or Ollama"
+    alternative_engine: "llama.cpp v1.0 llama-server"
+    engine_tags: ["LM Studio", "Ollama", "llama.cpp"]
+    quant_recommendation: "Unsloth UD-Q4_K_XL (24 GB RTX 3090/4090) or GSQ-RCO IQ3_S / Q4_K_M (12-16 GB cards)"
+    kv_cache_recommendation: "Q8_0 or K8V4 (explicitly set OLLAMA_CONTEXT_LENGTH=32768)"
+    quant_tags: ["UD-Q4_K_XL", "GSQ-RCO", "Q8_0"]
+    kernel_speculative_path: "FlashAttention-2 + Native MTP when supported"
+    kernel_tags: ["FA2", "MTP"]
+    watch_out: "Ollama defaults to 4K context under 24 GB VRAM (32K on 24 GB); always enable FlashAttention and Q8_0/K8V4 KV cache for coding agents."
+    launch_command: "OLLAMA_CONTEXT_LENGTH=32768 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama run qwen3.8:27b"
+    source_ids: ["src-81", "src-117"]
+
   # ================= AMD RDNA4 / STRIX HALO (R9700 / RX 9070 / 395) =================
   - id: "amd-single-user"
     platform: "amd_rdna4_strix"
@@ -181,6 +196,36 @@ stacks:
     watch_out: "Linux is mandatory for serious AMD multi-user vLLM/ROCm serving."
     launch_command: "vllm serve <org/model-fp8> --kv-cache-dtype fp8 --enable-prefix-caching"
     source_ids: ["src-88", "src-128", "src-164"]
+
+  - id: "amd-giant-moe"
+    platform: "amd_rdna4_strix"
+    workload: "giant_moe_streaming"
+    primary_engine: "Hallogen (Strix Halo 128 GB in-memory) or Magnitude / llama.cpp ROCm/Vulkan"
+    alternative_engine: "KTransformers (ROCm heterogeneous MoE)"
+    engine_tags: ["Hallogen", "Magnitude", "llama.cpp", "KTransformers"]
+    quant_recommendation: "GGUF Q4_K_M / UD-Q4_K_XL (94 GB Qwen3.8-Flash-Next fits Strix Halo 128 GB natively) or 2-3 bit GSQ-RCO for >180B streaming"
+    kv_cache_recommendation: "K8V4 or Q8_0"
+    quant_tags: ["UD-Q4_K_XL", "GSQ-RCO", "K8V4"]
+    kernel_speculative_path: "Hallogen Strix Halo kernels (51 tok/s decode, 71s 133K prefill) or AVX-512 CPU expert offload + Vulkan/ROCm 10.1"
+    kernel_tags: ["Hallogen", "ROCm-10.1", "AVX-512"]
+    watch_out: "Strix Halo 128 GB runs 120B-180B MoEs completely resident without SSD stalls; discrete 16-32 GB RDNA4 cards need 96-128 GB host DDR5 for RAM-resident MoE offload."
+    launch_command: "llama-server -m Qwen3.8-Flash-Next-Q4_K_M.gguf -ngl 99 -ot '.ffn_.*_exps.=CPU' -c 32768 -fa on -ctk q8_0 -ctv q4_0"
+    source_ids: ["src-3", "src-85", "src-88", "src-104"]
+
+  - id: "amd-quickstart"
+    platform: "amd_rdna4_strix"
+    workload: "quickstart_coding"
+    primary_engine: "LM Studio (Vulkan on Windows / ROCm on Linux) or Ollama"
+    alternative_engine: "llama.cpp v1.0 (ROCm 10.1 / Vulkan)"
+    engine_tags: ["LM Studio", "Ollama", "Vulkan", "ROCm-10.1"]
+    quant_recommendation: "GGUF Q4_K_M / UD-Q4_K_XL (Qwen3.8-27B on 32 GB R9700 or Qwen3.5-9B / Gemma 4 12B on 16 GB RX 9070 XT)"
+    kv_cache_recommendation: "Q8_0 (explicitly set context >=32K)"
+    quant_tags: ["Q4_K_M", "UD-Q4_K_XL", "Q8_0"]
+    kernel_speculative_path: "Vulkan/RADV (zero-friction cross-OS) or Linux ROCm 10.1 (faster prompt prefill)"
+    kernel_tags: ["Vulkan", "ROCm-10.1"]
+    watch_out: "On Windows with RX 9070 XT / R9700, select the Vulkan backend in LM Studio or Ollama because official Windows ROCm omits RDNA4."
+    launch_command: "OLLAMA_CONTEXT_LENGTH=32768 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama run qwen3.8:27b"
+    source_ids: ["src-81", "src-88", "src-90", "src-117"]
 
   # ================= APPLE SILICON (M4/M5 PRO, MAX, ULTRA) =================
   - id: "apple-single-user"
@@ -213,6 +258,36 @@ stacks:
     launch_command: "omlx serve mlx-community/GLM-5.3-Flash-4bit-DWQ --port 8080"
     source_ids: ["src-41", "src-102", "src-131"]
 
+  - id: "apple-giant-moe"
+    platform: "apple_silicon"
+    workload: "giant_moe_streaming"
+    primary_engine: "oMLX (256-512 GB M5 Ultra in-RAM) or Magnitude (NVMe streaming on 64-128 GB Macs)"
+    alternative_engine: "llama.cpp v1.0 (Metal mmap) or Thunderbolt 5 exo / llama.cpp RPC cluster"
+    engine_tags: ["oMLX", "Magnitude", "Metal", "TB5-Cluster"]
+    quant_recommendation: "MLX -DWQ 4-bit / MXFP4 (in-memory on 256-512 GB) or 2-3 bit GGUF for Magnitude SSD streaming on 64-128 GB Macs"
+    kv_cache_recommendation: "oMLX persistent RAM/SSD KV cache or Q8_0"
+    quant_tags: ["MLX-DWQ", "MXFP4", "Q8_0"]
+    kernel_speculative_path: "Zero-copy Metal unified memory + Magnitude v0.3.6 capped prefill workspace arenas (-16 to -57 GB on 128-256 GB Macs)"
+    kernel_tags: ["Metal", "oMLX", "NVMe-Direct"]
+    watch_out: "On 128 GB Macs, keep 180B MoEs (Qwen3.8-Flash-Next) fully resident in oMLX instead of SSD-streaming; reserve Magnitude SSD streaming for >250B MoEs that exceed unified RAM."
+    launch_command: "omlx serve mlx-community/Qwen3.8-Flash-Next-4bit-DWQ --port 8080"
+    source_ids: ["src-3", "src-41", "src-42", "src-181"]
+
+  - id: "apple-quickstart"
+    platform: "apple_silicon"
+    workload: "quickstart_coding"
+    primary_engine: "LM Studio (MLX backend) or Ollama"
+    alternative_engine: "oMLX or mlx-lm"
+    engine_tags: ["LM Studio", "MLX", "Ollama", "oMLX"]
+    quant_recommendation: "MLX -DWQ 4-bit or MLX 6-bit (for 32-64 GB+ Macs); avoid plain 4-bit MLX affine"
+    kv_cache_recommendation: "Q8_0 (explicitly set 32K+ context for coding agents)"
+    quant_tags: ["MLX-DWQ", "MLX-6bit", "Q8_0"]
+    kernel_speculative_path: "Native Apple Silicon Metal / MLX kernels with M5 Neural Accelerator prefill"
+    kernel_tags: ["Metal", "MLX"]
+    watch_out: "In LM Studio on Mac, pick MLX -DWQ checkpoints over GGUF for faster unified-memory throughput, and switch to oMLX once you run multiple parallel coding agents."
+    launch_command: "mlx_lm.server --model mlx-community/Qwen3.8-27B-4bit-DWQ --port 8080"
+    source_ids: ["src-41", "src-54", "src-81", "src-131"]
+
   # ================= INTEL ARC PRO (B60 / B70) =================
   - id: "intel-arc-single-user"
     platform: "intel_arc_pro"
@@ -243,6 +318,21 @@ stacks:
     watch_out: "Requires 128 GB available host system RAM (checked against host MemAvailable rather than Docker cgroup counters due to Intel driver USM allocations) and swap disabled (memoryBytes == memorySwapBytes); image-only vision (no video decoder in pinned image)."
     launch_command: "python3 lab/lab.py render registry/recipes/intel/intel-arc-pro-b70-32gb/qwen3.8-flash-next.sglang.64k.json"
     source_ids: ["src-188"]
+
+  - id: "intel-arc-quickstart"
+    platform: "intel_arc_pro"
+    workload: "quickstart_coding"
+    primary_engine: "LM Studio (Vulkan) or llama.cpp v1.0 (SYCL / Vulkan)"
+    alternative_engine: "Ollama (Vulkan)"
+    engine_tags: ["LM Studio", "Vulkan", "llama.cpp-SYCL"]
+    quant_recommendation: "GGUF Q4_K_M / UD-Q4_K_XL (Qwen3.8-27B or Inkling 2 Mini fit comfortably in 32 GB Arc Pro B70)"
+    kv_cache_recommendation: "Q8_0 or K8V4 at 32K-64K context"
+    quant_tags: ["Q4_K_M", "UD-Q4_K_XL", "Q8_0"]
+    kernel_speculative_path: "Vulkan (Mesa ANV on Linux / Windows) or Intel oneAPI SYCL"
+    kernel_tags: ["Vulkan", "SYCL"]
+    watch_out: "Verify Mesa ANV / Intel GPU drivers are current on Linux (Magnitude v0.3.6+ also fixed Arc Pro B70 Mesa ANV Vulkan initialization)."
+    launch_command: "llama-server -m Qwen3.8-27B-UD-Q4_K_XL.gguf -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
+    source_ids: ["src-26", "src-93", "src-181"]
 
   # ================= CPU-ONLY / BROWSER WEBGPU =================
   - id: "cpu-browser-quickstart"

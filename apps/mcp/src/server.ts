@@ -295,6 +295,7 @@ export function createLocalMaxxingMcpServer(kb: KnowledgeBase): McpServer {
             "chatgpt-pro-200",
             "google-ai-pro",
             "heavy-coding-api",
+            "hosted-open-weights-api",
           ])
           .describe("Target cloud subscription plan ID."),
         hardwareId: z
@@ -439,7 +440,7 @@ export function createLocalMaxxingMcpServer(kb: KnowledgeBase): McpServer {
         maxTotalParamsB: z.number().positive().optional(),
         modality: z.enum(["text", "image", "audio", "video"]).optional(),
         architecture: z
-          .enum(["dense", "moe", "looped_moe", "hybrid_linear", "ternary"])
+          .enum(["dense", "moe", "looped_moe", "hybrid_linear", "ternary", "encoder"])
           .optional(),
         minContextK: z.number().positive().optional(),
       },

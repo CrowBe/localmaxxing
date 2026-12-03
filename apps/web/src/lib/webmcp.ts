@@ -224,6 +224,7 @@ export async function registerGlobalLocalMaxxingWebMcpTools(): Promise<{
               "chatgpt-pro-200",
               "google-ai-pro",
               "heavy-coding-api",
+              "hosted-open-weights-api",
             ],
           },
           hardwareId: { type: "string" },
@@ -343,7 +344,7 @@ export async function registerGlobalLocalMaxxingWebMcpTools(): Promise<{
           maxTotalParamsB: { type: "number" },
           architecture: {
             type: "string",
-            enum: ["dense", "moe", "looped_moe", "hybrid_linear", "ternary"],
+            enum: ["dense", "moe", "looped_moe", "hybrid_linear", "ternary", "encoder"],
           },
         },
       },

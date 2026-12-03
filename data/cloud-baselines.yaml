@@ -134,3 +134,23 @@ cloud_baselines:
     honest_verdict: "Agentic coding API bills are the #1 fastest payback use case for LocalMaxxing: route 80%+ of routine edits, tests, and exploration to local Qwen3.8-27B / Inkling 2 Mini / Qwen3.8-Flash-Next, and reserve cloud API calls for final reviews."
     observed_at: "2026-12-01"
     source_ids: ["src-cloud-1", "src-1", "src-3", "src-4", "src-178", "src-179"]
+
+  - id: "hosted-open-weights-api"
+    provider: "DeepSeek / OpenRouter (Hosted Open Weights)"
+    plan_name: "Budget Hosted Open-Weight APIs (~$25/mo solo dev)"
+    monthly_usd: 25
+    flagship_tier_label: "DeepSeek-V4.1-Flash / Qwen3.8-Flash / OpenRouter Pass-Through"
+    approx_swe_bench_pct: 79
+    context_k: 256
+    usage_limits: "Pay-per-token with automatic prefix caching: DeepSeek-Flash runs $0.15/$0.60 per 1M tokens off-peak ($0.003 cached input; 2x during peak UTC windows); OpenRouter passes through provider rates (~$0.035-$0.15 input, ~$0.27-$1.50 output) plus a 5.5% credit fee."
+    privacy_model: "Cloud-hosted (third-party ZDR endpoints available on OpenRouter, but prompts still leave your machine)."
+    closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
+    local_advantages:
+      - "Strict air-gapped / zero-egress privacy, zero network latency, custom quant/system control, and uncapped overnight loops with no surprise token bills."
+      - "If you already own a 24-32 GB GPU or 64-128 GB Mac, local inference costs only electricity (~$3-$10/mo)."
+    cloud_advantages:
+      - "Brutally hard to beat on pure dollars: $25/mo ($300/yr) buys tens of millions of cached DeepSeek-V4.1-Flash / Qwen3.8-Flash tokens — a new $4,000 Strix Halo would take 13+ years to break even on token spend alone."
+      - "Instant access to 300B-1T+ open-weight MoEs (DeepSeek, Qwen, Ergo) without hardware depreciation, heat, or noise."
+    honest_verdict: "The sharpest economic counterargument to buying dedicated $4K-$10K local hardware: if privacy/offline autonomy isn't mandatory and you only spend $15-$35/mo on hosted open-weight APIs, don't buy a new rig purely to save money. Buy local hardware for privacy, offline sovereignty, guaranteed zero-throttle throughput, or to replace $100-$200+/mo frontier plans."
+    observed_at: "2026-12-03"
+    source_ids: ["src-208", "src-209"]

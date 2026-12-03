@@ -1,4 +1,4 @@
-kb_version: "2026.12.4"
+kb_version: "2026.12.5"
 last_updated: "2026-12-03"
 snapshot_date: "2026-12-03"
 source_handbook_title: "The Complete 2026 Local AI Inference Reference Handbook"
@@ -36,7 +36,3 @@ unknown_fields_backlog:
     entity_id: "amazon-ergo-1-0"
     missing_field: "kv_attention_type, kv_gb_per_32k_fp16"
     note: "Released 2026-12-01 (Amazon-FMR/Ergo, 1.1T total / 55B active MoE, 1M context, 128K max output, native MXFP4 626 GB, 74.2% DeepSWE, 31.5 FrontierSWE v2, 1,615 AA-Briefcase Elo, Amazon Ergo Open-Weights License with $20M/yr MaaS threshold); custom HawkBearPig EXL3 3.08-3.25 bpw builds now fit 4x DGX Spark via DGPP 0.2.0 (~37-55 tok/s, ~115K KV cap), while KV attention type and FP16 KV GB/32K remain undisclosed on HF card."
-  - entity_type: "model"
-    entity_id: "mistral-clipstral-1-2b"
-    missing_field: "context_native_k, kv_gb_per_32k_fp16"
-    note: "Released 2026-12-01 (mistralai/Mistral-Multimodal-Embed-1B, 1.2B image/video/multilingual-text dual-encoder embedder, arXiv:2611.40240). Apache 2.0 license and sentence-transformers integration (PR #2 merged 2026-12-02, 16-frame ~1 min video scope) verified 2026-12-03; card states arbitrarily long text embeddings read from EOS token with no fixed context_native_k integer or FP16 KV sizing."

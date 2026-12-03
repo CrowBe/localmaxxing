@@ -12,8 +12,8 @@ const docsDir = path.join(repoRoot, "apps/web/src/content/docs");
 fs.mkdirSync(publicDir, { recursive: true });
 fs.mkdirSync(docsDir, { recursive: true });
 
-// 1. Copy static agent assets (llms.txt, llms-full.txt, kb-bundle.json)
-for (const file of ["llms.txt", "llms-full.txt", "kb-bundle.json"]) {
+// 1. Copy static agent assets (llms.txt, llms-full.txt, kb-bundle.json, research-brief.md)
+for (const file of ["llms.txt", "llms-full.txt", "kb-bundle.json", "research-brief.md"]) {
   const src = path.join(coreDist, file);
   const dst = path.join(publicDir, file);
   if (fs.existsSync(src)) {

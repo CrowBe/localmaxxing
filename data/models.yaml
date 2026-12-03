@@ -205,6 +205,31 @@ models:
     observed_at: "2026-12-01"
     source_ids: ["src-191", "src-192"]
 
+  - id: "mistral-clipstral-1-2b"
+    name: "Mistral Clipstral 1.2B (Multimodal-Embed-1B)"
+    vendor: "Mistral AI"
+    role: "embedding"
+    size_class: "tiny"
+    rank: null
+    architecture: "encoder"
+    total_params_b: 1.2
+    active_params_b: 1.2
+    context_native_k: null
+    modalities: ["text", "image", "video"]
+    license: "Apache 2.0"
+    permissive_license: true
+    kv_attention_type: "none"
+    kv_gb_per_32k_fp16: 0
+    default_recommended_quant: "fp8-e4m3"
+    native_precision: "BF16"
+    strengths: "Dual-encoder multimodal embedding model (`mistralai/Mistral-Multimodal-Embed-1B`) unifying multilingual text, images, and 16-frame (~1 min) video clips; ranks #1 across 37 zero-shot multimodal retrieval benchmarks with native sentence-transformers support."
+    caveats:
+      - "Embedding encoder (not a chat/completion LLM); reads arbitrary-length text embeddings from EOS token with no fixed autoregressive context window or KV cache."
+    hardware_fit_summary: "~2.4 GB BF16 / ~1.2 GB FP8; fits comfortably alongside chat models on any 8 GB+ GPU or CPU."
+    benchmarks: []
+    observed_at: "2026-12-03"
+    source_ids: ["src-193", "src-204"]
+
   # ================= CLASS 2: SMALL / SINGLE-GPU (7B-15B) =================
   - id: "gemma-4-12b"
     name: "Gemma 4 12B"

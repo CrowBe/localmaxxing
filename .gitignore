@@ -13,6 +13,7 @@ coverage/
 apps/web/public/llms.txt
 apps/web/public/llms-full.txt
 apps/web/public/kb-bundle.json
+apps/web/public/research-brief.md
 apps/web/src/content/docs/overview.mdx
 apps/web/src/content/docs/models.mdx
 apps/web/src/content/docs/quantization.mdx

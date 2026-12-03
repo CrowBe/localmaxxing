@@ -227,19 +227,32 @@ engines:
     observed_at: "2026-11-30"
     source_ids: ["src-57", "src-72", "src-136"]
 
-  - id: "hallogen-tensorfold"
-    name: "Hallogen (AMD) / TensorFold (Zig CUDA & Metal)"
+  - id: "hallogen"
+    name: "Hallogen (AMD Strix Halo)"
     domain: "platform_native"
-    license: "Open-source (TensorFold) / Vendor-specific (Hallogen)"
-    niche: "Hardware-tuned unified desktop optimizers & zero-Python Zig inference"
-    strengths: "Unlocks 2x+ speed over baseline llama.cpp on Strix Halo (Hallogen: 51 tok/s decode, 71s 133K prefill) and DGX Spark GB10 (TensorFold: up to 97.4 tok/s decode, 67s 133K prefill). TensorFold (built by Ash at TensorFold Labs, backed by a 3-year Omacom Foundation premier sponsorship announced 2026-12-02 for Omarchy 4.6 multi-machine paired desktop inference) is an open-source, zero-Python single-binary inference engine written in Zig with native custom CUDA and Metal kernels, delivering 57 tok/s text and 92 tok/s code decode (2.1-2.3x faster than the stock vLLM kit) on DeepSeek-V4.1-Flash-1017 (EXL3 2.9 bpw) across 2x NVIDIA DGX Spark GB10 systems."
-    hardware_support: ["AMD Strix Halo (Hallogen)", "NVIDIA CUDA / DGX Spark GB10 (TensorFold)", "Apple Metal (TensorFold)"]
-    formats_supported: ["Q4 / NVFP4 / EXL3 (platform-specific)"]
+    license: "Vendor-specific"
+    niche: "AMD Strix Halo 395 unified-memory optimizer"
+    strengths: "Unlocks ~2x decode speed and 7x faster long-context prefill over baseline llama.cpp on AMD Strix Halo 395 (51 tok/s decode and 71s 133K prefill on Qwen3.8-Flash-Next vs. 26.6 tok/s and 485s on baseline llama.cpp)."
+    hardware_support: ["AMD Strix Halo 395 (128 GB unified)"]
+    formats_supported: ["Q4 / GGUF (platform-tuned)"]
     status: "active"
     caveats:
-      - "Hallogen is hardware-locked to AMD Strix Halo."
-      - "TensorFold's native Zig serving path (run-zig.sh) does not bundle an automatic process-restart watchdog (unlike the legacy Python serve.sh wrapper) and exposes stall detection via HTTP 503 status:stalled (TF_DSV41_STALL_ROUND_S); set TF_DSV41_SESSION_RAM_MIB=1024 or unset TF_DSV41_SESSION_DISK to avoid heavy default SSD session-spill writes."
-    observed_at: "2026-12-02"
+      - "Hardware-locked to AMD Strix Halo unified-memory systems (does not support Strix Point)."
+    observed_at: "2026-12-03"
+    source_ids: ["src-85"]
+
+  - id: "tensorfold"
+    name: "TensorFold (Zig CUDA & Metal)"
+    domain: "platform_native"
+    license: "Open-source"
+    niche: "Zero-Python Zig inference engine for DGX Spark GB10, CUDA, and Apple Metal"
+    strengths: "Open-source, zero-Python single-binary inference engine written in Zig with native custom CUDA and Metal kernels (built by Ash at TensorFold Labs; backed by a 3-year Omacom Foundation premier sponsorship announced 2026-12-02 for Omarchy 4.6 multi-machine paired desktop inference). Unlocks up to 97.4 tok/s decode and 67s 133K prefill on DGX Spark GB10, and delivers 57 tok/s text / 92 tok/s code decode (2.1-2.3x faster than the stock vLLM kit) on DeepSeek-V4.1-Flash-1017 (EXL3 2.9 bpw) across 2x NVIDIA DGX Spark GB10 systems."
+    hardware_support: ["NVIDIA DGX Spark GB10", "NVIDIA CUDA", "Apple Metal"]
+    formats_supported: ["NVFP4", "EXL3", "Q4"]
+    status: "active"
+    caveats:
+      - "Native Zig serving path (run-zig.sh) does not bundle an automatic process-restart watchdog (unlike the legacy Python serve.sh wrapper) and exposes stall detection via HTTP 503 status:stalled (TF_DSV41_STALL_ROUND_S); set TF_DSV41_SESSION_RAM_MIB=1024 or unset TF_DSV41_SESSION_DISK to avoid heavy default SSD session-spill writes."
+    observed_at: "2026-12-03"
     source_ids: ["src-85", "src-200", "src-201"]
 
   - id: "llamaweb-webllm"
@@ -278,9 +291,9 @@ moe_offload_benchmarks:
     decode_tok_s_low: 41
     decode_tok_s_high: 41
     harness_type: "vendor_ssd"
-    notes: "First-party vendor benchmark (2-bit + 64K context + speculative decoding); different harness from RAM-only rows and subject to topic-switch SSD cache misses."
-    evidence_tier: "vendor"
-    source_ids: ["src-3", "src-111"]
+    notes: "Disputed first-party vendor benchmark (2-bit + 64K context + speculative decoding); bandwidth math requires >=97.8% VRAM/RAM hit rate on Gen4 NVMe, and controlled SGLang O_DIRECT PCIe 5.0 NVMe paging measured 13.0-14.9 tok/s on 167-186 GB MoEs."
+    evidence_tier: "disputed"
+    source_ids: ["src-3", "src-111", "src-197"]
   - engine_id: "vllm"
     label: "vLLM (pinned RAM, comparative)"
     decode_tok_s_low: 20.1

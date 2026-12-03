@@ -51,8 +51,17 @@ export const ModelArchitectureSchema = z.enum([
   "looped_moe",
   "hybrid_linear",
   "ternary",
+  "encoder",
 ]);
 export type ModelArchitecture = z.infer<typeof ModelArchitectureSchema>;
+
+export const ModelRoleSchema = z.enum([
+  "chat",
+  "embedding",
+  "reranker",
+  "audio",
+]);
+export type ModelRole = z.infer<typeof ModelRoleSchema>;
 
 export const ModalitySchema = z.enum(["text", "image", "audio", "video"]);
 export type Modality = z.infer<typeof ModalitySchema>;
@@ -62,6 +71,7 @@ export const KvAttentionTypeSchema = z.enum([
   "hybrid_linear",
   "mla",
   "sparse",
+  "none",
 ]);
 export type KvAttentionType = z.infer<typeof KvAttentionTypeSchema>;
 
@@ -70,6 +80,7 @@ export const ModelSchema = z
     id: z.string().regex(/^[a-z0-9-]+$/),
     name: z.string().min(1),
     vendor: z.string().min(1),
+    role: ModelRoleSchema.default("chat"),
     size_class: ModelSizeClassSchema,
     rank: z.number().int().min(1).max(5).nullable(),
     architecture: ModelArchitectureSchema,
