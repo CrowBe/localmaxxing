@@ -1,18 +1,18 @@
-kb_version: "2026.12.3"
-last_updated: "2026-12-02"
-snapshot_date: "2026-12-02"
+kb_version: "2026.12.4"
+last_updated: "2026-12-03"
+snapshot_date: "2026-12-03"
 source_handbook_title: "The Complete 2026 Local AI Inference Reference Handbook"
 active_debates:
   - id: "gsq-rco-vs-unsloth"
     title: "Low-Bit GGUF Quality: Unsloth Dynamic 3.1 vs. ISTA-DASLab GSQ-RCO"
-    summary: "ISTA-DASLab reports GSQ-RCO IQ3_S (3.50 bpw) matching BF16 on AIME25/LiveCodeBench v6 and beating Unsloth UD-IQ2_S at 2.5 bpw; Unsloth publicly questioned reproducibility of certain long-context figures. Strata 0.2.23 ships dedicated GPU kernels for GSQ-RCO IQ3_S alongside Unsloth UD-Q4_K_XL in its official Inkling-2-Mini catalog; no formal DASLab refutation or new independent long-context reproduction as of 2026-12-02."
+    summary: "ISTA-DASLab reports GSQ-RCO IQ3_S (3.50 bpw) matching BF16 on AIME25/LiveCodeBench v6 and beating Unsloth UD-IQ2_S at 2.5 bpw; Unsloth publicly questioned reproducibility of certain long-context figures. Strata 0.2.23 ships dedicated GPU kernels for GSQ-RCO IQ3_S alongside Unsloth UD-Q4_K_XL in its official Inkling-2-Mini catalog; no formal DASLab refutation or new independent long-context reproduction as of 2026-12-03."
     status: "active"
     source_ids: ["src-29", "src-59", "src-61", "src-70", "src-182"]
   - id: "magnitude-ssd-streaming"
     title: "Magnitude NVMe MoE Streaming Throughput Claims"
-    summary: "Magnitude reports 41-54 tok/s at 2-bit + 64K context + speculative decoding, and v0.3.6 (2026-11-28) shipped unified io_uring 3-tier streaming claiming up to 1.88x decode speedup, but no new independent third-party SSD cache-miss reproduction as of 2026-12-02. Bandwidth math shows sustaining 40 tok/s over a 7 GB/s Gen4 NVMe requires >=97.8% VRAM/RAM cache residency."
+    summary: "Magnitude reports 41-54 tok/s at 2-bit + 64K context + speculative decoding, and v0.3.6 (2026-11-28) shipped unified io_uring 3-tier streaming claiming up to 1.88x decode speedup, while independent third-party Magnitude cache-miss reproduction remains pending as of 2026-12-03. LMSYS/RadixArk's 2026-12-02 SGLang Paged Experts paper provides a rigorous controlled reference baseline on a 16 GB RTX 5070 Ti + 62 GB DDR5 + PCIe 5.0 NVMe: RAM-resident paging reaches 116.2 tok/s on 48 GB Qwen3-Next-80B-A3B NVFP4, but 3rd-tier O_DIRECT NVMe paging drops decode to 14.9 tok/s on 186 GB Qwen3.8-Flash-Next-FP8 and 13.0 tok/s on 167 GB DeepSeek-V4-Flash (with 7.4-8.9 s TTFT on ~1.5K prompts because prefill touches nearly all experts). Bandwidth math shows sustaining 40 tok/s over a 7 GB/s Gen4 NVMe requires >=97.8% VRAM/RAM cache residency."
     status: "active"
-    source_ids: ["src-3", "src-111", "src-181"]
+    source_ids: ["src-3", "src-111", "src-181", "src-197"]
   - id: "nvfp4-single-user-vs-batched"
     title: "NVFP4 Speedups: Datacenter Batch vs. Single-User Desktop"
     summary: "Headline 2.5x NVFP4 speedups come from B200 runs at batch size 128 (W4A4). On a single RTX 5090 at batch size 1, decode is memory-bandwidth bound (+2-10%), while 4K prompt prefill gains +28-58%."
@@ -20,7 +20,7 @@ active_debates:
     source_ids: ["src-28", "src-46", "src-53", "src-54"]
   - id: "strata-rtx30-40-regression"
     title: "Strata Regression on RTX 30/40 Series"
-    summary: "Late-2026 Strata patches adding Inkling 2 Mini support degraded RTX 30/40 series throughput. strata-inkling 0.1.71 (2026-11-28) fixed 24 GB RAM-context spillover on RTX 4090 (64-user throughput jumped 56->156 tok/s; 4K IQ3_S prefill jumped 1,360->3,721 tok/s) and 0.2.22 fixed dual-3060/4090+3090 layer-split expert placement (#7093, #7089); community single-user RTX 30/40 verification remains under monitoring (RustingStrata remains an alternative, and LocalMaxxing matrix runs show vLLM NVFP4 running Inkling-2-Mini at 383.9 tok/s peak on 2x RTX 3090 with 0% drop at 64K)."
+    summary: "Late-2026 Strata patches adding Inkling 2 Mini support degraded RTX 30/40 series throughput. strata-inkling 0.1.71 (2026-11-28) fixed 24 GB RAM-context spillover on RTX 4090 (64-user throughput jumped 56->156 tok/s; 4K IQ3_S prefill jumped 1,360->3,721 tok/s) and 0.2.22 fixed dual-3060/4090+3090 layer-split expert placement (#7093, #7089); no new Strata release since 0.2.23 as of 2026-12-03, and community single-user RTX 30/40 verification remains under monitoring (RustingStrata remains an alternative, and LocalMaxxing matrix runs show vLLM NVFP4 running Inkling-2-Mini at 383.9 tok/s peak on 2x RTX 3090 with 0% drop at 64K)."
     status: "monitoring"
     source_ids: ["src-8", "src-61", "src-182", "src-187"]
 unknown_fields_backlog:
@@ -35,12 +35,8 @@ unknown_fields_backlog:
   - entity_type: "model"
     entity_id: "amazon-ergo-1-0"
     missing_field: "kv_attention_type, kv_gb_per_32k_fp16"
-    note: "Released 2026-12-01 (Amazon-FMR/Ergo, 1.1T total / 55B active MoE, 1M context, 128K max output, native MXFP4 626 GB, 74.2% DeepSWE, 31.5 FrontierSWE v2, 1,615 AA-Briefcase Elo, Amazon Ergo Open-Weights License with $20M/yr MaaS threshold); KV attention type and FP16 KV GB/32K not yet disclosed on HF card."
+    note: "Released 2026-12-01 (Amazon-FMR/Ergo, 1.1T total / 55B active MoE, 1M context, 128K max output, native MXFP4 626 GB, 74.2% DeepSWE, 31.5 FrontierSWE v2, 1,615 AA-Briefcase Elo, Amazon Ergo Open-Weights License with $20M/yr MaaS threshold); custom HawkBearPig EXL3 3.08-3.25 bpw builds now fit 4x DGX Spark via DGPP 0.2.0 (~37-55 tok/s, ~115K KV cap), while KV attention type and FP16 KV GB/32K remain undisclosed on HF card."
   - entity_type: "model"
     entity_id: "mistral-clipstral-1-2b"
-    missing_field: "license, context_native_k, kv_gb_per_32k_fp16"
-    note: "Released 2026-12-01 (mistralai/Mistral-Multimodal-Embed-1B, 1.2B image/video/multilingual-text dual-encoder embedder, arXiv:2611.40240); paper notes arbitrary-length text and open license, pending exact SPDX license and KV sizing verification from repo card."
-  - entity_type: "engine"
-    entity_id: "basalt"
-    missing_field: "license"
-    note: "Verify explicit SPDX repository license on jesdga95/basalt."
+    missing_field: "context_native_k, kv_gb_per_32k_fp16"
+    note: "Released 2026-12-01 (mistralai/Mistral-Multimodal-Embed-1B, 1.2B image/video/multilingual-text dual-encoder embedder, arXiv:2611.40240). Apache 2.0 license and sentence-transformers integration (PR #2 merged 2026-12-02, 16-frame ~1 min video scope) verified 2026-12-03; card states arbitrarily long text embeddings read from EOS token with no fixed context_native_k integer or FP16 KV sizing."

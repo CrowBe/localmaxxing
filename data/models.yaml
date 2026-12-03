@@ -489,8 +489,20 @@ models:
         evidence_tier: "vendor"
         notes: "Controlled RAM/VRAM run with DFlash 2 + 32K draft vocab (+13.1% vs prior Basalt)."
         source_ids: ["src-186"]
-    observed_at: "2026-12-01"
-    source_ids: ["src-1", "src-2", "src-30", "src-186", "src-187"]
+      - metric: "own-xpu-runtime 2x Intel Arc Pro B70 32GB Decode (UD-IQ4_XS, 64K)"
+        value: 253.9
+        unit: "tok/s"
+        evidence_tier: "community"
+        notes: "Verified LocalMaxxing run (253.9-272.0 tok/s, up to 326 tok/s on earlier builds; controlled RAM/VRAM)."
+        source_ids: ["src-203"]
+      - metric: "own-xpu-runtime 2x Intel Arc Pro B70 32GB Prefill (UD-IQ4_XS, 64K)"
+        value: 999.0
+        unit: "tok/s"
+        evidence_tier: "community"
+        notes: "Verified LocalMaxxing run at 64K context (controlled RAM/VRAM)."
+        source_ids: ["src-203"]
+    observed_at: "2026-12-02"
+    source_ids: ["src-1", "src-2", "src-30", "src-186", "src-187", "src-203"]
 
   - id: "gemma-4-31b"
     name: "Gemma 4 31B"

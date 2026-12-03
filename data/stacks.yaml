@@ -18,7 +18,7 @@ stacks:
   - id: "blackwell-basalt-moe-ram-offload"
     platform: "nvidia_blackwell"
     workload: "single_user_quality"
-    primary_engine: "Basalt (v0.6.1, sm_120 / DGX Spark GB10)"
+    primary_engine: "Basalt (v0.6.2, MIT, sm_120 / DGX Spark GB10)"
     alternative_engine: "Strata (C++20/CUDA) or llama.cpp v1.0"
     engine_tags: ["Basalt", "SM120-Native", "RAM-Doorbell", "CUDA-Graphs"]
     quant_recommendation: "Basalt v2 pack with NVFP4 routed experts + MXFP8/Q8_0 projections (or IQ4_NL PLE n-gram table via --ple-q iq4_nl to save 23 GiB on Qwen3.8-Flash-Next)"
@@ -26,9 +26,39 @@ stacks:
     quant_tags: ["NVFP4", "MXFP8", "K8V5"]
     kernel_speculative_path: "Embedded DFlash 2 block-diffusion drafter (32K draft vocab) or native MTP / DFly2"
     kernel_tags: ["DFlash-2", "MTP"]
-    watch_out: "In Basalt >=0.5.7, gpu: auto is removed; multi-GPU setups must explicitly set --gpu all --gpu-mode peer (for spilled MoE experts) or --gpu-mode split (for 2-stage pipelined layer splits)."
+    watch_out: "Upgrade from v0.6.1 to v0.6.2 immediately for DeepSeek-V4.1-Flash to fix the #1134 Engram staging-buffer race. In Basalt >=0.5.7, gpu: auto is removed; multi-GPU setups must explicitly set --gpu all --gpu-mode peer or --gpu-mode split."
     launch_command: "basalt serve --model Qwen3.6-35B-A3B-NVFP4.basalt --kv int8"
-    source_ids: ["src-186"]
+    source_ids: ["src-186", "src-198", "src-199"]
+
+  - id: "consumer-16gb-sglang-paged-experts"
+    platform: "nvidia_blackwell"
+    workload: "giant_moe_streaming"
+    primary_engine: "SGLang (Paged Experts, --enable-paged-experts)"
+    alternative_engine: "Strata (C++20/CUDA) or Magnitude"
+    engine_tags: ["SGLang", "Paged-Experts", "CUDA-Graph-LRU", "O_DIRECT-NVMe"]
+    quant_recommendation: "NVFP4 (48 GB Qwen3-Next-80B-A3B in 64 GB host RAM at 116.2 tok/s) or FP8 with --paged-experts-enable-disk for 167-186 GB DeepSeek-V4-Flash / Qwen3.8-Flash-Next (13.0-14.9 tok/s)"
+    kv_cache_recommendation: "BF16 or FP8 KV cache with --disable-radix-cache (frees radix state VRAM for additional resident GPU expert slots K)"
+    quant_tags: ["NVFP4", "FP8", "GPTQ-Int4"]
+    kernel_speculative_path: "Marlin MoE runner (--moe-runner-backend marlin) + Triton attention (--attention-backend triton) + predictive next-layer expert pre-copy (#51279, +9.5-12.4% decode)"
+    kernel_tags: ["Marlin", "Triton-Attn", "CUDA-Graph-Copy"]
+    watch_out: "Drop OS page cache before benchmarking disk-tiered models (a full page cache can cut throughput 2.6x); set --chunked-prefill-size equal to --context-length on disk-tiered runs so prefill reads the NVMe expert file only once per prompt."
+    launch_command: "python3 -m sglang.launch_server --model-path nvidia/Qwen3-Next-80B-A3B-Instruct-NVFP4 --enable-paged-experts --moe-runner-backend marlin --disable-shared-experts-fusion --kv-cache-dtype bf16 --disable-radix-cache --context-length 4096 --max-running-requests 4 --max-total-tokens 10240 --mem-fraction-static 0.88 --attention-backend triton"
+    source_ids: ["src-197"]
+
+  - id: "dgx-spark-4x-dgpp-amazon-ergo-exl3"
+    platform: "nvidia_blackwell"
+    workload: "multi_user_agents"
+    primary_engine: "DGPP 0.2.0 (C++ DGX Spark Cluster Engine)"
+    alternative_engine: "TensorFold (Zig, 2x DGX Spark)"
+    engine_tags: ["DGPP", "DGX-Spark-Cluster", "Custom-C++"]
+    quant_recommendation: "HawkBearPig/Ergo-EXL3-3.25bpw (or 3.23 / 3.08 bpw variants; matches or beats Amazon's 626 GB MXFP4 on KLD and top-1 fidelity while fitting 4x 128 GB DGX Sparks)"
+    kv_cache_recommendation: "~115K token KV cache cap (pending upcoming FP8 KV cache and quantized DSpark head support in DGPP)"
+    quant_tags: ["EXL3"]
+    kernel_speculative_path: "Standard autoregressive decode (~37 tok/s at C=1, ~41.1 tok/s at C=2, ~55 tok/s at C=4; ~400 tok/s prefill); quantized DSpark head integration pending"
+    kernel_tags: ["EXL3-GEMM"]
+    watch_out: "All 4 DGX Spark nodes must be configured to cap reserved display memory at 0.5 GB or the 3.25 bpw cluster layout will fail to allocate."
+    launch_command: "scripts/dgpp-cluster up --config deploy/cluster_ergo_exl3-3.25bpw_w4.example.json"
+    source_ids: ["src-202"]
 
   - id: "blackwell-giant-moe"
     platform: "nvidia_blackwell"

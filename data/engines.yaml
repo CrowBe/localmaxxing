@@ -91,9 +91,9 @@ engines:
   - id: "basalt"
     name: "Basalt"
     domain: "tiered_moe"
-    license: "Unverified (see repo)"
+    license: "MIT"
     niche: "NVIDIA Blackwell (sm_120 & DGX Spark GB10 Arm64) high-speed MoE & dense engine with RAM expert offload"
-    strengths: "Single C++/CUDA binary purpose-built for Blackwell (RTX 50-series, RTX PRO 6000, DGX Spark GB10 Arm64) with page-locked RAM expert tiering (mapped CPU doorbell execution), peer-GPU expert hosting (--gpu-mode peer), and 2-stage pipelined layer splits (--gpu-mode split). v0.6.1 (2026-12-01) adds Qwen3.6-35B-A3B (544 tok/s conversation / 1,005 tok/s struct decode, 25,517 tok/s 16K prefill on 1x RTX 5090 at 400W) and GLM-5.3-Flash, lifts 1x RTX 5090 Inkling 2 Mini decode +13.1% to 638.8 tok/s (DFlash 2 + 32K draft vocab), boosts DeepSeek-V4.1-Flash IQ1_M on 1x RTX 5090 by +18.2% decode / +33.2% 64K prefill, and adds --kv nvfp4 (10 KiB/pos on Inkling 2 Mini, 37.5% smaller than FP8; 18 KiB/pos on Qwen3.8-27B) and rotated --kv k8v5 (Q8_0 K + Q5_1 V), plus OpenAI/Anthropic/KoboldCpp APIs and POST /sleep & /wake GPU handoff."
+    strengths: "Single MIT-licensed C++/CUDA binary purpose-built for Blackwell (RTX 50-series, RTX PRO 6000, DGX Spark GB10 Arm64) with page-locked RAM expert tiering (mapped CPU doorbell execution), peer-GPU expert hosting (--gpu-mode peer), and 2-stage pipelined layer splits (--gpu-mode split). v0.6.1 (2026-12-01) adds Qwen3.6-35B-A3B (544 tok/s conversation / 1,005 tok/s struct decode, 25,517 tok/s 16K prefill on 1x RTX 5090 at 400W) and GLM-5.3-Flash, lifts 1x RTX 5090 Inkling 2 Mini decode +13.1% to 638.8 tok/s (DFlash 2 + 32K draft vocab), boosts DeepSeek-V4.1-Flash IQ1_M on 1x RTX 5090 by +18.2% decode / +33.2% 64K prefill, and adds --kv nvfp4 (10 KiB/pos on Inkling 2 Mini, 37.5% smaller than FP8; 18 KiB/pos on Qwen3.8-27B) and rotated --kv k8v5 (Q8_0 K + Q5_1 V), plus OpenAI/Anthropic/KoboldCpp APIs and POST /sleep & /wake GPU handoff. v0.6.2 (2026-12-02) fixes a critical DeepSeek-V4.1-Flash asynchronous Engram layer pre-staging buffer race (#1134 in v0.6.1), eliminating multi-turn topic-switch corruption on 2-card IQ1_M setups (0/24 wrong at temp 1.0 vs. 2/8 wrong in v0.6.1)."
     hardware_support: ["NVIDIA Blackwell sm_120 (Linux & Windows x64)", "NVIDIA DGX Spark GB10 sm_121 (Linux Arm64)", "Optional Ada sm_89 secondary peer card (-DPEER_ADA=ON)"]
     formats_supported: [".basalt v2 (converted from BF16, NVFP4, MXFP8, MXFP4, or Unsloth/QUASAR GGUF/Safetensors via convert.py)"]
     status: "active"
@@ -101,9 +101,9 @@ engines:
     caveats:
       - "Requires NVIDIA Blackwell primary GPU (sm_120/121), CUDA 13 runtime, and R580+ (615.71.09+ on Linux) driver; older pre-Blackwell GPUs cannot act as the main card."
       - "Hy4-flash on a single card currently hits an illegal memory access in prompt quantization at >=600K tokens."
-      - "Exact SPDX license string not yet verified from jesdga95/basalt repo."
-    observed_at: "2026-12-01"
-    source_ids: ["src-186", "src-187"]
+      - "Users on Basalt v0.6.1 running DeepSeek-V4.1-Flash must upgrade immediately to v0.6.2 to prevent overwritten Engram staging buffers (#1134) from answering previous turns or unsent prompts during multi-turn topic switches."
+    observed_at: "2026-12-03"
+    source_ids: ["src-186", "src-187", "src-198", "src-199"]
 
   - id: "ik-llama-cpp"
     name: "ik_llama.cpp"
@@ -154,16 +154,17 @@ engines:
     name: "SGLang"
     domain: "production_serving"
     license: "Apache 2.0"
-    niche: "Branching agent trees & high-concurrency serving"
-    strengths: "RadixAttention for radix-tree KV reuse across branching agent workflows and self-consistency, zero-overhead CPU scheduler, and KTransformers heterogeneous backend."
+    niche: "Branching agent trees, high-concurrency serving & 3-tier GPU-native Paged Experts"
+    strengths: "RadixAttention for radix-tree KV reuse across branching agent workflows and self-consistency, zero-overhead CPU scheduler, KTransformers heterogeneous backend, and GPU-native 3-tier Paged Experts (--enable-paged-experts, detailed 2026-12-02) which caches K of E experts per layer in GPU VRAM slots, pins all E experts in host RAM, and optionally adds an O_DIRECT NVMe disk tier (--paged-experts-enable-disk) with decide/copy kernels inside the decode CUDA graph (zero CPU compute). On 1x RTX 5070 Ti 16 GB (PCIe 5.0 x16, 62 GB DDR5-6000, PCIe 5.0 NVMe), Paged Experts decodes Qwen3-30B-A3B GPTQ-Int4 at 241.5 tok/s (K=91/128, 0.80% miss rate), gpt-oss-20b MXFP4 at 173.5 tok/s (K=28/32), Qwen3-Next-80B-A3B NVFP4 (48 GB) at 116.2 tok/s from host RAM (K=99/512), Qwen3.8-Flash-Next-FP8 (186 GB) at 14.9 tok/s from RAM+NVMe (K=10/512), and DeepSeek-V4-Flash-0731 (167 GB) at 13.0 tok/s from RAM+NVMe (K=8/256); an 8 GB RTX 4070 Laptop GPU (WSL2 RAM + NVMe) decodes 48 GB Qwen3-Next-80B-A3B NVFP4 at 16.2-16.5 tok/s (K=17/512)."
     hardware_support: ["NVIDIA CUDA", "AMD ROCm", "TPU (SGL-JAX)"]
     formats_supported: ["FP8", "NVFP4", "AWQ", "GPTQ"]
     status: "active"
-    launch_template: "python3 -m sglang.launch_server --model-path <org/model> --port 30000"
+    launch_template: "python3 -m sglang.launch_server --model-path nvidia/Qwen3-Next-80B-A3B-Instruct-NVFP4 --enable-paged-experts --moe-runner-backend marlin --disable-shared-experts-fusion --attention-backend triton --disable-radix-cache --port 30000"
     caveats:
       - "Zero MLPerf v6.0 audited submissions as of late 2026."
-    observed_at: "2026-11-30"
-    source_ids: ["src-124", "src-128"]
+      - "Paged Experts currently supports single-GPU only (no speculative decoding, TP, or EP yet); disk-tier prefill reads nearly all experts from NVMe (~93 GB on DeepSeek-V4-Flash, yielding 7.4-8.9 s TTFT on ~1.5K prompts at 11 GB/s) and requires single-chunk prefill (--chunked-prefill-size matching context)."
+    observed_at: "2026-12-02"
+    source_ids: ["src-124", "src-128", "src-197"]
 
   - id: "tensorrt-llm"
     name: "TensorRT-LLM v1.0+"
@@ -227,18 +228,19 @@ engines:
     source_ids: ["src-57", "src-72", "src-136"]
 
   - id: "hallogen-tensorfold"
-    name: "Hallogen (AMD) / TensorFold (GB10)"
+    name: "Hallogen (AMD) / TensorFold (Zig CUDA & Metal)"
     domain: "platform_native"
-    license: "Vendor-specific"
-    niche: "Hardware-tuned unified desktop optimizers"
-    strengths: "Unlocks 2x+ speed over baseline llama.cpp on Strix Halo (51 tok/s decode, 71s 133K prefill) and DGX Spark GB10 (up to 97.4 tok/s decode, 67s 133K prefill)."
-    hardware_support: ["AMD Strix Halo (Hallogen)", "NVIDIA DGX Spark GB10 (TensorFold)"]
-    formats_supported: ["Q4 / NVFP4 (platform-specific)"]
+    license: "Open-source (TensorFold) / Vendor-specific (Hallogen)"
+    niche: "Hardware-tuned unified desktop optimizers & zero-Python Zig inference"
+    strengths: "Unlocks 2x+ speed over baseline llama.cpp on Strix Halo (Hallogen: 51 tok/s decode, 71s 133K prefill) and DGX Spark GB10 (TensorFold: up to 97.4 tok/s decode, 67s 133K prefill). TensorFold (built by Ash at TensorFold Labs, backed by a 3-year Omacom Foundation premier sponsorship announced 2026-12-02 for Omarchy 4.6 multi-machine paired desktop inference) is an open-source, zero-Python single-binary inference engine written in Zig with native custom CUDA and Metal kernels, delivering 57 tok/s text and 92 tok/s code decode (2.1-2.3x faster than the stock vLLM kit) on DeepSeek-V4.1-Flash-1017 (EXL3 2.9 bpw) across 2x NVIDIA DGX Spark GB10 systems."
+    hardware_support: ["AMD Strix Halo (Hallogen)", "NVIDIA CUDA / DGX Spark GB10 (TensorFold)", "Apple Metal (TensorFold)"]
+    formats_supported: ["Q4 / NVFP4 / EXL3 (platform-specific)"]
     status: "active"
     caveats:
-      - "Hardware-locked to their respective unified-memory platforms."
-    observed_at: "2026-11-30"
-    source_ids: ["src-85"]
+      - "Hallogen is hardware-locked to AMD Strix Halo."
+      - "TensorFold's native Zig serving path (run-zig.sh) does not bundle an automatic process-restart watchdog (unlike the legacy Python serve.sh wrapper) and exposes stall detection via HTTP 503 status:stalled (TF_DSV41_STALL_ROUND_S); set TF_DSV41_SESSION_RAM_MIB=1024 or unset TF_DSV41_SESSION_DISK to avoid heavy default SSD session-spill writes."
+    observed_at: "2026-12-02"
+    source_ids: ["src-85", "src-200", "src-201"]
 
   - id: "llamaweb-webllm"
     name: "LlamaWeb / WebLLM / Transformers.js v4"
@@ -287,6 +289,22 @@ moe_offload_benchmarks:
     notes: "Controlled comparative measurement using vLLM pinned host RAM offload."
     evidence_tier: "community"
     source_ids: ["src-8"]
+  - engine_id: "sglang"
+    label: "SGLang Paged Experts (RTX 5070 Ti 16 GB + 62 GB DDR5, 48 GB NVFP4)"
+    decode_tok_s_low: 116.2
+    decode_tok_s_high: 116.2
+    harness_type: "controlled_ram"
+    notes: "LMSYS/RadixArk controlled RAM-resident Paged Experts run on Qwen3-Next-80B-A3B NVFP4 (K=99/512 resident in GPU VRAM, zero CPU compute, CUDA-graph copy)."
+    evidence_tier: "vendor"
+    source_ids: ["src-197"]
+  - engine_id: "sglang"
+    label: "SGLang Paged Experts NVMe Disk Tier (RTX 5070 Ti 16 GB + PCIe 5.0 NVMe, 167-186 GB MoEs)"
+    decode_tok_s_low: 13.0
+    decode_tok_s_high: 14.9
+    harness_type: "vendor_ssd"
+    notes: "LMSYS/RadixArk controlled O_DIRECT NVMe disk-tier run: 14.9 tok/s on Qwen3.8-Flash-Next-FP8 (186 GB, K=10/512) and 13.0 tok/s on DeepSeek-V4-Flash-0731 (167 GB, K=8/256); 7.4-8.9 s TTFT on ~1.5K prompts."
+    evidence_tier: "vendor"
+    source_ids: ["src-197"]
   - engine_id: "llama-cpp"
     label: "Ordinary naive layer offload baseline"
     decode_tok_s_low: 0.16
