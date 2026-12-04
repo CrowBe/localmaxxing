@@ -4,15 +4,15 @@ engines:
     domain: "desktop_foundation"
     license: "MIT"
     niche: "Universal cross-platform local inference foundation"
-    strengths: "Formal v1.0.0 API/GGUF stability across 17 hardware backends (CUDA, Metal, Vulkan, ROCm, SYCL, CPU, RPC); llama-server supports continuous batching (-np), multimodal, MTP speculation, multi-model router, and native tools."
+    strengths: "Formal v1.0.0 API/GGUF stability across 17 hardware backends (CUDA, Metal, Vulkan, ROCm, SYCL, CPU, RPC); llama-server supports continuous batching (-np), multimodal, MTP speculation, multi-model router, and native tools. PR #33626 / b12974 (2026-12-04) ships day-0 Qwen4-35B-A3B support with on-demand SSD Per-Layer Embedding (engram) streaming (--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU), swappable engram precision via --ple, and native --spec-type draft-mtp speculative decoding (+22% on Apple M5 Q4_K_M; 1.28-1.40x on RTX 5090 [174.9->224.0 tok/s code], MacBook Pro M5 Max 128 GB [91.2->118.5-118.8 tok/s], and RTX Spark 128 GB [62.8->84.9 tok/s])."
     hardware_support: ["NVIDIA CUDA", "Apple Metal", "AMD ROCm", "Vulkan", "Intel SYCL", "CPU (AVX-512/NEON)"]
     formats_supported: ["GGUF", "MXFP4", "NVFP4 (CUDA W4A16)", "GSQ-RCO", "Unsloth Dynamic"]
     status: "active"
     launch_template: "llama-server -m <model.gguf> -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
     caveats:
       - "Prompt prefill trails ExLlamaV3 by up to 2.5x on single NVIDIA GPUs, though decode is often 15-21% faster at matched size."
-    observed_at: "2026-11-30"
-    source_ids: ["src-81", "src-112", "src-114"]
+    observed_at: "2026-12-04"
+    source_ids: ["src-81", "src-112", "src-114", "src-221", "src-222", "src-223"]
 
   - id: "ollama"
     name: "Ollama"
@@ -30,19 +30,19 @@ engines:
     source_ids: ["src-56", "src-81", "src-117"]
 
   - id: "lm-studio"
-    name: "LM Studio (with llmster daemon)"
+    name: "LM Studio (with llmster daemon & Bionic)"
     domain: "desktop_foundation"
     license: "Proprietary (Free for personal/work)"
     niche: "Polished desktop GUI + headless daemon (llmster)"
-    strengths: "Wraps both llama.cpp and MLX on Apple Silicon; v0.4.0 llmster adds a headless systemd daemon with continuous batching, unified KV caching, stateful /v1/chat, and native MCP integration."
+    strengths: "Wraps both llama.cpp and MLX on Apple Silicon; v0.4.0 llmster adds a headless systemd daemon with continuous batching, unified KV caching, stateful /v1/chat, and native MCP integration. Bionic 1.2.4 (2026-12-03) updates bundled llama.cpp (2.84.0) and Splash (1.7.4) extension packs and adds native multi-account Gmail, Google Calendar, and Google Drive integrations for local models or Zero-Data-Retention LM Studio Secure Cloud."
     hardware_support: ["NVIDIA CUDA", "Apple Metal (MLX + llama.cpp)", "AMD ROCm", "Vulkan", "CPU"]
     formats_supported: ["GGUF", "MLX"]
     status: "active"
     launch_template: "lms server start --port 1234"
     caveats:
       - "Proprietary license (unlike MIT llama.cpp / Ollama)."
-    observed_at: "2026-11-30"
-    source_ids: ["src-56", "src-81", "src-117"]
+    observed_at: "2026-12-03"
+    source_ids: ["src-56", "src-81", "src-117", "src-211", "src-212"]
 
   - id: "koboldcpp"
     name: "KoboldCpp"
@@ -200,17 +200,17 @@ engines:
     domain: "platform_native"
     license: "MIT"
     niche: "Apple Silicon unified-memory native engine"
-    strengths: "Zero-copy unified-memory Metal kernels delivering 108 tok/s on Qwen3.8-Flash-Next (M5 Ultra 256 GB); oMLX adds continuous batching, RAM/SSD KV caching, and Lightning MTP. oMLX v0.8.5.dev1 (2026-11-28) adds native FP4/FP8 ERNIE 5.5 Flash Preview with DSpark draft head (76.1-79.3 tok/s at 4K-32K on M5 Ultra, vendor benchmark), boosts two concurrent 98K Inkling 2 Mini requests on M3 Ultra by +30% (75.5->97.8 tok/s), and saves 1.29 GiB on DeepSeek-V4.1."
+    strengths: "Zero-copy unified-memory Metal kernels delivering 108 tok/s on Qwen3.8-Flash-Next (M5 Ultra 256 GB); oMLX adds continuous batching, RAM/SSD KV caching, and Lightning MTP. oMLX v0.8.5rc2 (2026-12-03) adds an experimental Hugging Face Transformers (PyTorch) backend inside the same server for day-0 BF16 chat/vision/embeddings/rerank before MLX ports exist (#5844), lifts M5 Ultra coding decode via fused sampler and fewer verification passes (Qwen3.6-35B-A3B oQ4 to 383.7 tok/s MTP [+17%] and 337.2 tok/s DFlash [+20%]; Qwen3.8-27B oQ4e + MTP to 163.2 tok/s [+13%]; DeepSeek-V4.1-Flash oQ2e rewrites to 278.9 tok/s [+46%]; GLM-5.3-Flash oQ5e 4x concurrent to 65.41 tok/s [+26%]), adds affine8 8-bit KV cache for Inkling 2 (-28% RAM on 64 GB M5 Pro, 57.1->41.4 GB across four ~245K sessions), Lightning MTP on structured outputs (+29%, 49.8->64.1 tok/s), external DFlash2 drafters, and MoE expert streaming fitting DeepSeek-V4.1 oQ2.7h-mtp in 90 GB on 128 GB Macs (#5671). On 2026-12-04, oMLX shipped day-0 Qwen4-35B-A3B support with custom Metal QSA/gated-residual kernels, image input, MTP, and SSD PLE offloading."
     hardware_support: ["Apple Silicon (macOS) only"]
     formats_supported: ["MLX Affine", "MLX DWQ", "MXFP4", "MXFP8"]
     status: "active"
     launch_template: "mlx_lm.server --model mlx-community/<model-dwq-4bit> --port 8080"
     caveats:
       - "Plain mlx-lm throughput drops sharply past 1 concurrent user (use oMLX for multi-agent workloads)."
-      - "Avoid plain 4-bit MLX affine (0.1132 KLD); prefer -DWQ or 6/8-bit."
-      - "oMLX v0.8.5.dev1 is a dev release (stable remains v0.8.4) that fixes prior 256 GB macOS idle watchdog panics (#5693) and Inkling 2 offload errors (#5687); ERNIE 5.5 Flash Preview requires Trust Remote Code."
-    observed_at: "2026-12-01"
-    source_ids: ["src-41", "src-54", "src-131", "src-171"]
+      - "Avoid plain 4-bit MLX affine (0.1132 KLD); prefer -DWQ, Unsloth Dynamic MLX 4-bit, or 6/8-bit."
+      - "oMLX v0.8.5rc2 is a release candidate (stable remains v0.8.4); experimental Transformers backend loads standard BF16 checkpoints rather than MLX-quantized builds, and ERNIE 5.5 Flash Preview requires Trust Remote Code."
+    observed_at: "2026-12-04"
+    source_ids: ["src-41", "src-54", "src-131", "src-171", "src-210", "src-221"]
 
   - id: "mistral-rs"
     name: "mistral.rs"

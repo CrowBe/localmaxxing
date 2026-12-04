@@ -491,12 +491,33 @@ hardware:
     street_usd_high: 5499
     ecosystem: "metal"
     software_tier: "tier_1"
-    reported_benchmarks: []
-    verdict: "Brings Mac Studio M5 Max's 614 GB/s unified memory and 128 GB MoE capacity (Qwen3.8-Flash-Next, Nemotron 3.5 Super VL, Mistral Small 4) into a silent portable laptop."
+    reported_benchmarks:
+      - model_name: "Qwen4-35B-A3B (no draft)"
+        engine: "llama.cpp"
+        quant: "UD-Q4_K_XL (SSD engram)"
+        decode_tok_s: 91.2
+        evidence_tier: "independent"
+        notes: "Controlled unified-memory run with SSD PLE engram offload."
+        source_ids: ["src-222"]
+      - model_name: "Qwen4-35B-A3B (MTP n-max 1, code)"
+        engine: "llama.cpp"
+        quant: "UD-Q4_K_XL (SSD engram)"
+        decode_tok_s: 118.5
+        evidence_tier: "independent"
+        notes: "Controlled unified-memory run with native MTP speculative decoding (+30% vs. no draft)."
+        source_ids: ["src-222"]
+      - model_name: "Qwen4-35B-A3B (4K prompt)"
+        engine: "MLX (0.32.5)"
+        quant: "unsloth-mlx-4bit (34.0 GB)"
+        decode_tok_s: 69
+        evidence_tier: "independent"
+        notes: "Controlled unified-memory run; 4K prompt prefill measured at 3,977 tok/s."
+        source_ids: ["src-222"]
+    verdict: "Brings Mac Studio M5 Max's 614 GB/s unified memory and 128 GB MoE capacity (Qwen3.8-Flash-Next, Qwen4-35B-A3B at 118.5 tok/s MTP, Nemotron 3.5 Super VL, Mistral Small 4) into a silent portable laptop."
     caveats:
-      - "Sustained multi-hour long-context prefill runs warmer/louder than Mac Studio; avoid plain 4-bit MLX affine (prefer -DWQ or 6-bit)."
-    observed_at: "2026-12-03"
-    source_ids: ["src-41", "src-207"]
+      - "Sustained multi-hour long-context prefill runs warmer/louder than Mac Studio; avoid plain 4-bit MLX affine (prefer -DWQ, Unsloth Dynamic MLX, or 6-bit)."
+    observed_at: "2026-12-04"
+    source_ids: ["src-41", "src-207", "src-222"]
 
   - id: "mac-studio-m5-ultra-256gb"
     name: "Apple Mac Studio M5 Ultra (256 GB)"

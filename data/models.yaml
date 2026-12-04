@@ -655,7 +655,7 @@ models:
     kv_attention_type: "hybrid_linear"
     kv_gb_per_32k_fp16: 4.5
     default_recommended_quant: "gguf-q4-k-m"
-    strengths: "Ultra-fast 3B-active MoE runner-up with strong coding (73.4% SWE-bench Verified) and VideoMMU (83.7)."
+    strengths: "Ultra-fast 3B-active MoE runner-up with strong coding (73.4% SWE-bench Verified) and VideoMMU (83.7); oMLX v0.8.5rc2 lifts M5 Ultra coding decode to 383.7 tok/s with MTP (+17%) and 337.2 tok/s with DFlash (+20%)."
     caveats: []
     hardware_fit_summary: "~21 GB at Q4; fits 24-32 GB GPUs or 32-48 GB unified memory with high tok/s."
     benchmarks:
@@ -669,8 +669,75 @@ models:
         unit: "%"
         evidence_tier: "vendor"
         source_ids: ["src-13"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-13"]
+      - metric: "oMLX v0.8.5rc2 M5 Ultra oQ4 MTP Coding Decode"
+        value: 383.7
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled unified-memory run (+17% vs prior oMLX)."
+        source_ids: ["src-210"]
+      - metric: "oMLX v0.8.5rc2 M5 Ultra oQ4 DFlash Coding Decode"
+        value: 337.2
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled unified-memory run (+20% vs prior oMLX)."
+        source_ids: ["src-210"]
+      - metric: "oMLX v0.8.5rc2 M3 Ultra oQ4 DFlash 4K Decode"
+        value: 145.0
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled unified-memory run at 4K context."
+        source_ids: ["src-210"]
+    observed_at: "2026-12-03"
+    source_ids: ["src-13", "src-210"]
+
+  - id: "salesforce-sov-omni-1-mini"
+    name: "Salesforce SOV-Omni-1-Mini"
+    vendor: "Salesforce Sovereign Intelligence"
+    role: "audio"
+    size_class: "workstation"
+    rank: null
+    architecture: "dense"
+    total_params_b: 31.0
+    active_params_b: 31.0
+    context_native_k: null
+    modalities: ["audio", "text"]
+    license: "Apache 2.0"
+    permissive_license: true
+    kv_attention_type: "none"
+    kv_gb_per_32k_fp16: 0
+    default_recommended_quant: "fp8-e4m3"
+    native_precision: "BF16"
+    strengths: "End-to-end speech encoder paired with a Gemma 4 31B reasoning backbone under Apache 2.0 for real-time speech-to-action tool calling and speech-to-speech voice agents (paired with external TTS) without cascaded ASR handoff loss; ranks #1 open-weight (2026-12-03) on Artificial Analysis tau-Voice 2.0 (44.9%, #12 overall), Scale AI Audio MultiChallenge (59.69%, #5 overall), and VoiceBench (90.60), and #2 open-weight on Big Bench Audio (97.0%)."
+    caveats:
+      - "Native audio/text context window length is not explicitly stated in the launch blog (tracked in unknown_fields_backlog)."
+      - "Speech understanding and reasoning model (outputs text/tool calls; pair with a local TTS engine for full speech-to-speech voice agents)."
+    hardware_fit_summary: "~62 GB BF16 / ~31 GB FP8; fits 48-96 GB workstation GPUs or 64-128 GB unified memory."
+    benchmarks:
+      - metric: "Artificial Analysis tau-Voice 2.0"
+        value: 44.9
+        unit: "%"
+        evidence_tier: "independent"
+        notes: "#1 open-weight (#12 overall) as of 2026-12-03."
+        source_ids: ["src-226"]
+      - metric: "Scale AI Audio MultiChallenge"
+        value: 59.69
+        unit: "%"
+        evidence_tier: "independent"
+        notes: "#1 open-weight (#5 overall) as of 2026-12-03."
+        source_ids: ["src-226"]
+      - metric: "Artificial Analysis Big Bench Audio"
+        value: 97.0
+        unit: "%"
+        evidence_tier: "independent"
+        notes: "#2 open-weight (ahead of GPT-Realtime-2.1 High at 95.8%)."
+        source_ids: ["src-226"]
+      - metric: "VoiceBench"
+        value: 90.6
+        unit: "score"
+        evidence_tier: "vendor"
+        source_ids: ["src-226"]
+    observed_at: "2026-12-04"
+    source_ids: ["src-226"]
 
   - id: "gpt-oss-20b"
     name: "gpt-oss-20b"

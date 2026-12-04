@@ -2,10 +2,16 @@
 title: "Knowledge Base Changelog"
 description: "Dated log of LocalMaxxing knowledge base releases, benchmark updates, and tracked open verification items."
 section: "changelog"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 ---
 
 # Changelog
+
+## v2026.12.6 — 2026-12-04 (Daily Signal Update — Qwen4-35B-A3B, Salesforce SOV-Omni-1-Mini, oMLX 0.8.5rc2, MiniMax M4 & Plotly Bench, Ergo & Xing4.1 Resolutions)
+
+- **Models & Audio Pillar (`salesforce-sov-omni-1-mini`, `qwen3-6-35b-a3b`, Backlog):** Added **Salesforce SOV-Omni-1-Mini** (`role: audio`, Apache 2.0, 31B speech encoder + Gemma 4 31B backbone; #1 open-weight on τ-Voice 2.0 44.9%, Audio MultiChallenge 59.69%, VoiceBench 90.60; #2 on Big Bench Audio 97.0%; native context length tracked in backlog) [226]. Documented **Qwen4-35B-A3B** (Alibaba, Apache 2.0, 1M context, ~35B/3.8B + 20.5B SSD-offloadable PLE + 2B MTP = 56.8B stored, 61.8% DeepSWE v1.1, 21.2% Terminal-Bench 4.1; fits 24 GB GPUs/Macs at 4-bit `UD-IQ4_XS` via SSD engram) [221, 222, 224, 225] and **MiniMax M4** watchlist (2.74T/66B, 68 MSA2 layers, 1M context, MFlashKV, weights & license pending; independent Plotly DataAnalyticsBench 41/43 [95%] for $3.52, AA FrontierCode 2.0 33.0, Terminal Bench 4.1 56.6; vendor 100 TPS / 27-of-30 claims disputed) [213, 214, 215, 227] in prose and `unknown_fields_backlog`. Added oMLX `v0.8.5rc2` M5/M3 Ultra decode benchmarks to **Qwen3.6-35B-A3B** (383.7 tok/s MTP / 337.2 tok/s DFlash on M5 Ultra) [210]. Resolved **China Telecom Xing4.1-Preview** license to **Apache 2.0** [216] and **Amazon Ergo 1.0** attention to **3:1 hybrid SWA-512 (RoPE) / global NoPE GQA** (16 global layers of 64, plus 5-layer `Ergo-dspark` drafter) [217, 218].
+- **Engines (`mlx`, `llama-cpp`, `lm-studio`):** Updated **oMLX** to `v0.8.5rc2` (experimental Hugging Face Transformers/PyTorch day-0 backend `#5844`, +13–46% M5 Ultra decode speedups, `affine8` 8-bit KV cache for Inkling 2 [-28% RAM on 64 GB M5 Pro], 90 GB DeepSeek-V4.1 streaming on 128 GB Macs `#5671`, plus Dec 4 day-0 Qwen4-35B-A3B Metal QSA kernels and SSD PLE offload) [210, 221]; updated **llama.cpp** with PR `#33626` / `b12974` day-0 Qwen4-35B-A3B `--ple` SSD engram streaming and `--spec-type draft-mtp` (+22–40% decode) [221, 222, 223]; updated **LM Studio** with **Bionic 1.2.4** (`llama.cpp` 2.84.0, Splash 1.7.4, multi-account Gmail/Calendar/Drive integrations) [211, 212].
+- **Quantization, Hardware & Cloud Baselines (`unsloth-ud-q4-k-xl`, `mlx-dwq-4bit`, `macbook-pro-m5-max-128gb`, `hosted-open-weights-api`):** Added Unsloth's Qwen4 swappable `--ple` engram KLD study (`Q8_0` 21.76 GB matching BF16 40.96 GB KLD) and **Unsloth Dynamic MLX 4-bit** (-87% mean KLD vs. standard `mlx_lm.convert -q`) [222]; closed the zero-benchmark gap on **MacBook Pro M5 Max (128 GB)** with Qwen4-35B-A3B `llama.cpp` (91.2 / 118.5 tok/s MTP) and MLX 0.32.5 (69 tok/s decode, 3,977 tok/s 4K prefill) runs [222]; added MiniMax M4 ($0.80/$3.10 per 1M; M Plan $22–$132/mo), QwenCloud Qwen4-35B-A3B ($0.06/$0.48 per 1M), EmpirioLabs cloud RTX 5090 ($1.00–$1.20/GPU-hr), and Sebastian Raschka's Dec 3 open-weight lag snapshot (93-day current lag) [213, 214, 215, 219, 220, 224].
 
 ## v2026.12.5 — 2026-12-03 (KB Structural Audit — Live Research Brief, Embedding Schema, Hardware/Stack/API Coverage & Disputed Tagging)
 
