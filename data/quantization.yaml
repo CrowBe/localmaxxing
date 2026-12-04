@@ -44,13 +44,13 @@ quant_formats:
     quality_tier: "very_high"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
     engines: ["llama-cpp", "ollama", "lm-studio"]
-    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration."
+    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration; on Qwen4-35B-A3B (2026-12-04), UD-Q4_K_XL scores 95.0% vs. 95.3% BF16 (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via llama.cpp --ple (Q8_0 21.76 GB cuts mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB)."
     caveats:
       - "_XL builds containing FP16 tensors can break ik_llama.cpp."
-      - "Unsloth v3.1 +10-15% accuracy claims are vendor-reported."
+      - "Unsloth v3.1 +10-15% accuracy claims and Qwen4 engram KLD sweeps are vendor-reported; dropping UD-Q8_K_XL's engram to IQ4_NL raises mean KLD 33%."
     evidence_tier: "vendor"
-    observed_at: "2026-11-30"
-    source_ids: ["src-59", "src-60", "src-78"]
+    observed_at: "2026-12-04"
+    source_ids: ["src-59", "src-60", "src-78", "src-222"]
 
   - id: "unsloth-ud-iq4-xs"
     name: "Unsloth Dynamic 3.1 (UD-IQ4_XS)"
@@ -172,7 +172,7 @@ quant_formats:
     source_ids: ["src-50", "src-58", "src-71"]
 
   - id: "mlx-dwq-4bit"
-    name: "MLX Affine & MLX DWQ (4-bit)"
+    name: "MLX Affine, MLX DWQ & Unsloth Dynamic MLX (4-bit)"
     layer_type: "Apple Unified Format"
     effective_bpw: 4.5
     bpw_range: [4.5, 8.5]
@@ -181,13 +181,13 @@ quant_formats:
     quality_tier: "very_good"
     ecosystems: ["metal"]
     engines: ["mlx", "omlx", "lm-studio"]
-    best_use_case: "Apple Silicon unified-memory deployments; prefer 6/8-bit affine when RAM allows, or -DWQ builds for 4-bit MoEs."
+    best_use_case: "Apple Silicon unified-memory deployments; prefer 6/8-bit affine when RAM allows, or -DWQ / Unsloth Dynamic MLX builds for 4-bit MoEs (Unsloth Dynamic MLX 4-bit on Qwen4-35B-A3B [34.0 GB: 4-bit experts/engram, 5-bit down_proj, 8-bit other, BF16 router] achieves 0.0432 mean KLD and 92.80% top-1 — 87% lower KLD than standard mlx_lm.convert -q 4-bit at 0.3356 KLD / 79.44% top-1)."
     caveats:
-      - "Plain 4-bit MLX affine has high KLD (0.1132); always seek -DWQ or mixed-precision builds at 4-bit."
+      - "Plain 4-bit MLX affine has high KLD (0.1132 general / 0.3356 on Qwen4-35B-A3B); always seek -DWQ, Unsloth Dynamic MLX, or mixed-precision builds at 4-bit."
       - "Apple Silicon (macOS) only."
     evidence_tier: "independent"
-    observed_at: "2026-11-30"
-    source_ids: ["src-54", "src-63"]
+    observed_at: "2026-12-04"
+    source_ids: ["src-54", "src-63", "src-222"]
 
   - id: "hqq-aqlm"
     name: "HQQ / AQLM"

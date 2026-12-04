@@ -2,7 +2,7 @@
 title: "Quantization Formats, Number Types, and KV-Cache Compression"
 description: "Separating file containers, quantization algorithms, and hardware number types, effective bits-per-weight math, low-bit debates, and K8V4/FP8/TurboQuant KV-cache compression."
 section: "quantization"
-last_verified: "2026-12-03"
+last_verified: "2026-12-04"
 ---
 
 # Quantization Formats, Number Types, and KV-Cache Compression
@@ -32,6 +32,8 @@ Applying this formula to late-2026's primary 4-bit formats explains real downloa
 Two competing per-tensor optimization pipelines dominate Hugging Face GGUF releases. **Unsloth Dynamic v3.1** pairs chat-template fixes and coding/tool calibration sets with per-layer precision selection [59]. Meanwhile, ISTA's **DASLab** developed **GSQ-RCO** (Gumbel-Softmax Quantization + Riemannian Constrained Optimization), allocating bit budgets under an exact size target to emit standard stock GGUFs [29].
 
 On Qwen3.8-27B, DASLab reports its **11.8 GB IQ3_S (3.50 bpw)** matches the 53.8 GB BF16 checkpoint on AIME25 (100.00) and LiveCodeBench v6 (85.71) while remaining within 0.51 points on GPQA-Diamond; at 8.4 GB (~2.50 bpw), DASLab reports IQ2_XS leading Unsloth UD-IQ2_S on AIME25 (96.67 vs. 86.67), GPQA-D (84.85 vs. 76.26), and LiveCodeBench v6 (76.57 vs. 72.00) [29]. **Active dispute:** Unsloth publicly questioned reproducibility of certain GSQ-RCO long-context figures without a formal DASLab refutation, while community testers frequently favor GSQ-RCO at 2.5–3.5 bpw and Unsloth UD-Q4_K_XL+ at 4–8 bpw [61, 70]. Both run unmodified in stock llama.cpp.
+
+On **Qwen4-35B-A3B** (Dec 4, 2026), Unsloth's Dynamic v3.1 `UD-Q4_K_XL` scores **95.0% vs. 95.3% BF16** (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via `llama.cpp --ple` (`Q8_0` 21.76 GB cuts `UD-Q4_K_XL` mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB, whereas dropping `UD-Q8_K_XL`'s engram to `IQ4_NL` raises mean KLD 33%) [222]. For Apple Silicon, **Unsloth Dynamic MLX 4-bit** (34.0 GB on Qwen4-35B-A3B: 4-bit experts/engram, 5-bit expert `down_proj`, 8-bit other layers, BF16 router) achieves **0.0432 mean KLD and 92.80% top-1 agreement**—an **87% reduction in mean KLD** compared to standard `mlx_lm.convert -q` 4-bit (31.3 GB, 0.3356 KLD, 79.44% top-1) [222].
 
 ### EXL3 vs. GGUF Speed Asymmetry
 
