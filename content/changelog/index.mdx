@@ -2,10 +2,16 @@
 title: "Knowledge Base Changelog"
 description: "Dated log of LocalMaxxing knowledge base releases, benchmark updates, and tracked open verification items."
 section: "changelog"
-last_verified: "2026-12-04"
+last_verified: "2026-12-05"
 ---
 
 # Changelog
+
+## v2026.12.7 — 2026-12-05 (Daily Signal Update — oMLX 0.8.5 Stable, vLLM Qwen4 & DGX Spark FP8 KV Recipe, Qwen4/MiniMax M4 AA v5.0.2 & Plotly Benches, Sinter Watchlist)
+
+- **Models & Backlog (`qwen4-35b-a3b`, `minimax-m4`, `qwen4-27b-dense`):** Resolved `kv_gb_per_32k_fp16` (`0.90` GiB/32K FP16 across 10 QSA layers + fixed Gated DeltaNet state; `8 GiB/1M` native NVFP4) via vLLM's official Qwen4 engineering post and promoted **Qwen4-35B-A3B** from `unknown_fields_backlog` into `data/models.yaml` [229], adding independent **Artificial Analysis Intelligence Index v5.0.2** (`25`, #1 of 17 open-weight 4B–40B models, $0.55/task, 222 tok/s), **Agent Arena** (11th open), **Plotly DataAnalyticsBench** (34/43 [79.1%] for $0.15), and vLLM 1x B300 FP8 MTP-3 decode (`514 tok/s` c=1) [229, 231, 232, 233, 234]. Updated **MiniMax M4** backlog/prose with independent AA v5.0.2 scores (`47`, rank 41/99, $1.74/task, 146 tok/s, 56.5s TTFT, AA-Briefcase 1,629, HLE-Diamond 43.7%, AutomationBench-AA 70.6%) while keeping weights-pending & disputed flags unchanged [232]. Logged **Qwen4-27B** rumor control (unreleased, HF HTTP 401; PR `max_position=32768` is a unit-test stub) [237].
+- **Engines & Stacks (`mlx`, `vllm`, `dgx-spark-qwen4-35b-a3b-vllm-fp8`, `sinter`):** Promoted **oMLX** to **`v0.8.5` stable** (native Qwen4 MoE `#5921` with Lightning MTP, vision, `oQ`, batched prefill, INT8 Activation Prefill; manual DMG upgrade note for macOS 26 RC users) [228]. Expanded **vLLM** with Day-0 Qwen4-35B-A3B serving (pinned host-RAM 20.5 GB FP8 N-gram offload, 8 GiB/1M NVFP4 QSA KV, 514 tok/s on 1x B300, AMD MI350X/MI355X MXFP4, zero-mismatch RL) and added the verified **NVIDIA DGX Spark (GB10, SM121)** Qwen4-35B-A3B-FP8 stack recipe highlighting the mandatory `--kv-cache-dtype fp8` override due to missing SM121 FlashInfer `cake_qsa_nvfp4` binaries [229, 230]. Logged emerging persistent Rust Apple Silicon engine **Sinter (`srbryers/sinter`)** to `unknown_fields_backlog` and prose watchlist with its unverified 3.1x `mlx-lm` claim explicitly tagged `disputed` [235, 236].
+- **Cloud Baselines (`hosted-open-weights-api`):** Added OpenRouter multi-provider **Qwen4-35B-A3B** pricing ($0.06/$0.36 per 1M tokens; $0.15/run on Plotly DataAnalyticsBench) and the **MiniMax M4** ($1.74/task, AA 47) vs. closed **Qwen4-Max** ($3.27/task, AA 43, $1.50/$4.50 per 1M) per-task cost comparison [231, 232].
 
 ## v2026.12.6 — 2026-12-04 (Daily Signal Update — Qwen4-35B-A3B, Salesforce SOV-Omni-1-Mini, oMLX 0.8.5rc2, MiniMax M4 & Plotly Bench, Ergo & Xing4.1 Resolutions)
 

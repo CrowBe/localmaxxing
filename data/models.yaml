@@ -640,6 +640,61 @@ models:
     observed_at: "2026-12-01"
     source_ids: ["src-2", "src-174"]
 
+  - id: "qwen4-35b-a3b"
+    name: "Qwen4-35B-A3B"
+    vendor: "Alibaba"
+    role: "chat"
+    size_class: "workstation"
+    rank: null
+    architecture: "moe"
+    total_params_b: 35.0
+    active_params_b: 3.8
+    context_native_k: 1024
+    modalities: ["text", "image", "video"]
+    license: "Apache 2.0"
+    permissive_license: true
+    kv_attention_type: "hybrid_linear"
+    kv_gb_per_32k_fp16: 0.9
+    default_recommended_quant: "unsloth-ud-iq4-xs"
+    native_precision: "BF16 / FP8"
+    strengths: "Natively multimodal 1M-context Apache 2.0 hybrid MoE (~35B main / ~3.8B active + 20.5B SSD-offloadable Per-Layer N-gram Embedding table + 2B MTP drafter = ~56.8B stored) using 10x [3x Gated DeltaNet + 1x Qwen Sparse Attention (QSA)]. vLLM confirms only the 10 QSA layers store growing KV cache: 8 GiB per 1M tokens in native NVFP4 (~0.25 GiB/32K), 3.6x smaller than BF16 (~28.8 GiB/1M or ~0.90 GiB/32K FP16 QSA KV plus fixed-size Gated DeltaNet state, vs. 80 GiB for all-40-layer BF16). Ranks #1 of 17 open-weight models in the 4B-40B class on Artificial Analysis Intelligence Index v5.0.2 (25 vs. median 11; $0.55/task, 222 tok/s hosted, 984K usable context), 11th among open models on Agent Arena, 61.8% DeepSWE v1.1, and 34/43 (79.1%) on Plotly DataAnalyticsBench for $0.15."
+    caveats:
+      - "Total stored weights are ~56.8B (113.6 GB BF16) due to the 20.5B PLE n-gram table and 2B MTP head; keep the PLE table in host RAM or stream from SSD (--ple in llama.cpp / pinned host RAM in vLLM) to fit 24-32 GB GPUs."
+      - "Spiky vs. larger siblings on some benchmarks: trails Qwen3.8-Flash-Next on FrontierCode (16.1 vs. 27.1), Qwen3.8-27B on GPQA (86.9 vs. 89.2) and Plotly DataAnalyticsBench (34/43 vs. 38/43), and Hy4-flash on Plotly (39/43)."
+      - "On NVIDIA DGX Spark (GB10, SM121), vLLM requires --kv-cache-dtype fp8 instead of nvfp4 because FlashInfer cake_qsa_nvfp4 lacks SM121 binaries."
+    hardware_fit_summary: "Fits 24 GB GPUs/Macs at 4-bit (UD-IQ4_XS) or 18 GB RAM at 3-bit (UD-IQ3_XXS) with SSD/RAM PLE offload; 39.7 GB FP8 checkpoint + 1M context fits 1x workstation/datacenter GPU with 20.5 GB FP8 N-gram table in pinned host RAM."
+    benchmarks:
+      - metric: "Artificial Analysis Intelligence Index v5.0.2"
+        value: 25
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "#1 of 17 open-weight models in 4B-40B class (median 11); $0.55/task, 222 tok/s hosted, 984K usable context."
+        source_ids: ["src-232", "src-233"]
+      - metric: "Plotly DataAnalyticsBench"
+        value: 79.1
+        unit: "% (34/43)"
+        evidence_tier: "independent"
+        notes: "$0.15 total run cost (15s/q median); trails Qwen3.8-27B (38/43, $1.71) and Hy4-flash (39/43, $0.13)."
+        source_ids: ["src-231"]
+      - metric: "DeepSWE v1.1"
+        value: 61.8
+        unit: "%"
+        evidence_tier: "vendor"
+        source_ids: ["src-221", "src-224"]
+      - metric: "Terminal-Bench 4.1"
+        value: 21.2
+        unit: "%"
+        evidence_tier: "vendor"
+        source_ids: ["src-221", "src-224"]
+      - metric: "vLLM 1x B300 FP8 C=1 Decode (MTP-3)"
+        value: 514
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Single-CUDA-graph MTP-3 (#58449) + PDL overlap, P50 TPOT 1.91 ms, TTFT 46 ms, 2.25 tokens accepted/step."
+        source_ids: ["src-229"]
+    observed_at: "2026-12-05"
+    source_ids: ["src-221", "src-222", "src-224", "src-225", "src-229", "src-230", "src-231", "src-232", "src-233", "src-234"]
+
   - id: "qwen3-6-35b-a3b"
     name: "Qwen3.6-35B-A3B"
     vendor: "Alibaba"

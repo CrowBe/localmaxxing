@@ -142,7 +142,7 @@ cloud_baselines:
     flagship_tier_label: "DeepSeek-V4.1-Flash / Qwen4-35B-A3B / MiniMax M4 / OpenRouter Pass-Through"
     approx_swe_bench_pct: 79
     context_k: 1000
-    usage_limits: "Pay-per-token with automatic prefix caching: DeepSeek-Flash runs $0.15/$0.60 per 1M tokens off-peak ($0.003 cached; 2x peak UTC); QwenCloud Singapore lists Qwen4-35B-A3B at $0.06/$0.48 per 1M; MiniMax M4 launched at $0.80/$3.10 per 1M ($0.05 cached; M Plan subscriptions from $22/$55/$132/mo); OpenRouter passes through provider rates plus a 5.5% credit fee; EmpirioLabs lists cloud RTX 5090 32 GB rentals from $1.00-$1.20/GPU-hr (~5,600 single-GPU hrs vs ~$6,730 street RTX 5090)."
+    usage_limits: "Pay-per-token with automatic prefix caching: DeepSeek-Flash runs $0.15/$0.60 per 1M tokens off-peak ($0.003 cached; 2x peak UTC); Qwen4-35B-A3B runs $0.06/$0.36 per 1M across OpenRouter multi-provider hosts (Alibaba, Morph, PrimeIntellect, Venice; 222 tok/s AA speed; $0.15/run on Plotly DataAnalyticsBench) vs. $0.06/$0.48 on QwenCloud Singapore; MiniMax M4 launched at $0.80/$3.10 per 1M ($0.05 cached; AA Index 47 at $1.74/task, 88% cheaper per task than closed Qwen4-Max at $1.50/$4.50 and AA Index 43 / $3.27/task; M Plan subscriptions from $22/$55/$132/mo); OpenRouter passes through provider rates plus a 5.5% credit fee; EmpirioLabs lists cloud RTX 5090 32 GB rentals from $1.00-$1.20/GPU-hr (~5,600 single-GPU hrs vs ~$6,730 street RTX 5090)."
     privacy_model: "Cloud-hosted (third-party ZDR endpoints available on OpenRouter, but prompts still leave your machine)."
     closest_local_rig_tiers: ["workstation_gpu", "prosumer_unified"]
     local_advantages:
@@ -152,5 +152,5 @@ cloud_baselines:
       - "Brutally hard to beat on pure dollars: $25/mo ($300/yr) buys tens of millions of cached DeepSeek-V4.1-Flash / Qwen4-35B-A3B tokens, and $1.00-$1.20/hr cloud RTX 5090 rentals take ~5,600 hours to equal a scalped ~$6,730 street card."
       - "Instant access to 300B-2.7T+ open-weight/weights-pending MoEs (DeepSeek, Qwen, Ergo, MiniMax M4) without hardware depreciation, heat, or noise."
     honest_verdict: "The sharpest economic counterargument to buying dedicated $4K-$10K local hardware: if privacy/offline autonomy isn't mandatory and you only spend $15-$35/mo on hosted open-weight APIs (or burst occasionally on $1/hr cloud GPUs), don't buy a new rig purely to save money. Buy local hardware for privacy, offline sovereignty, guaranteed zero-throttle throughput, or to replace $100-$200+/mo frontier plans."
-    observed_at: "2026-12-04"
-    source_ids: ["src-208", "src-209", "src-213", "src-214", "src-215", "src-219", "src-224"]
+    observed_at: "2026-12-05"
+    source_ids: ["src-208", "src-209", "src-213", "src-214", "src-215", "src-219", "src-224", "src-231", "src-232"]
