@@ -138,7 +138,7 @@ engines:
     domain: "production_serving"
     license: "Apache 2.0 (PyTorch Foundation)"
     niche: "Multi-user GPU serving default"
-    strengths: "V1-only architecture, PagedAttention, continuous batching, zero-overhead hash prefix cache, day-0 frontier support, bundled Humming quantized GEMM kernels, FP8 KV cache, and LMCache integration. v0.34.0 Model Runner V2 (2026-11-30) adds GPU-native draft-model-free Suffix Decoding (1M-token GPU ring buffer + hash index in 36 MB VRAM, 11-34 us Triton propose time, removing the CPU Arctic Inference dependency); with enable_adaptive_verification=true, delivers 1.05-1.33x higher throughput than CPU suffix trees (1.45x at BS=1 and 1.22x at BS=64 on Qwen2.5-7B L4; 1.47x on GSM8K RL rollouts; 1.64x on templated VLM JSON reports)."
+    strengths: "V1-only architecture, PagedAttention, continuous batching, zero-overhead hash prefix cache, day-0 frontier support, bundled Humming quantized GEMM kernels, FP8 KV cache, and LMCache integration. v0.34.0 Model Runner V2 (2026-11-30) adds GPU-native draft-model-free Suffix Decoding (1M-token GPU ring buffer + hash index in 36 MB VRAM, 11-34 us Triton propose time, removing the CPU Arctic Inference dependency); with enable_adaptive_verification=true, delivers 1.05-1.33x higher throughput than CPU suffix trees (1.45x at BS=1 and 1.22x at BS=64 on Qwen2.5-7B L4; 1.47x on GSM8K RL rollouts; 1.64x on templated VLM JSON reports). Day-0 Qwen4-35B-A3B serving (2026-12-04, vllm/vllm-openai:qwen4 & vllm/vllm-openai-rocm:qwen4) keeps the 20.5 GB FP8 (41 GB BF16) N-gram table in pinned host RAM with async side-stream gathers and serves QSA KV cache in native NVFP4 (8 GiB per 1M context on SM89/SM90/SM10x/SM12x via FlashInfer CAKE/PrimTS); on 1x NVIDIA B300 (FP8), single-CUDA-graph MTP-3 replay (#58449), parallel top-k/top-p masking (#66792), and PDL overlap achieve 514 tok/s (c=1, P50 TPOT 1.91 ms, TTFT 46 ms, 2.25 tokens accepted/step) and 336 tok/s/req (c=4, TPOT 2.81 ms, TTFT 62 ms), alongside AMD MI350X/MI355X MXFP4 (AITER/FlyDSL, --monokernel), Alibaba T-Head Zhenwu PPUs (vllm-sail), and bitwise-identical RL (VLLM_BATCH_INVARIANT=1: 0/682,536 bit mismatches on 1x GB200 at 6,322 tok/s, 92.7% of standard throughput)."
     hardware_support: ["NVIDIA CUDA", "AMD ROCm", "Intel XPU/Arc", "TPU", "Gaudi", "Ascend"]
     formats_supported: ["FP8", "NVFP4", "MXFP4", "AWQ", "GPTQ", "AutoRound", "GGUF (secondary)"]
     status: "active"
@@ -147,8 +147,9 @@ engines:
       - "GGUF is secondary to Safetensors FP8/NVFP4/AWQ/GPTQ."
       - "Cap Tensor Parallelism at TP=2 on PCIe rigs without NVLink."
       - "GPU Suffix Decoding adaptive verification replays variable-length decode batches in CUDA graphs; requires FA3 on Hopper or --attention-backend TRITON_ATTN on pre-Hopper GPUs (without adaptive verification, throughput drops below no-speculation at >=32 concurrent requests)."
-    observed_at: "2026-11-30"
-    source_ids: ["src-5", "src-101", "src-105", "src-128", "src-183"]
+      - "NVIDIA DGX Spark (GB10, SM121) fails on --kv-cache-dtype nvfp4 for Qwen4-35B-A3B because FlashInfer cake_qsa_nvfp4 kernels ship for SM80/SM90a/SM100a/SM103a/SM120a and omit SM121 binaries; use --kv-cache-dtype fp8 on GB10."
+    observed_at: "2026-12-05"
+    source_ids: ["src-5", "src-101", "src-105", "src-128", "src-183", "src-229", "src-230"]
 
   - id: "sglang"
     name: "SGLang"
@@ -200,7 +201,7 @@ engines:
     domain: "platform_native"
     license: "MIT"
     niche: "Apple Silicon unified-memory native engine"
-    strengths: "Zero-copy unified-memory Metal kernels delivering 108 tok/s on Qwen3.8-Flash-Next (M5 Ultra 256 GB); oMLX adds continuous batching, RAM/SSD KV caching, and Lightning MTP. oMLX v0.8.5rc2 (2026-12-03) adds an experimental Hugging Face Transformers (PyTorch) backend inside the same server for day-0 BF16 chat/vision/embeddings/rerank before MLX ports exist (#5844), lifts M5 Ultra coding decode via fused sampler and fewer verification passes (Qwen3.6-35B-A3B oQ4 to 383.7 tok/s MTP [+17%] and 337.2 tok/s DFlash [+20%]; Qwen3.8-27B oQ4e + MTP to 163.2 tok/s [+13%]; DeepSeek-V4.1-Flash oQ2e rewrites to 278.9 tok/s [+46%]; GLM-5.3-Flash oQ5e 4x concurrent to 65.41 tok/s [+26%]), adds affine8 8-bit KV cache for Inkling 2 (-28% RAM on 64 GB M5 Pro, 57.1->41.4 GB across four ~245K sessions), Lightning MTP on structured outputs (+29%, 49.8->64.1 tok/s), external DFlash2 drafters, and MoE expert streaming fitting DeepSeek-V4.1 oQ2.7h-mtp in 90 GB on 128 GB Macs (#5671). On 2026-12-04, oMLX shipped day-0 Qwen4-35B-A3B support with custom Metal QSA/gated-residual kernels, image input, MTP, and SSD PLE offloading."
+    strengths: "Zero-copy unified-memory Metal kernels delivering 108 tok/s on Qwen3.8-Flash-Next (M5 Ultra 256 GB); oMLX adds continuous batching, RAM/SSD KV caching, and Lightning MTP. oMLX v0.8.5 stable (2026-12-04, promoted from 0.8.5rc2) ships native Qwen4 MoE support (#5921) including Qwen4-35B-A3B with custom Metal QSA/gated-residual kernels, Lightning MTP, image input, oQ builds, SSD PLE offloading, batched prefill, INT8 Activation Prefill, and Prefill Accelerator (requires Trust Remote Code), alongside an experimental Hugging Face Transformers (PyTorch) backend inside the same server for day-0 BF16 chat/vision/embeddings/rerank before MLX ports exist (#5844), fused-sampler M5 Ultra coding decode gains (Qwen3.6-35B-A3B oQ4 to 383.7 tok/s MTP [+17%] and 337.2 tok/s DFlash [+20%]; Qwen3.8-27B oQ4e + MTP to 163.2 tok/s [+13%]; DeepSeek-V4.1-Flash oQ2e rewrites to 278.9 tok/s [+46%]; GLM-5.3-Flash oQ5e 4x concurrent to 65.41 tok/s [+26%]), affine8 8-bit KV cache for Inkling 2 (-28% RAM on 64 GB M5 Pro, 57.1->41.4 GB across four ~245K sessions), Lightning MTP on structured outputs (+29%, 49.8->64.1 tok/s), external DFlash2 drafters, and MoE expert streaming fitting DeepSeek-V4.1 oQ2.7h-mtp in 90 GB on 128 GB Macs (#5671)."
     hardware_support: ["Apple Silicon (macOS) only"]
     formats_supported: ["MLX Affine", "MLX DWQ", "MXFP4", "MXFP8"]
     status: "active"
@@ -208,9 +209,9 @@ engines:
     caveats:
       - "Plain mlx-lm throughput drops sharply past 1 concurrent user (use oMLX for multi-agent workloads)."
       - "Avoid plain 4-bit MLX affine (0.1132 KLD); prefer -DWQ, Unsloth Dynamic MLX 4-bit, or 6/8-bit."
-      - "oMLX v0.8.5rc2 is a release candidate (stable remains v0.8.4); experimental Transformers backend loads standard BF16 checkpoints rather than MLX-quantized builds, and ERNIE 5.5 Flash Preview requires Trust Remote Code."
-    observed_at: "2026-12-04"
-    source_ids: ["src-41", "src-54", "src-131", "src-171", "src-210", "src-221"]
+      - "macOS 26 users upgrading from oMLX 0.8.5rc1 or 0.8.5rc2 hit an in-app updater bug ('Could not mount DMG') and must download and install the v0.8.5 stable DMG manually; experimental Transformers backend loads standard BF16 checkpoints, and Qwen4 / ERNIE 5.5 Flash Preview require Trust Remote Code."
+    observed_at: "2026-12-05"
+    source_ids: ["src-41", "src-54", "src-131", "src-171", "src-210", "src-221", "src-228"]
 
   - id: "mistral-rs"
     name: "mistral.rs"

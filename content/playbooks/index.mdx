@@ -2,7 +2,7 @@
 title: "Deployment Playbooks & Copy-Paste Launch Recipes"
 description: "Budget-tier local AI deployment playbooks paired with runnable CLI recipes for llama.cpp, Ollama, vLLM, MLX/oMLX, and Magnitude plus a GGUF naming decoder."
 section: "playbooks"
-last_verified: "2026-12-01"
+last_verified: "2026-12-05"
 ---
 
 # Practical Deployment Playbooks & Launch Recipes
@@ -74,6 +74,14 @@ vllm serve Qwen/Qwen3.8-27B \
   --enable-prefix-caching
 ```
 *Note:* Keep `enable_adaptive_verification: true` (leaving it off degrades throughput at ≥32 concurrent requests) and set `suffix_decoding_corpus_tokens: 0` if strict multi-tenant isolation or deterministic seeded sampling is required [183].
+
+### vLLM (`qwen4` arm64) — NVIDIA DGX Spark (GB10, SM121) Qwen4-35B-A3B FP8 Recipe
+```bash
+vllm serve Qwen/Qwen4-35B-A3B-FP8 \
+  --kv-cache-dtype fp8 \
+  --max-model-len 1048576
+```
+*Note:* Verified on single-node DGX Spark GB10 (~32 tok/s single-stream decode, 1M context, 39.7 GB FP8 checkpoint + 20.5 GB FP8 N-gram table in pinned host RAM) using `vllm/vllm-openai:qwen4` (FlashInfer 0.7.6). The `--kv-cache-dtype fp8` override is **mandatory on SM121** because FlashInfer's `cake_qsa_nvfp4` kernels ship only for SM80/SM90a/SM100a/SM103a/SM120a and omit SM121 binaries (at 2x KV bytes per token vs. NVFP4) [229, 230].
 
 ## Quick GGUF / Quant Naming Decoder
 

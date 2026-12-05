@@ -45,6 +45,21 @@ stacks:
     launch_command: "python3 -m sglang.launch_server --model-path nvidia/Qwen3-Next-80B-A3B-Instruct-NVFP4 --enable-paged-experts --moe-runner-backend marlin --disable-shared-experts-fusion --kv-cache-dtype bf16 --disable-radix-cache --context-length 4096 --max-running-requests 4 --max-total-tokens 10240 --mem-fraction-static 0.88 --attention-backend triton"
     source_ids: ["src-197"]
 
+  - id: "dgx-spark-qwen4-35b-a3b-vllm-fp8"
+    platform: "nvidia_blackwell"
+    workload: "single_user_quality"
+    primary_engine: "vLLM (vllm/vllm-openai:qwen4 arm64 on NVIDIA DGX Spark GB10)"
+    alternative_engine: "llama.cpp v1.0 (b12974+ with --ple SSD engram & draft-mtp)"
+    engine_tags: ["vLLM", "DGX-Spark-GB10", "SM121", "MTP-3"]
+    quant_recommendation: "Qwen4-35B-A3B FP8 weights (39.7 GB checkpoint) with 20.5 GB FP8 N-gram table pinned in host RAM"
+    kv_cache_recommendation: "FP8 KV cache (--kv-cache-dtype fp8 mandatory override on SM121 GB10; doubles KV byte cost per token vs. NVFP4)"
+    quant_tags: ["FP8", "FP8-KV"]
+    kernel_speculative_path: "FlashInfer 0.7.6 FP8 QSA attention + MTP-3 (~32 tok/s single-stream decode and 1M context in single-operator PR check; awaiting independent reproduction)"
+    kernel_tags: ["FlashInfer", "MTP-3", "SM121"]
+    watch_out: "Do NOT pass --kv-cache-dtype nvfp4 on DGX Spark (GB10, SM121): FlashInfer cake_qsa_nvfp4 kernels ship only for SM80/SM90a/SM100a/SM103a/SM120a and omit SM121 binaries, breaking NVFP4 KV cache on GB10."
+    launch_command: "vllm serve Qwen/Qwen4-35B-A3B-FP8 --kv-cache-dtype fp8 --max-model-len 1048576"
+    source_ids: ["src-229", "src-230"]
+
   - id: "dgx-spark-4x-dgpp-amazon-ergo-exl3"
     platform: "nvidia_blackwell"
     workload: "multi_user_agents"
