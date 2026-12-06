@@ -4,15 +4,15 @@ engines:
     domain: "desktop_foundation"
     license: "MIT"
     niche: "Universal cross-platform local inference foundation"
-    strengths: "Formal v1.0.0 API/GGUF stability across 17 hardware backends (CUDA, Metal, Vulkan, ROCm, SYCL, CPU, RPC); llama-server supports continuous batching (-np), multimodal, MTP speculation, multi-model router, and native tools. PR #33626 / b12974 (2026-12-04) ships day-0 Qwen4-35B-A3B support with on-demand SSD Per-Layer Embedding (engram) streaming (--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU), swappable engram precision via --ple, and native --spec-type draft-mtp speculative decoding (+22% on Apple M5 Q4_K_M; 1.28-1.40x on RTX 5090 [174.9->224.0 tok/s code], MacBook Pro M5 Max 128 GB [91.2->118.5-118.8 tok/s], and RTX Spark 128 GB [62.8->84.9 tok/s])."
+    strengths: "Formal v1.0.0 API/GGUF stability across 17 hardware backends (CUDA, Metal, Vulkan, ROCm, SYCL, CPU, RPC); llama-server supports continuous batching (-np), multimodal, MTP speculation, multi-model router, and native tools. PR #33626 / b12974 (2026-12-04) ships day-0 Qwen4-35B-A3B support with on-demand SSD Per-Layer Embedding (engram) streaming (--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU), swappable engram precision via --ple, and native --spec-type draft-mtp speculative decoding (+22% on Apple M5 Q4_K_M; 1.28-1.40x on RTX 5090 [174.9->224.0 tok/s code], MacBook Pro M5 Max 128 GB [91.2->118.5-118.8 tok/s], and RTX Spark 128 GB [62.8->84.9 tok/s]). PR #33831 (2026-12-05) optimizes chunked HMX GATED_DELTA_NET prefill on Qualcomm Hexagon NPUs via 2-group HMX/HVX ping-pong (eliminating vscatter/vextract and accelerating Qwen4/Olmicro hybrid DeltaNet models) alongside a 2.5-3.5% single-thread ARM Graviton3 kernel speedup."
     hardware_support: ["NVIDIA CUDA", "Apple Metal", "AMD ROCm", "Vulkan", "Intel SYCL", "CPU (AVX-512/NEON)"]
     formats_supported: ["GGUF", "MXFP4", "NVFP4 (CUDA W4A16)", "GSQ-RCO", "Unsloth Dynamic"]
     status: "active"
     launch_template: "llama-server -m <model.gguf> -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q4_0 --port 8080"
     caveats:
       - "Prompt prefill trails ExLlamaV3 by up to 2.5x on single NVIDIA GPUs, though decode is often 15-21% faster at matched size."
-    observed_at: "2026-12-04"
-    source_ids: ["src-81", "src-112", "src-114", "src-221", "src-222", "src-223"]
+    observed_at: "2026-12-06"
+    source_ids: ["src-81", "src-112", "src-114", "src-221", "src-222", "src-223", "src-239"]
 
   - id: "ollama"
     name: "Ollama"
@@ -62,7 +62,7 @@ engines:
     domain: "tiered_moe"
     license: "Apache 2.0"
     niche: "Three-tier GPU + RAM + NVMe MoE streaming & coding agents"
-    strengths: "Rust core autotuning chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; pins shared layers + hot experts in VRAM, warm in RAM, cold on NVMe via direct uncached read-only I/O (zero flash wear); 1-click integrations for Claude Code, Codex, Cline, OpenCode. v0.3.6-0.3.8 (2026-11-28/29) unify 3-tier VRAM/RAM/SSD streaming with batched Linux io_uring direct I/O and zero-rebind CUDA graph replay (vendor-reported up to 1.88x faster decode, 2.07x faster prefill, and ~2.6 GB lower host RAM), bound prefill workspace arenas to save 16-57 GB on 128-256 GB Macs, fix Intel Arc Pro B70 Mesa ANV Vulkan init (#297), add per-request cache_salt (#309), and declare Apache-2.0 across all Rust manifests (#273)."
+    strengths: "Rust core autotuning chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; pins shared layers + hot experts in VRAM, warm in RAM, cold on NVMe via direct uncached read-only I/O (zero flash wear); 1-click integrations for Claude Code, Codex, Cline, OpenCode. v0.3.6-0.3.8 (2026-11-28/29) unify 3-tier VRAM/RAM/SSD streaming with batched Linux io_uring direct I/O and zero-rebind CUDA graph replay (vendor-reported up to 1.88x faster decode, 2.07x faster prefill, and ~2.6 GB lower host RAM), bound prefill workspace arenas to save 16-57 GB on 128-256 GB Macs, fix Intel Arc Pro B70 Mesa ANV Vulkan init (#297), add per-request cache_salt (#309), and declare Apache-2.0 across all Rust manifests (#273). v0.3.14 (2026-12-06) fixes Windows WDDM CUDA streamed-MoE decode deadlocks (054cfb0) by detecting WDDM via cuDeviceGetLuid (Executor::is_wddm) and gating unified decode_dma (BatchMemOp WAIT_VALUE_32 compute-stream parks) off on WDDM while preserving Linux, Windows TCC, and prefill tier_copy_dma."
     hardware_support: ["NVIDIA CUDA", "Apple Metal", "Vulkan", "CPU"]
     formats_supported: ["GGUF", "FP8 (F8_E4M3)", "MXFP8"]
     status: "active"
@@ -70,8 +70,8 @@ engines:
     caveats:
       - "Vendor-reported 41-54 tok/s figures and v0.3.6 1.88x/2.07x speedups lack independent third-party reproduction across topic switches."
       - "Abrupt topic switches cause NVMe cache-miss storms; sustaining 40 tok/s on 7 GB/s Gen4 NVMe requires >=97.8% VRAM/RAM hit rate."
-    observed_at: "2026-11-29"
-    source_ids: ["src-3", "src-111", "src-120", "src-121", "src-181"]
+    observed_at: "2026-12-06"
+    source_ids: ["src-3", "src-111", "src-120", "src-121", "src-181", "src-238"]
 
   - id: "strata"
     name: "Strata (and RustingStrata)"

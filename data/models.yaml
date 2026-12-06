@@ -754,7 +754,7 @@ models:
     architecture: "dense"
     total_params_b: 31.0
     active_params_b: 31.0
-    context_native_k: null
+    context_native_k: 32
     modalities: ["audio", "text"]
     license: "Apache 2.0"
     permissive_license: true
@@ -762,10 +762,9 @@ models:
     kv_gb_per_32k_fp16: 0
     default_recommended_quant: "fp8-e4m3"
     native_precision: "BF16"
-    strengths: "End-to-end speech encoder paired with a Gemma 4 31B reasoning backbone under Apache 2.0 for real-time speech-to-action tool calling and speech-to-speech voice agents (paired with external TTS) without cascaded ASR handoff loss; ranks #1 open-weight (2026-12-03) on Artificial Analysis tau-Voice 2.0 (44.9%, #12 overall), Scale AI Audio MultiChallenge (59.69%, #5 overall), and VoiceBench (90.60), and #2 open-weight on Big Bench Audio (97.0%)."
+    strengths: "Frozen Gemma 4 31B reasoning backbone paired with a trained audio projector and rank-8 Whisper LoRA (150K English speech examples) under Apache 2.0, with a 32K native context window (~87 min of 16 kHz mono audio at 375 audio tokens/min minus prompt/tools/history) and an optional EmbeddingGemma-2 companion reasoning router that classifies per turn whether to invoke reasoning; serves via vLLM and Hugging Face Transformers (greedy temperature=0 recommended). Ranks #1 open-weight (2026-12-03) on Artificial Analysis tau-Voice 2.0 (44.9%, #12 overall), Scale AI Audio MultiChallenge (59.69%, #5 overall), and VoiceBench (90.60), and #2 open-weight on Big Bench Audio (97.0%)."
     caveats:
-      - "Native audio/text context window length is not explicitly stated in the launch blog (tracked in unknown_fields_backlog)."
-      - "Speech understanding and reasoning model (outputs text/tool calls; pair with a local TTS engine for full speech-to-speech voice agents)."
+      - "Turn-based speech-to-text/action (not full-duplex; barge-in/overlap handled by external harness; pair with external TTS for speech output)."
     hardware_fit_summary: "~62 GB BF16 / ~31 GB FP8; fits 48-96 GB workstation GPUs or 64-128 GB unified memory."
     benchmarks:
       - metric: "Artificial Analysis tau-Voice 2.0"
@@ -791,8 +790,8 @@ models:
         unit: "score"
         evidence_tier: "vendor"
         source_ids: ["src-226"]
-    observed_at: "2026-12-04"
-    source_ids: ["src-226"]
+    observed_at: "2026-12-06"
+    source_ids: ["src-226", "src-240"]
 
   - id: "gpt-oss-20b"
     name: "gpt-oss-20b"

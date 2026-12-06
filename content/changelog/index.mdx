@@ -2,10 +2,17 @@
 title: "Knowledge Base Changelog"
 description: "Dated log of LocalMaxxing knowledge base releases, benchmark updates, and tracked open verification items."
 section: "changelog"
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 ---
 
 # Changelog
+
+## v2026.12.8 — 2026-12-06 (Daily Signal Update — Magnitude 0.3.14 WDDM Fix, llama.cpp Hexagon DeltaNet, SOV-Omni-1-Mini 32K Context Resolution, DeepSeek/Together Pricing & RX 9070 XT Community Signal)
+
+- **Engines (`magnitude`, `llama-cpp`):** Logged **Magnitude** `@magnitudedev/cli@0.3.14` (Dec 6, 2026) fixing Windows WDDM CUDA streamed-MoE decode deadlocks (`054cfb0`) via `Executor::is_wddm` (`cuDeviceGetLuid`) gating unified `decode_dma` off on WDDM while preserving Linux, Windows TCC, and prefill `tier_copy_dma` (independent NVMe cache-miss reproduction remains pending) [238]; logged **llama.cpp** PR `#33831` optimizing chunked HMX `GATED_DELTA_NET` prefill on Qualcomm Hexagon NPUs (2-group HMX/HVX ping-pong benefiting Qwen4/Olmicro hybrid DeltaNet models) plus a 2.5–3.5% single-thread ARM Graviton3 speedup [239].
+- **Models & Backlog (`salesforce-sov-omni-1-mini`, `minimax-m4`):** Resolved `context_native_k: 32` (~87 min of 16 kHz mono audio at 375 audio tokens/min) for **Salesforce SOV-Omni-1-Mini** directly from its official Hugging Face model card, documenting its frozen Gemma 4 31B + audio projector + rank-8 Whisper LoRA architecture, optional EmbeddingGemma-2 companion reasoning router, and vLLM/Transformers serving, clearing it from `unknown_fields_backlog` [240]. Confirmed **MiniMax M4** open weights and SPDX license remain pending as of Dec 6 despite MiniMax's Dec 4 Forge V2.0 agentic RL systems blog [243].
+- **Hardware (`rx-9070-xt`):** Added initial `evidence_tier: "community"` throughput signals on **AMD Radeon RX 9070 XT 16 GB** (`IQ4_XS` Qwen4-35B-A3B at 120–150 tok/s decode / 4,200–4,600 tok/s prefill; Qwen3.8-Flash-Next at 60–80 tok/s decode / 3,200 tok/s prefill) pending controlled reproduction [242].
+- **Cloud Baselines (`hosted-open-weights-api`):** Updated **DeepSeek** direct API peak/off-peak pricing (`deepseek-flash` $0.30/$1.20 peak vs. $0.15/$0.60 off-peak; `deepseek-v4-pro` $1.32/$3.96 peak vs. $0.66/$1.98 off-peak; 1M context, 384K max output) alongside **Together AI**'s matching peak rates and 25% US geo-pinned premium ($0.375/$1.50 Flash, $1.65/$4.95 V4 Pro, no off-peak discount) [241].
 
 ## v2026.12.7 — 2026-12-05 (Daily Signal Update — oMLX 0.8.5 Stable, vLLM Qwen4 & DGX Spark FP8 KV Recipe, Qwen4/MiniMax M4 AA v5.0.2 & Plotly Benches, Sinter Watchlist)
 
