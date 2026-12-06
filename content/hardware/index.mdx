@@ -2,7 +2,7 @@
 title: "Hardware Rankings & Full-Build System Engineering"
 description: "Discrete GPU price/performance rankings (MSRP vs late-2026 street prices), 64-512 GB unified-memory desktops, and CPU/RAM/PCIe/NVMe/PSU engineering."
 section: "hardware"
-last_verified: "2026-12-04"
+last_verified: "2026-12-06"
 ---
 
 # Hardware Options, Full-Build Engineering, and Price/Performance Rankings
@@ -12,7 +12,7 @@ Local LLM performance obeys two physical bottlenecks: **memory capacity** dictat
 ## Discrete GPU Software Maturity Tiers
 
 - **Tier 1 (NVIDIA CUDA):** Lowest-friction baseline across llama.cpp, vLLM, SGLang, ExLlamaV3, TensorRT-LLM, and Humming [5].
-- **Tier 2 (AMD ROCm 10.1 / Vulkan):** Prebuilt `ubuntu-rocm-10.0` and `ubuntu-vulkan` llama.cpp binaries now work out of the box, and ROCm 10.1 fixed PyTorch reset bugs on RX 9070 / R9700—though official Windows ROCm still omits RX 9000/R9700 (use Vulkan on Windows, or Linux ROCm 10.1; avoid hobby-only ZLUDA) [88, 90, 146].
+- **Tier 2 (AMD ROCm 10.1 / Vulkan):** Prebuilt `ubuntu-rocm-10.0` and `ubuntu-vulkan` llama.cpp binaries now work out of the box, and ROCm 10.1 fixed PyTorch reset bugs on RX 9070 / R9700—though official Windows ROCm still omits RX 9000/R9700 (use Vulkan on Windows, or Linux ROCm 10.1; avoid hobby-only ZLUDA) [88, 90, 146]. Initial unverified single-user community reports on **RX 9070 XT 16 GB** log `IQ4_XS` decode at **120–150 tok/s** on Qwen4-35B-A3B (4,200–4,600 tok/s prefill; ~190 tok/s across 3 concurrent agents with MTP) and **60–80 tok/s** on Qwen3.8-Flash-Next (3,200 tok/s prefill)—logged strictly as community-tier pending controlled reproduction [242].
 - **Tier 3 (Intel SYCL / Vulkan / vLLM-XPU):** Arc Pro B60 (24 GB) and B70 (32 GB, $949 MSRP) offer aggressive capacity-per-dollar at 230 W, but lack CUDA-centric engines (ExLlamaV3, Humming, TensorRT-LLM) and native FP8/FP4 [26, 93].
 - **Avoid for Plug-and-Play:** Used **AMD MI50 32 GB** ($600–$830) and **Tesla P40 24 GB** ($230–$396) lack official ROCm/modern tensor compute, need noisy passive-shroud mods, and suffer 4–5x slower prefill than R9700 [11, 87].
 
