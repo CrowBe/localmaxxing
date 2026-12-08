@@ -692,8 +692,50 @@ models:
         evidence_tier: "vendor"
         notes: "Single-CUDA-graph MTP-3 (#58449) + PDL overlap, P50 TPOT 1.91 ms, TTFT 46 ms, 2.25 tokens accepted/step."
         source_ids: ["src-229"]
-    observed_at: "2026-12-05"
-    source_ids: ["src-221", "src-222", "src-224", "src-225", "src-229", "src-230", "src-231", "src-232", "src-233", "src-234"]
+      - metric: "Basalt 0.7.0 1x RTX 5090 DFlash2 Structured Decode"
+        value: 1099
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM (--kv int8 --ple-io ram, 400W); conversation 531 tok/s, prose 410 tok/s (MTP: 593/433/385; off: 312)."
+        source_ids: ["src-244"]
+      - metric: "Basalt 0.7.0 1x RTX 5090 DFlash2 Chat Decode"
+        value: 531
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM (--kv int8 --ple-io ram, 400W) on 34.4 GB unified NVFP4/int8/FP8/IQ4_NL pack."
+        source_ids: ["src-244"]
+      - metric: "Basalt 0.7.0 1x RTX 5090 32K Prefill"
+        value: 31466
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM (--kv int8 --ple-io ram, 400W) on 1x RTX 5090."
+        source_ids: ["src-244"]
+      - metric: "Basalt 0.7.1 1x RTX 5090 64-Slot 1M-Context Aggregate"
+        value: 6132
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM, 64 concurrent slots at 1M context on 1x RTX 5090 (400W; v0.7.1)."
+        source_ids: ["src-244"]
+      - metric: "oMLX 0.8.6rc1 M3 Ultra DFlash2 2-Req Decode"
+        value: 354.4
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM with RadixArk/Qwen4-35B-A3B-Dflash2 (+44% vs. 0.8.5 MTP 245.7 tok/s; solo 258.7 tok/s, +30%)."
+        source_ids: ["src-245"]
+      - metric: "oMLX 0.8.6rc1 M5 Ultra DFlash2 2-Req 16K Decode"
+        value: 345.9
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM with RadixArk/Qwen4-35B-A3B-Dflash2 (+38% vs. 0.8.5 MTP 250.4 tok/s)."
+        source_ids: ["src-245"]
+      - metric: "oMLX 0.8.6rc1 M5 Ultra 32-Req MTP Aggregate"
+        value: 896.0
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM, 32 concurrent requests with Lightning MTP (up from 834.0 tok/s in 0.8.5; M3 Ultra reaches 578.7 tok/s)."
+        source_ids: ["src-245"]
+    observed_at: "2026-12-06"
+    source_ids: ["src-221", "src-222", "src-224", "src-225", "src-229", "src-230", "src-231", "src-232", "src-233", "src-234", "src-244", "src-245"]
 
   - id: "qwen3-6-35b-a3b"
     name: "Qwen3.6-35B-A3B"
@@ -834,7 +876,7 @@ models:
     kv_attention_type: "hybrid_linear"
     kv_gb_per_32k_fp16: 4.8
     default_recommended_quant: "gguf-q4-k-m"
-    strengths: "Qwen4 architecture preview (125B + 51B N-gram + 4B MTP, 3:1 Gated DeltaNet + Sparse Attn); 108 tok/s on Mac Studio M5 Ultra 256 GB and strong RAM-vs-VRAM speed parity."
+    strengths: "Qwen4 architecture preview (125B + 51B N-gram + 4B MTP, 3:1 Gated DeltaNet + Sparse Attn); 108 tok/s on Mac Studio M5 Ultra 256 GB and strong RAM-vs-VRAM speed parity. Basalt 0.7.0 adds EXL3 trellis experts on GPU/CPU tiers (+34% 16K prefill, +6-9% decode), and 0.7.1 lifts RAM-streaming DQ6_K prefill +25.9% at 32K and +24.9% at 128K."
     caveats:
       - "Custom Qwen Community 1.0 license (not plain Apache 2.0)."
       - "SWE-bench Pro (62.5%) and LiveCodeBench v6 (91.9%) are vendor-reported."
@@ -855,8 +897,14 @@ models:
         unit: "%"
         evidence_tier: "vendor"
         source_ids: ["src-4"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-4", "src-41", "src-85"]
+      - metric: "oMLX 0.8.6rc1 M5 Ultra MTP 2-Req 16K Decode"
+        value: 226.7
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM on M5 Ultra (+16% vs. 0.8.5 195.3 tok/s)."
+        source_ids: ["src-245"]
+    observed_at: "2026-12-06"
+    source_ids: ["src-4", "src-41", "src-85", "src-244", "src-245"]
 
   - id: "nemotron-3-5-super-vl"
     name: "Nemotron 3.5 Super VL"

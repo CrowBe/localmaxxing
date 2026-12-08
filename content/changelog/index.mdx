@@ -2,10 +2,16 @@
 title: "Knowledge Base Changelog"
 description: "Dated log of LocalMaxxing knowledge base releases, benchmark updates, and tracked open verification items."
 section: "changelog"
-last_verified: "2026-12-06"
+last_verified: "2026-12-07"
 ---
 
 # Changelog
+
+## v2026.12.9 — 2026-12-07 (Daily Signal Update — Basalt 0.7.0/0.7.1 Qwen4 & 64-Slot Continuous Batching, oMLX 0.8.6rc1 DFlash (+44%) & Kimi K3.1 Pro, llama.cpp b13043 Tool-Schema Fix)
+
+- **Engines (`basalt`, `mlx`, `llama-cpp`):** Updated **Basalt** to `v0.7.0` / `v0.7.1` (Dec 5–6, 2026) adding full **Qwen4-35B-A3B** support (34.4 GB unified pack, 1M context, 64 slots, default DFlash 2 drafter: **1,099 tok/s** structured / **531 tok/s** chat / **410 tok/s** prose, **31,466 tok/s** 32K prefill, and **6,132 tok/s** 64-slot 1M-context aggregate on 1x RTX 5090 at 400 W), vLLM-ported 64-slot continuous batching across 8 model families, Windows-on-Arm builds for RTX Spark N1X (`#952`), EXL3 trellis experts on Qwen3.8-Flash-Next (+34% 16K prefill), ISTA-DASLab GSQ-RCO GGUF support for Inkling 2 Mini (`#799`), UBTree drafting for Qwen3.8-27B, and `v0.7.1` regression fixes (`#1540`, `#1535`, `#1566`) [244]. Updated **oMLX** with `v0.8.6rc1` (Dec 6, 2026) adding `RadixArk/Qwen4-35B-A3B-Dflash2` (`#6059`, **+30–44%** decode over 0.8.5 MTP: 354.4 tok/s M3 Ultra 2-req, 345.9 tok/s M5 Ultra 2-req @ 16K, 258.7 tok/s M3 Ultra solo), multi-request MTP gains (896.0 tok/s M5 Ultra 32-req Qwen4; 226.7 tok/s M5 Ultra 2x 16K Qwen3.8-Flash-Next), Kimi K3.1 Pro single-Mac & Thunderbolt cluster split (`#5692`), built-in HTTPS/TLS (`#5835`), Splash 1.7.6+ Qwen4, ANE prefill, and tool-call fixes (`#6002`, `#6035`) [245]. Logged **llama.cpp** `b13043` (`#33897` / `#33927`) preserving JSON Schema object properties when `oneOf` or `anyOf` share a schema root [246].
+- **Models & Quantization (`qwen4-35b-a3b`, `qwen3-8-flash-next`, `exl3-4bpw`, `gsq-rco-iq3-s`):** Added Basalt `0.7.0`/`0.7.1` RTX 5090 and oMLX `0.8.6rc1` Apple Silicon DFlash2/MTP benchmarks to **Qwen4-35B-A3B** and **Qwen3.8-Flash-Next** [244, 245]; updated **EXL3** (`exl3-4bpw`) and **GSQ-RCO** (`gsq-rco-iq3-s`) with Basalt `v0.7.0` support alongside `v0.7.1` signed-scale `IQ4_NL` (KLD 0.0721→0.0711) and `--ple-q q8_0` PLE options [244].
+- **Active Debates & Backlog:** Refreshed `last_checked` context to Dec 7 across all 3 open debates (noting Basalt `0.7.0` joins Strata in supporting GSQ-RCO GGUFs while keeping `gsq-rco-vs-unsloth` active and contested claims tagged `disputed`); all 6 open `unknown_fields_backlog` items remain unresolved [244].
 
 ## v2026.12.8 — 2026-12-06 (Daily Signal Update — Magnitude 0.3.14 WDDM Fix, llama.cpp Hexagon DeltaNet, SOV-Omni-1-Mini 32K Context Resolution, DeepSeek/Together Pricing & RX 9070 XT Community Signal)
 

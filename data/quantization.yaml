@@ -77,13 +77,13 @@ quant_formats:
     bytes_per_param: 0.4375
     quality_tier: "leading"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
-    engines: ["llama-cpp", "ollama", "lm-studio", "strata"]
-    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B models (~11.8 GB) into 12-16 GB VRAM without engine forks."
+    engines: ["llama-cpp", "ollama", "lm-studio", "strata", "basalt"]
+    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B models (~11.8 GB) into 12-16 GB VRAM without engine forks; Basalt v0.7.0 (2026-12-05, #799) joins Strata in adding native GSQ-RCO GGUF conversion/loading for Inkling 2 Mini."
     caveats:
       - "Subject to an active reproducibility debate with Unsloth on certain long-context benchmarks; test on your own prompts."
     evidence_tier: "disputed"
-    observed_at: "2026-11-30"
-    source_ids: ["src-8", "src-29", "src-61", "src-70"]
+    observed_at: "2026-12-06"
+    source_ids: ["src-8", "src-29", "src-61", "src-70", "src-244"]
 
   - id: "exl3-4bpw"
     name: "EXL3 / EXL3 SC (QTIP Trellis 4.05 bpw)"
@@ -94,15 +94,15 @@ quant_formats:
     kld_4bit: 0.0066
     quality_tier: "leading"
     ecosystems: ["cuda", "cuda_blackwell"]
-    engines: ["exllamav3"]
-    best_use_case: "Top quality-per-bit pure-VRAM consumer NVIDIA format for tight 16-32 GB fits and fast prompt prefill (up to 2.5x vs llama.cpp); on 1.1T Amazon Ergo (2026-12-03), custom EXL3 quants at 3.08-3.25 bpw (HawkBearPig/Ergo-EXL3-*) match or beat Amazon's official 626 GB MXFP4 (~4.25 bpw) checkpoint on KLD and top-1 fidelity while shrinking total weight size below 480 GB to fit a 4x DGX Spark (512 GB) cluster."
+    engines: ["exllamav3", "basalt"]
+    best_use_case: "Top quality-per-bit pure-VRAM consumer NVIDIA format for tight 16-32 GB fits and fast prompt prefill (up to 2.5x vs llama.cpp); on 1.1T Amazon Ergo (2026-12-03), custom EXL3 quants at 3.08-3.25 bpw (HawkBearPig/Ergo-EXL3-*) match or beat Amazon's official 626 GB MXFP4 (~4.25 bpw) checkpoint on KLD and top-1 fidelity while shrinking total weight size below 480 GB to fit a 4x DGX Spark (512 GB) cluster. Basalt v0.7.0 (2026-12-05) adds EXL3 trellis expert conversion and GPU/CPU tiered execution for Qwen3.8-Flash-Next (#982, #1075, #1136), delivering +34% faster 16K prefill and +6-9% faster decode."
     caveats:
       - "NVIDIA CUDA primary; AMD & MoE CPU offload are experimental."
       - "llama.cpp decodes 15-21% faster at matched file sizes on RTX 5090."
       - "EXL2 is archived and legacy."
     evidence_tier: "independent"
-    observed_at: "2026-12-03"
-    source_ids: ["src-46", "src-47", "src-54", "src-55", "src-63", "src-202"]
+    observed_at: "2026-12-06"
+    source_ids: ["src-46", "src-47", "src-54", "src-55", "src-63", "src-202", "src-244"]
 
   - id: "nvfp4"
     name: "NVFP4 (E2M1, g16, E4M3 scale)"

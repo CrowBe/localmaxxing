@@ -1377,3 +1377,21 @@ sources:
     url: "https://huggingface.co/blog/MiniMaxAI/forge-v2"
     publisher: "Hugging Face (MiniMaxAI)"
     accessed_at: "2026-12-06"
+  - id: "src-244"
+    number: 244
+    title: "Releases · jesdga95/basalt (Basalt 0.7.0 & 0.7.1)"
+    url: "https://github.com/jesdga95/basalt/releases"
+    publisher: "GitHub (jesdga95)"
+    accessed_at: "2026-12-07"
+  - id: "src-245"
+    number: 245
+    title: "Releases · jundot/omlx (oMLX 0.8.6rc1)"
+    url: "https://github.com/jundot/omlx/releases"
+    publisher: "GitHub (jundot)"
+    accessed_at: "2026-12-07"
+  - id: "src-246"
+    number: 246
+    title: "Releases · ggml-org/llama.cpp (b13043)"
+    url: "https://github.com/ggml-org/llama.cpp/releases"
+    publisher: "GitHub (ggml-org)"
+    accessed_at: "2026-12-07"
