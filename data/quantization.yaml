@@ -44,13 +44,13 @@ quant_formats:
     quality_tier: "very_high"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
     engines: ["llama-cpp", "ollama", "lm-studio"]
-    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration; on Qwen4-35B-A3B (2026-12-04), UD-Q4_K_XL scores 95.0% vs. 95.3% BF16 (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via llama.cpp --ple (Q8_0 21.76 GB cuts mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB)."
+    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration; on Qwen4-35B-A3B, UD-Q4_K_XL scores 95.0% vs. 95.3% BF16 (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via llama.cpp --ple (Q8_0 21.76 GB cuts mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB). On 2026-12-12, Unsloth graduated local GGUF fine-tuning to GA with async SSD/RAM/engram offloading (UD-IQ1_S through BF16, enabling Qwen4 training on 8 GB VRAM via Unsloth GUI & Triton kernels; Mac Desktop GGUF training remains unavailable)."
     caveats:
       - "_XL builds containing FP16 tensors can break ik_llama.cpp."
-      - "Unsloth v3.1 +10-15% accuracy claims and Qwen4 engram KLD sweeps are vendor-reported; dropping UD-Q8_K_XL's engram to IQ4_NL raises mean KLD 33%."
+      - "Unsloth v3.1 +10-15% accuracy claims, Qwen4 engram KLD sweeps, and Dec 12 GGUF training GA '2x faster' / 'no accuracy loss' claims are vendor-reported (disputed pending independent reproduction); Basalt 0.7.2 Quality Suite v2 also scored UD-Q8_K_XL at 0.0330 vs. Unsloth's own 0.0171, highlighting cross-suite KLD differences."
     evidence_tier: "vendor"
-    observed_at: "2026-12-04"
-    source_ids: ["src-59", "src-60", "src-78", "src-222"]
+    observed_at: "2026-12-13"
+    source_ids: ["src-59", "src-60", "src-78", "src-222", "src-254", "src-273"]
 
   - id: "unsloth-ud-iq4-xs"
     name: "Unsloth Dynamic 3.1 (UD-IQ4_XS)"
@@ -78,12 +78,12 @@ quant_formats:
     quality_tier: "leading"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
     engines: ["llama-cpp", "ollama", "lm-studio", "strata", "basalt"]
-    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B models (~11.8 GB) into 12-16 GB VRAM without engine forks; Basalt v0.7.0 (2026-12-05, #799) joins Strata in adding native GSQ-RCO GGUF conversion/loading for Inkling 2 Mini."
+    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B-35B models (11.8-16.6 GB) into 12-24 GB VRAM without engine forks; Basalt v0.7.0 (#799) and Strata v0.2.29 (GUI Qwen4-35B-A3B IQ2_S/IQ3_XXS/IQ3_S) ship native GSQ-RCO support, and a 209-task RTX 4090 LocalHostBench community run (2026-12-10) showed IQ3_S scoring 94.2 at 221.6 tok/s (262K/q8_0 KV) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s) and UD-Q4_K_XL 93.0 (128.1 tok/s, 131K/q4_0 KV)."
     caveats:
-      - "Subject to an active reproducibility debate with Unsloth on certain long-context benchmarks; test on your own prompts."
+      - "Subject to an active reproducibility debate with Unsloth on certain long-context benchmarks (and only UD-Q4_K_XL passed 5/5 on the LocalHostBench JS wildcard coding test); test on your own prompts."
     evidence_tier: "disputed"
-    observed_at: "2026-12-06"
-    source_ids: ["src-8", "src-29", "src-61", "src-70", "src-244"]
+    observed_at: "2026-12-11"
+    source_ids: ["src-8", "src-29", "src-61", "src-70", "src-244", "src-250", "src-262"]
 
   - id: "exl3-4bpw"
     name: "EXL3 / EXL3 SC (QTIP Trellis 4.05 bpw)"

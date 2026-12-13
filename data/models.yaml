@@ -230,6 +230,80 @@ models:
     observed_at: "2026-12-03"
     source_ids: ["src-193", "src-204"]
 
+  - id: "cohere-transcribe-2-0"
+    name: "Cohere Transcribe 2"
+    vendor: "Cohere Labs"
+    role: "audio"
+    size_class: "tiny"
+    rank: null
+    architecture: "encoder"
+    total_params_b: 2.0
+    active_params_b: 2.0
+    context_native_k: null
+    modalities: ["audio", "text"]
+    license: "Apache 2.0"
+    permissive_license: true
+    kv_attention_type: "none"
+    kv_gb_per_32k_fp16: 0
+    default_recommended_quant: "fp8-e4m3"
+    native_precision: "BF16"
+    strengths: "Apache 2.0 14-language offline ASR and forced-alignment model (FastConformer encoder + lightweight GQA decoder + 2 timestamp heads; verbatim/clean modes, 10 ms timestamps in Transformers / 80 ms in vLLM). Ranks #1 among open models on the Open ASR Leaderboard (4.97% 9-set WER; 4.39% 7-public WER; 8.13% far-field WER; 2.99% FLEURS 14-lang avg; 0.00% HushBench hallucination) with native vLLM, fast-gpu-asr (FP8), mlx-audio, CrispASR (GGUF), and Rust support."
+    caveats:
+      - "Offline encoder-decoder ASR model (no native token-by-token streaming, speaker diarization, or free-form prompting; use VAD-segmented WebSocket streaming in vLLM)."
+    hardware_fit_summary: "~4 GB BF16 / ~2 GB FP8; runs effortlessly on any 8 GB+ GPU, Apple Silicon Mac (mlx-audio), or CPU (CrispASR GGUF)."
+    benchmarks:
+      - metric: "Open ASR Leaderboard (9-set WER)"
+        value: 4.97
+        unit: "% WER (lower is better)"
+        evidence_tier: "vendor"
+        notes: "#1 open-weight ASR model as of 2026-12-08 (4.39% on 7 public sets)."
+        source_ids: ["src-255", "src-257"]
+      - metric: "Open ASR 1x H200 Throughput"
+        value: 8718
+        unit: "RTFx"
+        evidence_tier: "vendor"
+        notes: "vLLM 1x H100 long-audio reaches 4,310 RTFx (3,969 RTFx with timestamps)."
+        source_ids: ["src-255", "src-257"]
+    observed_at: "2026-12-09"
+    source_ids: ["src-255", "src-257"]
+
+  - id: "cohere-transcribe-2-0-nano"
+    name: "Cohere Transcribe 2 Nano"
+    vendor: "Cohere Labs"
+    role: "audio"
+    size_class: "tiny"
+    rank: null
+    architecture: "encoder"
+    total_params_b: 0.45
+    active_params_b: 0.45
+    context_native_k: null
+    modalities: ["audio", "text"]
+    license: "Apache 2.0"
+    permissive_license: true
+    kv_attention_type: "none"
+    kv_gb_per_32k_fp16: 0
+    default_recommended_quant: "fp8-e4m3"
+    native_precision: "BF16"
+    strengths: "Ultra-fast 450M Apache 2.0 14-language ASR + forced-alignment model beating the prior 2B Cohere Transcribe release across all 14 languages (5.77% 9-set WER, 4.51% FLEURS avg, 0.61% HushBench hallucination) at 20,472 RTFx on 1x H200 (8,120 RTFx in vLLM on 1x H100), with mlx-audio, CrispASR (GGUF), and Rust support."
+    caveats:
+      - "Offline encoder-decoder ASR model (no native token-by-token streaming or speaker diarization)."
+    hardware_fit_summary: "<1 GB BF16 / <0.5 GB FP8 or GGUF; ideal for edge devices, laptops, and background local transcription pipelines."
+    benchmarks:
+      - metric: "Open ASR Leaderboard (9-set WER)"
+        value: 5.77
+        unit: "% WER (lower is better)"
+        evidence_tier: "vendor"
+        notes: "5.22% on 7 public sets; 12.95% far-field WER."
+        source_ids: ["src-256", "src-257"]
+      - metric: "Open ASR 1x H200 Throughput"
+        value: 20472
+        unit: "RTFx"
+        evidence_tier: "vendor"
+        notes: "vLLM 1x H100 long-audio reaches 8,120 RTFx (6,115 RTFx with timestamps)."
+        source_ids: ["src-256", "src-257"]
+    observed_at: "2026-12-09"
+    source_ids: ["src-256", "src-257"]
+
   # ================= CLASS 2: SMALL / SINGLE-GPU (7B-15B) =================
   - id: "gemma-4-12b"
     name: "Gemma 4 12B"
@@ -381,6 +455,50 @@ models:
     observed_at: "2026-12-01"
     source_ids: ["src-17", "src-175"]
 
+  - id: "zyphra-zaya1-5-8b-diffusion"
+    name: "Zyphra ZAYA1.5-8B-Diffusion"
+    vendor: "Zyphra"
+    role: "chat"
+    size_class: "small"
+    rank: null
+    architecture: "moe"
+    total_params_b: 8.8
+    active_params_b: 1.3
+    context_native_k: 131
+    modalities: ["text"]
+    license: "Apache 2.0"
+    permissive_license: true
+    kv_attention_type: "hybrid_linear"
+    kv_gb_per_32k_fp16: 1.25
+    default_recommended_quant: "gguf-q4-k-m"
+    native_precision: "BF16"
+    strengths: "Apache 2.0 self-speculative sparse MoE diffusion LLM (8.8B main / 1.3B active incl. embeddings [0.75B excl.]; 9.5B checkpoint w/ 0.67B diffusion draft heads; 40 layers of compressed convolutional attention [CCA] + top-1 MoE over 16 experts/layer; 7 drafts/pass via rank-256 Markov head). Ultra-compact 40 KiB/token BF16 KV cache (1.25 GiB at 32K) with 131K context, day-0 vLLM single-forward decoding (NVIDIA Blackwell/H200/DGX Spark and AMD MI355X), and community GGUFs."
+    caveats:
+      - "Official model card notes long-context comprehension (57.7% AA-LCR) as its weakest relative result."
+      - "Vendor-reported SWE-bench Verified (61.1%) and NVIDIA B200 decode (~1,215 tok/s, 2.1x vs. autoregressive) await independent verification and are tagged disputed."
+    hardware_fit_summary: "~6 GB at Q4 / ~19 GB BF16 (incl. draft heads); runs on 8-24 GB GPUs, DGX Spark, or datacenter Blackwell/MI355X."
+    benchmarks:
+      - metric: "SWE-bench Verified"
+        value: 61.1
+        unit: "%"
+        evidence_tier: "disputed"
+        notes: "Vendor-reported on HF card; awaiting independent verification."
+        source_ids: ["src-271"]
+      - metric: "NVIDIA B200 Single-Request Decode"
+        value: 1215
+        unit: "tok/s"
+        evidence_tier: "disputed"
+        notes: "Vendor-reported (~2.1x vs. autoregressive baseline); awaiting independent verification."
+        source_ids: ["src-271"]
+      - metric: "AA-LCR (Long Context)"
+        value: 57.7
+        unit: "%"
+        evidence_tier: "vendor"
+        notes: "Documented as weakest relative result on official model card."
+        source_ids: ["src-271"]
+    observed_at: "2026-12-13"
+    source_ids: ["src-271", "src-272"]
+
   # ================= CLASS 3: WORKSTATION SWEET SPOT (20B-35B) =================
   - id: "qwen3-8-27b"
     name: "Qwen3.8-27B"
@@ -453,11 +571,11 @@ models:
     kv_gb_per_32k_fp16: 5.8
     default_recommended_quant: "nvfp4"
     native_precision: "NVFP4+MXFP8"
-    strengths: "Looped MoE (middle 12 layers run 3x = 48 passes, ~20 GB NVFP4+MXFP8); ties Qwen3.8-27B on AA Index (20.1) while leading agentic coding and web search benchmarks at much lower active compute."
+    strengths: "Looped MoE (middle 12 layers run 3x = 48 passes, ~20 GB NVFP4+MXFP8); ties Qwen3.8-27B on AA Index (20.1) while leading agentic coding and web search benchmarks at much lower active compute. On 2026-12-11, Thinking Machines Lab also released the Apache 2.0 Inkling-2-Mini-Base pretrained checkpoint (512K context, ~20 GB mixed NVFP4/MXFP8 targeting 32 GB+ GPUs / DGX Spark via SGLang, vLLM, and Hugging Face) for LoRA, midtraining, and post-training research."
     caveats:
       - "Layer looping does not expand stored world knowledge: trails Qwen3.8-27B on factual reliability (63.4% vs 71.4% non-hallucination), MultiChallenge (50.0%), and non-English quality."
       - "Can loop on debugging checks or take destructive file actions if run unsandboxed."
-      - "SWE-bench Verified (79.2%) and BrowseComp (79.0%) are vendor-card figures."
+      - "SWE-bench Verified (79.2%) and BrowseComp (79.0%) are vendor-card figures; Inkling-2-Mini-Base is a pretrained base checkpoint not intended for direct out-of-the-box chat."
     hardware_fit_summary: "~20 GB NVFP4+MXFP8; fits 24-32 GB GPUs, 32 GB+ Macs, or DGX Spark."
     benchmarks:
       - metric: "AA Intelligence Index v5.0"
@@ -526,8 +644,8 @@ models:
         evidence_tier: "community"
         notes: "Verified LocalMaxxing run at 64K context (controlled RAM/VRAM)."
         source_ids: ["src-203"]
-    observed_at: "2026-12-02"
-    source_ids: ["src-1", "src-2", "src-30", "src-186", "src-187", "src-203"]
+    observed_at: "2026-12-12"
+    source_ids: ["src-1", "src-2", "src-30", "src-186", "src-187", "src-203", "src-264"]
 
   - id: "gemma-4-31b"
     name: "Gemma 4 31B"
@@ -657,7 +775,7 @@ models:
     kv_gb_per_32k_fp16: 0.9
     default_recommended_quant: "unsloth-ud-iq4-xs"
     native_precision: "BF16 / FP8"
-    strengths: "Natively multimodal 1M-context Apache 2.0 hybrid MoE (~35B main / ~3.8B active + 20.5B SSD-offloadable Per-Layer N-gram Embedding table + 2B MTP drafter = ~56.8B stored) using 10x [3x Gated DeltaNet + 1x Qwen Sparse Attention (QSA)]. vLLM confirms only the 10 QSA layers store growing KV cache: 8 GiB per 1M tokens in native NVFP4 (~0.25 GiB/32K), 3.6x smaller than BF16 (~28.8 GiB/1M or ~0.90 GiB/32K FP16 QSA KV plus fixed-size Gated DeltaNet state, vs. 80 GiB for all-40-layer BF16). Ranks #1 of 17 open-weight models in the 4B-40B class on Artificial Analysis Intelligence Index v5.0.2 (25 vs. median 11; $0.55/task, 222 tok/s hosted, 984K usable context), 11th among open models on Agent Arena, 61.8% DeepSWE v1.1, and 34/43 (79.1%) on Plotly DataAnalyticsBench for $0.15."
+    strengths: "Natively multimodal 1M-context Apache 2.0 hybrid MoE (~35B main / ~3.8B active + 20.5B SSD-offloadable Per-Layer N-gram Embedding table + 2B MTP drafter = ~56.8B stored) using 10x [3x Gated DeltaNet + 1x Qwen Sparse Attention (QSA)]. vLLM confirms only the 10 QSA layers store growing KV cache: 8 GiB per 1M tokens in native NVFP4 (~0.25 GiB/32K), 3.6x smaller than BF16 (~28.8 GiB/1M or ~0.90 GiB/32K FP16 QSA KV plus fixed-size Gated DeltaNet state, vs. 80 GiB for all-40-layer BF16). Ranks #1 of 17 open-weight models in the 4B-40B class on Artificial Analysis Intelligence Index v5.0.2 (25 vs. median 11; $0.55/task, 222 tok/s hosted, 984K usable context), 11th among open models on Agent Arena, 61.8% DeepSWE v1.1, and 34/43 (79.1%) on Plotly DataAnalyticsBench for $0.15. On 2026-12-07 Alibaba updated the official MTP draft layer (+6.2-13% decode with identical greedy outputs); Strata 0.2.29 DFlash2 reaches 520 tok/s on RTX 5090 / 505 on RTX PRO 6000 / 403 on RTX 4090 / 393 on RTX 5080 (GSQ-RCO IQ2_S), Basalt 0.7.2-0.7.3 adds 8-bit MXFP8 (KLD 0.0390, 432 chat / 863 struct tok/s on RTX 5090) and STQ-Trellis packs (256K ctx on 16 GB / 32K on 12 GB), and community Hibana 3-bit + DFlash2 reaches 149.2 tok/s on 1x DGX Spark."
     caveats:
       - "Total stored weights are ~56.8B (113.6 GB BF16) due to the 20.5B PLE n-gram table and 2B MTP head; keep the PLE table in host RAM or stream from SSD (--ple in llama.cpp / pinned host RAM in vLLM) to fit 24-32 GB GPUs."
       - "Spiky vs. larger siblings on some benchmarks: trails Qwen3.8-Flash-Next on FrontierCode (16.1 vs. 27.1), Qwen3.8-27B on GPQA (86.9 vs. 89.2) and Plotly DataAnalyticsBench (34/43 vs. 38/43), and Hy4-flash on Plotly (39/43)."
@@ -734,8 +852,32 @@ models:
         evidence_tier: "vendor"
         notes: "Controlled RAM, 32 concurrent requests with Lightning MTP (up from 834.0 tok/s in 0.8.5; M3 Ultra reaches 578.7 tok/s)."
         source_ids: ["src-245"]
-    observed_at: "2026-12-06"
-    source_ids: ["src-221", "src-222", "src-224", "src-225", "src-229", "src-230", "src-231", "src-232", "src-233", "src-234", "src-244", "src-245"]
+      - metric: "Strata 0.2.29 RTX 5090 GSQ-RCO IQ2_S DFlash2 Decode"
+        value: 520
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "Controlled RAM with RadixArk/Qwen4-35B-A3B-Dflash2 (RTX PRO 6000: 505; RTX 4090: 403; RTX 5080: 393)."
+        source_ids: ["src-250"]
+      - metric: "Basalt 0.7.2 RTX 5090 MXFP8 Chat Decode"
+        value: 432
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "8-bit Qwen4-35B-A3B-MXFP8.basalt (KLD 0.0390 / top-1 95.37% vs. NVFP4 0.0711; 863 struct / 346 prose / 21.1K pp32768)."
+        source_ids: ["src-254"]
+      - metric: "Hibana 3-bit + DFlash2 1x DGX Spark Agent Decode"
+        value: 149.2
+        unit: "tok/s"
+        evidence_tier: "community"
+        notes: "Single GB10 (v1.7.0 fast mode, HIBANA_ACCEPT_SOFT=0 for exact verification; 203.9 code / 129.0 prose; 4-req 234.4 tok/s)."
+        source_ids: ["src-258"]
+      - metric: "LocalHostBench 209-Task RTX 4090 (ISTA GSQ-RCO IQ3_S)"
+        value: 94.2
+        unit: "score (197/209)"
+        evidence_tier: "community"
+        notes: "llama-server MTP xhigh @ 262K/q8_0 KV (221.6 tok/s) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s @ 131K/q4_0) & UD-Q4_K_XL 93.0 (128.1 tok/s, sole 5/5 on JS wildcard coding test)."
+        source_ids: ["src-262"]
+    observed_at: "2026-12-11"
+    source_ids: ["src-221", "src-222", "src-224", "src-225", "src-229", "src-230", "src-231", "src-232", "src-233", "src-234", "src-244", "src-245", "src-250", "src-251", "src-254", "src-258", "src-262"]
 
   - id: "qwen3-6-35b-a3b"
     name: "Qwen3.6-35B-A3B"
