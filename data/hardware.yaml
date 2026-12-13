@@ -31,13 +31,27 @@ hardware:
         decode_tok_s: 210
         evidence_tier: "independent"
         source_ids: ["src-26"]
+      - model_name: "Qwen4-35B-A3B (DFlash2)"
+        engine: "Strata (0.2.29)"
+        quant: "GSQ-RCO IQ2_S"
+        decode_tok_s: 520
+        evidence_tier: "vendor"
+        notes: "Controlled RAM run with RadixArk/Qwen4-35B-A3B-Dflash2."
+        source_ids: ["src-250"]
+      - model_name: "Qwen4-35B-A3B (MXFP8 Chat)"
+        engine: "Basalt (v0.7.2)"
+        quant: "MXFP8 + Q8_0"
+        decode_tok_s: 432
+        evidence_tier: "vendor"
+        notes: "400W, --kv int8 --ple-io ram (~86% experts in VRAM; 863 struct / 346 prose tok/s; 21,100 tok/s pp32768; KLD 0.0390)."
+        source_ids: ["src-254"]
     verdict: "Unmatched single-card speed at MSRP (~$1,999); poor value when scalped above $3,500. Holds 27-32B Q4/Q6 + long context."
     caveats:
       - "Consumer Blackwell SM120 lacks TMEM and runs FlashAttention-2 (not FlashAttention-4)."
       - "Requires 1200 W ATX 3.1 PSU with native 12V-2x6 cable for sustained 24/7 inference."
       - "Hardware Unboxed's Nov 2026 global GPU tracker reports RTX 5090 averaging ~$6,730 globally (~$6,800 US cheapest tracked; Newegg restocks from $6,599.99) — down 28% MoM as stock returned, yet still 236% above $1,999 MSRP."
-    observed_at: "2026-11-30"
-    source_ids: ["src-9", "src-26", "src-92", "src-160", "src-177"]
+    observed_at: "2026-12-09"
+    source_ids: ["src-9", "src-26", "src-92", "src-160", "src-177", "src-250", "src-254"]
 
   - id: "rtx-5060-ti-16gb"
     name: "NVIDIA RTX 5060 Ti 16 GB"
@@ -120,13 +134,27 @@ hardware:
     software_tier: "tier_1"
     recommended_psu_watts: 850
     tok_s_14b_q4_est: 112
-    reported_benchmarks: []
+    reported_benchmarks:
+      - model_name: "Qwen4-35B-A3B (DFlash2)"
+        engine: "Strata (0.2.29)"
+        quant: "GSQ-RCO IQ2_S"
+        decode_tok_s: 393
+        evidence_tier: "vendor"
+        notes: "Controlled RAM run with DFlash2 (1.27x over 312 tok/s MTP)."
+        source_ids: ["src-250"]
+      - model_name: "Qwen4-35B-A3B (Compact, DFlash2)"
+        engine: "Strata (0.2.29)"
+        quant: "Compact"
+        decode_tok_s: 242
+        evidence_tier: "vendor"
+        notes: "Controlled RAM run with DFlash2 (up from 210 tok/s MTP)."
+        source_ids: ["src-250"]
     verdict: "Only +7% memory bandwidth over RTX 5070 Ti (960 vs. 896 GB/s) with the exact same 16 GB VRAM cap; skip when street prices exceed ~$1,200 (Nov 2026 US street reached ~$2,200)."
     caveats:
       - "16 GB VRAM cap limits 27B-32B dense models identically to RTX 5070 Ti; Consumer Blackwell SM120 runs FlashAttention-2 only."
       - "Hardware Unboxed Nov 2026 tracker logged RTX 5080 street prices up +7% MoM (~$2,200 US), making 32 GB cards (Arc Pro B70, R9700) or RTX 5070 Ti far better value."
-    observed_at: "2026-12-03"
-    source_ids: ["src-26", "src-177", "src-206"]
+    observed_at: "2026-12-08"
+    source_ids: ["src-26", "src-177", "src-206", "src-250"]
 
   - id: "rtx-4090-used"
     name: "NVIDIA RTX 4090 (Used / Ada Flagship)"
@@ -154,12 +182,26 @@ hardware:
         evidence_tier: "vendor"
         notes: "Post-0.1.71 fix for 24 GB RAM-context spillover (up from 56 tok/s); 4K prompt prefill measured at 3,721 tok/s."
         source_ids: ["src-182"]
+      - model_name: "Qwen4-35B-A3B (DFlash2)"
+        engine: "Strata (0.2.29)"
+        quant: "GSQ-RCO IQ2_S"
+        decode_tok_s: 403
+        evidence_tier: "vendor"
+        notes: "Controlled RAM run with RadixArk/Qwen4-35B-A3B-Dflash2."
+        source_ids: ["src-250"]
+      - model_name: "Qwen4-35B-A3B (LocalHostBench 209-task)"
+        engine: "llama.cpp (MTP)"
+        quant: "GSQ-RCO IQ3_S (262K/q8_0 KV)"
+        decode_tok_s: 221.6
+        evidence_tier: "community"
+        notes: "Scored 94.2 (197/209, 1,346 tok/s prefill) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s @ 131K/q4_0) and UD-Q4_K_XL 93.0 (128.1 tok/s)."
+        source_ids: ["src-262"]
     verdict: "Outstanding 24 GB local AI workhorse if already owned (1,008 GB/s + native FP8), but inflated late-2026 used prices ($2,300-$3,350) make it hard to recommend buying over 32 GB cards unless you need Ada FP8 CUDA."
     caveats:
       - "No native FP4 (unlike Blackwell); watch power connector seating at 450 W TDP (undervolting/power-limiting to 300-350 W loses <5% inference speed)."
       - "Late-2026 used street pricing ($2,300-$2,450 sold, up to $3,350 asking) sits well above $1,599 launch MSRP."
-    observed_at: "2026-12-03"
-    source_ids: ["src-182", "src-205"]
+    observed_at: "2026-12-11"
+    source_ids: ["src-182", "src-205", "src-250", "src-262"]
 
   - id: "radeon-ai-pro-r9700"
     name: "AMD Radeon AI PRO R9700"
@@ -378,13 +420,34 @@ hardware:
     ecosystem: "cuda"
     software_tier: "tier_1"
     recommended_psu_watts: 1200
-    reported_benchmarks: []
+    reported_benchmarks:
+      - model_name: "Qwen4-35B-A3B (New MTP)"
+        engine: "Strata (0.2.29)"
+        quant: "UD-Q4_K_XL"
+        decode_tok_s: 414
+        evidence_tier: "vendor"
+        notes: "Controlled RAM run with Alibaba Dec 7 updated MTP draft layer (up from 385 tok/s)."
+        source_ids: ["src-250", "src-251"]
+      - model_name: "Qwen4-35B-A3B (DFlash2)"
+        engine: "Strata (0.2.29)"
+        quant: "UD-Q4_K_XL"
+        decode_tok_s: 487
+        evidence_tier: "vendor"
+        notes: "Controlled RAM run with RadixArk/Qwen4-35B-A3B-Dflash2."
+        source_ids: ["src-250"]
+      - model_name: "Qwen4-35B-A3B (DFlash2)"
+        engine: "Strata (0.2.29)"
+        quant: "GSQ-RCO IQ2_S"
+        decode_tok_s: 505
+        evidence_tier: "vendor"
+        notes: "Controlled RAM run with DFlash2 (up from 476 tok/s MTP)."
+        source_ids: ["src-250"]
     verdict: "Primary single-card option for 70B dense at Q8 or 120B MoEs (gpt-oss-120b, Mistral Small 4, Nemotron 3.5 Super) at full GPU bandwidth."
     caveats:
       - "Workstation SM120 still lacks datacenter SM100 TMEM (runs FA2, not FA4)."
       - "Available in 600 W standard or 300 W Max-Q variants."
-    observed_at: "2026-11-30"
-    source_ids: ["src-26", "src-160"]
+    observed_at: "2026-12-08"
+    source_ids: ["src-26", "src-160", "src-250", "src-251"]
 
   # ================= UNIFIED-MEMORY AI DESKTOPS (64-512 GB) =================
   - id: "strix-halo-395-128gb"
@@ -584,12 +647,34 @@ hardware:
     street_usd_high: 22299
     ecosystem: "metal"
     software_tier: "tier_1"
-    reported_benchmarks: []
+    reported_benchmarks:
+      - model_name: "GLM-5.3 (753B / 40B active)"
+        engine: "oMLX (0.7.3)"
+        quant: "4-bit MLX"
+        decode_tok_s: 25.7
+        evidence_tier: "community"
+        notes: "llamaperf community run at 1K context (23.7 tok/s @ 32K, 21.0 @ 128K; 423.1 GiB peak memory)."
+        source_ids: ["src-259"]
+      - model_name: "DeepSeek-V4.1-Flash (552B / 16B active)"
+        engine: "mlx-serve (26.11.2)"
+        quant: "MLX"
+        decode_tok_s: 64.1
+        evidence_tier: "community"
+        notes: "llamaperf average across 512-256K ctx (3,101 tok/s avg prefill); oMLX oQ4e + MTP + SSD engrams logged 54.0 tok/s decode / 1,100 tok/s prefill @ 128K."
+        source_ids: ["src-259"]
+      - model_name: "Qwen3.8-Flash-Next (125B / 6B active)"
+        engine: "MLX (llamaperf)"
+        quant: "4-bit"
+        decode_tok_s: 129.2
+        evidence_tier: "community"
+        notes: "4K context (4,046 tok/s prefill, 167.9 GiB peak); sustains 124.1 tok/s @ 128K and 93.2 tok/s @ 1M context."
+        source_ids: ["src-259"]
     verdict: "Only quiet deskside workstation able to keep full 3-4 bit GLM-5.3 (753B) or DeepSeek-V4.1-Flash (552B) completely resident in RAM."
     caveats:
       - "Extreme $22,299 price tag makes sense mainly for specialized sovereign/offline frontier teams."
-    observed_at: "2026-11-30"
-    source_ids: ["src-41", "src-102"]
+      - "Community dual-node Thunderbolt RDMA tests on DeepSeek-V4.1-Flash lifted decode +23% (78.8 tok/s) but slowed prefill -9% (2,812 tok/s) and increased 256K TTFT (81.4s -> 106.0s) with RDMA queue-pair failures; prefer a single 512 GB machine over dual 256 GB rigs."
+    observed_at: "2026-12-09"
+    source_ids: ["src-41", "src-102", "src-259"]
 
   - id: "dgx-spark-gb10-128gb"
     name: "NVIDIA DGX Spark / Dell Pro Max GB10 (128 GB)"
@@ -624,13 +709,20 @@ hardware:
         evidence_tier: "independent"
         notes: "Single-user TensorFold peak (63-112 tok/s range); scales cleanly to 8 concurrent users."
         source_ids: ["src-26", "src-85"]
+      - model_name: "Qwen4-35B-A3B (Fast Mode, DFlash2)"
+        engine: "Hibana (v1.7.0)"
+        quant: "3-bit GPTQ experts"
+        decode_tok_s: 149.2
+        evidence_tier: "community"
+        notes: "Agent turns (203.9 code / 129.0 prose / 234.4 4-req total) with HIBANA_ACCEPT_SOFT=0 for exact verification (default 0.5 degrades list-copy fidelity; beats 103.0 tok/s vLLM single-stream baseline)."
+        source_ids: ["src-258"]
     verdict: "Pick over Strix Halo/Mac Studio when native Blackwell NVFP4, CUDA/vLLM parity, 67s 133K prefill, or 8-agent concurrency matter more than single-user bandwidth. NVIDIA Sync (Dec 2026) adds clustering for up to 8 DGX Spark nodes (1 TB unified memory), while RTX Spark N1X ARM64 Blackwell laptops/desktops (20 Grace cores, 6,144 CUDA cores, up to 128 GB LPDDR5X, 45-140W TDP) gained experimental native Ubuntu 26.04 LTS and Omarchy Linux images."
     caveats:
       - "Single short M.2 slot caps internal NVMe storage near 4 TB."
       - "128 GB street pricing ($7K-$8K) is ~$3K higher than Strix Halo 395."
       - "RTX Spark N1X Ubuntu 26.04 LTS (8 ASUS/Dell/HP/Lenovo/MSI notebooks) and Omarchy Linux builds (ASUS/Dell) released Dec 1, 2026 are experimental concept images; reduced notebook SKU has 18 CPU cores + 5,120 CUDA cores (827 TFLOPS FP4, 32-64 GB LPDDR5X)."
-    observed_at: "2026-12-02"
-    source_ids: ["src-26", "src-85", "src-103", "src-195", "src-196"]
+    observed_at: "2026-12-09"
+    source_ids: ["src-26", "src-85", "src-103", "src-195", "src-196", "src-258"]
 
   - id: "beelink-strix-point-128gb"
     name: "Beelink Strix Point (128 GB RAM Kit)"
