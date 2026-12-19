@@ -4,7 +4,7 @@ engines:
     domain: "desktop_foundation"
     license: "MIT"
     niche: "Universal cross-platform local inference foundation"
-    strengths: "Formal v1.0.0 API/GGUF stability across 17 hardware backends (CUDA, Metal, Vulkan, ROCm, SYCL, CPU, RPC); llama-server supports continuous batching (-np), multimodal, MTP speculation, multi-model router, and native tools. PR #33626 / b12974 (2026-12-04) ships day-0 Qwen4-35B-A3B support with on-demand SSD Per-Layer Embedding (engram) streaming (--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU), swappable engram precision via --ple, and native --spec-type draft-mtp speculative decoding (+22% on Apple M5 Q4_K_M; 1.28-1.40x on RTX 5090 [174.9->224.0 tok/s code], MacBook Pro M5 Max 128 GB [91.2->118.5-118.8 tok/s], and RTX Spark 128 GB [62.8->84.9 tok/s]). PR #33831 optimizes chunked HMX GATED_DELTA_NET prefill on Qualcomm Hexagon NPUs, and b13043 (#33897/#33927) preserves JSON Schema object properties under oneOf/anyOf roots. b13068-b13171 (2026-12-07 to 2026-12-11) add pinned-expert direct-I/O skipping (#33966), in-graph moe-cache lookup/fill (#33963), DeepSeek-V4.1 DSpark drafter & prefill optimizations (#33578, BF16 hc_pre/hc_post #34062), CUDA Inkling 2 rel-bias fusion (#33726), Vulkan qwen4exp hc_post fusion (#33710), AMD GCN 128x128 large-tile matmul (+16% on Vega 20, #33784), non-power-of-two topk_moe register optimization (#33170), HIP Wave64 GDN prolog (#34076), ggml-hrx .loomb build-time transpilation (#33754), RVV F16/F8_E4M3 dot products (#33440), RPC custom-op rejection fixing qwen4exp crashes (#34302), and Vulkan LIGHTNING_INDEXER + 1D k_tile resolving a 2-3x RADV slowdown on Radeon 890M/RX 580 (#33937)."
+    strengths: "Formal v1.0.0 API/GGUF stability across 17 hardware backends (CUDA, Metal, Vulkan, ROCm, SYCL, CPU, RPC); llama-server supports continuous batching (-np), multimodal, MTP speculation, multi-model router, and native tools. PR #33626 / b12974 (2026-12-04) ships day-0 Qwen4-35B-A3B support with on-demand SSD Per-Layer Embedding (engram) streaming (--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU), swappable engram precision via --ple, and native --spec-type draft-mtp speculative decoding (+22% on Apple M5 Q4_K_M; 1.28-1.40x on RTX 5090 [174.9->224.0 tok/s code], MacBook Pro M5 Max 128 GB [91.2->118.5-118.8 tok/s], and RTX Spark 128 GB [62.8->84.9 tok/s]). PR #33831 optimizes chunked HMX GATED_DELTA_NET prefill on Qualcomm Hexagon NPUs, and b13043 (#33897/#33927) preserves JSON Schema object properties under oneOf/anyOf roots. b13068-b13171 (2026-12-07 to 2026-12-11) add pinned-expert direct-I/O skipping (#33966), in-graph moe-cache lookup/fill (#33963), DeepSeek-V4.1 DSpark drafter & prefill optimizations (#33578, BF16 hc_pre/hc_post #34062), CUDA Inkling 2 rel-bias fusion (#33726), Vulkan qwen4exp hc_post fusion (#33710), AMD GCN 128x128 large-tile matmul (+16% on Vega 20, #33784), non-power-of-two topk_moe register optimization (#33170), HIP Wave64 GDN prolog (#34076), ggml-hrx .loomb build-time transpilation (#33754), RVV F16/F8_E4M3 dot products (#33440), RPC custom-op rejection fixing qwen4exp crashes (#34302), and Vulkan LIGHTNING_INDEXER + 1D k_tile resolving a 2-3x RADV slowdown on Radeon 890M/RX 580 (#33937). b13465-b13494 (2026-12-18) enable GGML_HIP_OFFLOAD_COMPRESS by default (#35094, ~8x smaller embedded .hip_fatbin fixing ROCm R_X86_64_PC32 link failures), add Meta Muse Glimmer 1.5 vision/video support in mtmd & GGUF converter (#35153; hybrid 4-bit KV cache PR #35154 remains open), add SYCL BF16 GEMV & permuted FP16/BF16 tensor support (b13492, #34671), and enable WebGPU wg_size tuning for MMVQ (b13494, #33423)."
     hardware_support: ["NVIDIA CUDA", "Apple Metal", "AMD ROCm", "Vulkan", "Intel SYCL", "CPU (AVX-512/NEON)"]
     formats_supported: ["GGUF", "MXFP4", "NVFP4 (CUDA W4A16)", "GSQ-RCO", "Unsloth Dynamic"]
     status: "active"
@@ -12,8 +12,8 @@ engines:
     caveats:
       - "Prompt prefill trails ExLlamaV3 by up to 2.5x on single NVIDIA GPUs, though decode is often 15-21% faster at matched size."
       - "Security advisory CVE-2026-131837 (CVSS 8.1 High, ZDI-26-1079, CWE-416 UAF RCE in llama-server sleep vocabulary destruction; patched via #32133): update past the patch and bind llama-server to 127.0.0.1 or behind an authenticated reverse proxy."
-    observed_at: "2026-12-12"
-    source_ids: ["src-81", "src-112", "src-114", "src-221", "src-222", "src-223", "src-239", "src-246", "src-253", "src-267"]
+    observed_at: "2026-12-19"
+    source_ids: ["src-81", "src-112", "src-114", "src-221", "src-222", "src-223", "src-239", "src-246", "src-253", "src-267", "src-277", "src-282"]
 
   - id: "ollama"
     name: "Ollama"
@@ -58,12 +58,27 @@ engines:
     observed_at: "2026-11-30"
     source_ids: ["src-114"]
 
+  - id: "muse-inference"
+    name: "muse-inference"
+    domain: "desktop_foundation"
+    license: "Apache 2.0"
+    niche: "Meta's standalone local inference server (PyTorch + ExecuTorch + Helion) launched with Muse Glimmer 1.5"
+    strengths: "OpenAI-compatible local HTTP server (v0.1.0rc5, 2026-12-18) built on PyTorch, ExecuTorch, and Helion with tool calling, multi-session support, and built-in launchers for Open WebUI, Pi, and OpenCode; pairs with Meta Muse Glimmer 1.5 (30B) QAD INT4/NVFP4 checkpoints and its 2.8B DFlash-2 drafter on 32 GB Apple Silicon Macs and Linux CUDA/ROCm GPUs."
+    hardware_support: ["Apple Silicon (macOS 26.2+)", "NVIDIA CUDA (Linux)", "AMD ROCm 10.0 (Linux)"]
+    formats_supported: ["QAD INT4", "QAD NVFP4", "BF16 (PyTorch / ExecuTorch)"]
+    status: "experimental"
+    caveats:
+      - "Windows support is not yet available as of v0.1.0rc5."
+      - "Early release candidate (v0.1.0rc5); independent local throughput reproductions on 24-32 GB consumer hardware remain pending."
+    observed_at: "2026-12-19"
+    source_ids: ["src-277"]
+
   - id: "magnitude"
     name: "Magnitude"
     domain: "tiered_moe"
     license: "Apache 2.0"
     niche: "Three-tier GPU + RAM + NVMe MoE streaming & coding agents"
-    strengths: "Rust core autotuning chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; pins shared layers + hot experts in VRAM, warm in RAM, cold on NVMe via direct uncached read-only I/O (zero flash wear); 1-click integrations for Claude Code, Codex, Cline, OpenCode. v0.3.6-0.3.14 unified 3-tier io_uring streaming, capped Mac prefill arenas, declared Apache-2.0 across all Rust manifests, and fixed Windows WDDM CUDA decode deadlocks (054cfb0). v0.3.18-0.3.28 (2026-12-06 to 2026-12-12) add full Amazon Ergo 1.1T support (CUDA/Vulkan #400 + resident ExpertOwned sharding), Magnitude-native rht256 Sylvester FWHT 2-bit rotation across CPU/Metal/CUDA/Vulkan, multi-GPU AutoMesh/ShardedMesh TP/EP/DP + pooled host-RAM streamed-MoE admission (#354, #412, #453), zero-copy slab pointer swaps running elastic streamed expert banks at full resident speed when all experts fit in memory (#498), per-model configurable contexts with coding-harness auto-resync (#380), batched StreamedTable gathers (#405), single concurrent Metal compute encoder across DirectBatch groups (#373), SM86/89 NVFP4 decode speedups, forward-compatible compute_100 PTX JIT for Jetson AGX Thor sm_110 (#466), bit-exact AVX2/AVX-512 VNNI x86 CPU IQ quant kernels and wide-K non-matrix Vulkan prefill (#517, vendor ~1.33x on AMD RADV), plus fixes for post-16K decode collapse (#194), 50 GB prefill spikes (#378), WDDM/Linux CUDA bank_budget (#409, #431, #460), RDNA1/2 Vulkan TDR hangs (#355, #385, #395), Intel Arrow Lake/i915 hangs & idle CPU storms (#423, #507), Linux RLIMIT_MEMLOCK (#511), Jinja template DoS (#482), standalone qwen4exp MTP (#499), and Inkling 2 native image tracking (#520)."
+    strengths: "Rust core autotuning chip-specific kernels (TileLang/TVM forks) across CUDA/Metal/Vulkan/CPU; pins shared layers + hot experts in VRAM, warm in RAM, cold on NVMe via direct uncached read-only I/O (zero flash wear); 1-click integrations for Claude Code, Codex, Cline, OpenCode. v0.3.6-0.3.14 unified 3-tier io_uring streaming, capped Mac prefill arenas, declared Apache-2.0 across all Rust manifests, and fixed Windows WDDM CUDA decode deadlocks (054cfb0). v0.3.18-0.3.28 (2026-12-06 to 2026-12-12) add full Amazon Ergo 1.1T support (CUDA/Vulkan #400 + resident ExpertOwned sharding), Magnitude-native rht256 Sylvester FWHT 2-bit rotation across CPU/Metal/CUDA/Vulkan, multi-GPU AutoMesh/ShardedMesh TP/EP/DP + pooled host-RAM streamed-MoE admission (#354, #412, #453), zero-copy slab pointer swaps running elastic streamed expert banks at full resident speed when all experts fit in memory (#498), per-model configurable contexts with coding-harness auto-resync (#380), batched StreamedTable gathers (#405), single concurrent Metal compute encoder across DirectBatch groups (#373), SM86/89 NVFP4 decode speedups, forward-compatible compute_100 PTX JIT for Jetson AGX Thor sm_110 (#466), bit-exact AVX2/AVX-512 VNNI x86 CPU IQ quant kernels and wide-K non-matrix Vulkan prefill (#517, vendor ~1.33x on AMD RADV), plus fixes for post-16K decode collapse (#194), 50 GB prefill spikes (#378), WDDM/Linux CUDA bank_budget (#409, #431, #460), RDNA1/2 Vulkan TDR hangs (#355, #385, #395), Intel Arrow Lake/i915 hangs & idle CPU storms (#423, #507), Linux RLIMIT_MEMLOCK (#511), Jinja template DoS (#482), standalone qwen4exp MTP (#499), and Inkling 2 native image tracking (#520). v0.3.29-0.3.38 (2026-12-14 to 2026-12-18) add native Windows ARM64 (windows-arm64-msvc) with bundled CUDA 13.5 NVRTC for Blackwell RTX Spark N1X (sm_121), Vulkan 1.3, ARM64 NEON/i8mm + Cranelift JIT, chat image/text/PDF attachments, 12 GB discrete GPU streamed-MoE decode stall fixes (#382), pageable HostOverflow RAM cache beyond 50% WDDM/GTT caps (#460, #413), configurable RAM/VRAM limits (magnitude memory set / MAGNITUDE_{RAM,VRAM}_{MAX,RESERVE}), DeepSeek-V4.1-Flash-1214 catalog + native deepseek41v vision projector across Metal/CUDA/Vulkan/CPU, Linux unwired-UMA (DGX Spark GB10) PSI & clean_cache fix, CUDA 13 NVRTC (#605), Vulkan float16_arithmetic probes & Adreno X2-90 admission floor (#653), combined tools + response_format (#644), multi-GPU ShardedMeshExecutor elastic prompt-group Chain passes + pipelined Copy-Engine AllReduce (#453), AMD Vulkan devicecoherent + front_done timeline fixes resolving 0xC0000409 / nonfinite sampling (#355, #612, #663), Windows unified-memory APU (Strix Halo 96 GB BIOS VRAM / 32 GB OS RAM) OOM fix (#568), Metal 4 NAX / AffineK8V4 F16 overflow NaN fixes (#606), and tag-aware llguidance tool-calling speedups (#655)."
     hardware_support: ["NVIDIA CUDA", "Apple Metal", "Vulkan", "CPU"]
     formats_supported: ["GGUF", "FP8 (F8_E4M3)", "MXFP8"]
     status: "active"
@@ -71,8 +86,8 @@ engines:
     caveats:
       - "Vendor-reported 41-54 tok/s NVMe streaming figures, v0.3.6 1.88x/2.07x speedups, v0.3.24 +70% Metal / 1.26x vs. llama.cpp (#373), and v0.3.25 2x RTX 3090 92 tok/s (#453) claims lack independent third-party reproduction across topic switches."
       - "Abrupt topic switches cause NVMe cache-miss storms; sustaining 40 tok/s on 7 GB/s Gen4 NVMe requires >=97.8% VRAM/RAM hit rate."
-    observed_at: "2026-12-13"
-    source_ids: ["src-3", "src-111", "src-120", "src-121", "src-181", "src-238", "src-252"]
+    observed_at: "2026-12-19"
+    source_ids: ["src-3", "src-111", "src-120", "src-121", "src-181", "src-238", "src-252", "src-281"]
 
   - id: "strata"
     name: "Strata (and RustingStrata)"
@@ -95,9 +110,9 @@ engines:
     domain: "tiered_moe"
     license: "MIT"
     niche: "NVIDIA Blackwell (sm_120 & DGX Spark GB10 Arm64) high-speed MoE & dense engine with RAM expert offload"
-    strengths: "Single MIT-licensed C++/CUDA binary purpose-built for Blackwell (RTX 50-series, RTX PRO 6000, DGX Spark GB10 Arm64, Windows-on-Arm RTX Spark N1X) with page-locked RAM expert tiering (mapped CPU doorbell execution), peer-GPU expert hosting (--gpu-mode peer), and 2-stage pipelined layer splits (--gpu-mode split). v0.6.1-v0.7.1 shipped Qwen3.6/3.8/Inkling/DeepSeek-V4.1 support, rotated --kv k8v5 & --kv nvfp4, vLLM-ported 64-slot continuous batching across 8 model families, full Qwen4-35B-A3B NVFP4 support (1,099 tok/s struct / 531 chat / 410 prose, 31,466 tok/s 32K prefill, 6,132 tok/s 64-slot 1M-ctx aggregate on 1x RTX 5090 at 400W), EXL3 trellis experts on Qwen3.8-Flash-Next (+34% 16K prefill), and GSQ-RCO Inkling 2 Mini loading (#799). v0.7.2-v0.7.3 (2026-12-08 to 2026-12-10) add an 8-bit Qwen4-35B-A3B-MXFP8.basalt pack (KLD 0.0390 / top-1 95.37% vs. NVFP4 0.0711; 432 chat / 863 struct / 346 prose tok/s & 21.1K pp32768 on RTX 5090; multi-card peer-tile support in v0.7.3 #2142), native STQ-Trellis PAIR1 packs (experts.layout v8) for DeepSeek-V4.1-Flash and Qwen4-35B-A3B (#1887 — fitting 256K ctx on 16 GB cards and 32K on 12 GB cards), DMTP block drafter (#1700), peer-card expert replication (#2024) + automatic 2-chain pipelined 2-card splits, tensor-core NVFP4 & Q4_0 KV attention, page-locked RAM parked conversations (--conversation-cache-mib #2115), Windows-on-Arm64 sm_121 builds (#1477), thinking_temperature (#1994), and Web Console Bench/Chat drawer (#2197)."
+    strengths: "Single MIT-licensed C++/CUDA binary purpose-built for Blackwell (RTX 50-series, RTX PRO 6000, DGX Spark GB10 Arm64, Windows-on-Arm RTX Spark N1X) with page-locked RAM expert tiering (mapped CPU doorbell execution), peer-GPU expert hosting (--gpu-mode peer), and 2-stage pipelined layer splits (--gpu-mode split). v0.6.1-v0.7.1 shipped Qwen3.6/3.8/Inkling/DeepSeek-V4.1 support, rotated --kv k8v5 & --kv nvfp4, vLLM-ported 64-slot continuous batching across 8 model families, full Qwen4-35B-A3B NVFP4 support (1,099 tok/s struct / 531 chat / 410 prose, 31,466 tok/s 32K prefill, 6,132 tok/s 64-slot 1M-ctx aggregate on 1x RTX 5090 at 400W), EXL3 trellis experts on Qwen3.8-Flash-Next (+34% 16K prefill), and GSQ-RCO Inkling 2 Mini loading (#799). v0.7.2-v0.7.3 (2026-12-08 to 2026-12-10) add an 8-bit Qwen4-35B-A3B-MXFP8.basalt pack (KLD 0.0390 / top-1 95.37% vs. NVFP4 0.0711; 432 chat / 863 struct / 346 prose tok/s & 21.1K pp32768 on RTX 5090; multi-card peer-tile support in v0.7.3 #2142), native STQ-Trellis PAIR1 packs (experts.layout v8) for DeepSeek-V4.1-Flash and Qwen4-35B-A3B (#1887 — fitting 256K ctx on 16 GB cards and 32K on 12 GB cards), DMTP block drafter (#1700), peer-card expert replication (#2024) + automatic 2-chain pipelined 2-card splits, tensor-core NVFP4 & Q4_0 KV attention, page-locked RAM parked conversations (--conversation-cache-mib #2115), Windows-on-Arm64 sm_121 builds (#1477), thinking_temperature (#1994), and Web Console Bench/Chat drawer (#2197). v0.8.0 (2026-12-15) adds multi-part .basalt v3 packs (--max-part-gb 480) for 511 GB native DeepSeek-V4.1 MXFP8/BF16 checkpoints (vendor RTX 5090 + 5060 Ti streaming 176 GiB experts from SSD: 215 tok/s pp16K, 7 conv / 31 struct / 9 prose tok/s decode), --kv-pool full|N, --gpu-plan dry-run memory planner, --max-loaded-models N, basalt doctor & config check, static CUDA runtime linking, OpenAPI 3.1 (/openapi.json), and Prometheus metrics. v0.9.0 (2026-12-18) adds day-0 Mistral 5 Nano Preview support (59.2 GB MXFP4/MXFP8 pack, 1,048,576 context, MTP --spec 4, up to 64 slots, up to 3 peer GPUs; vendor RTX 5090 400W --kv int8 1 req: 204/203/203 plain and 283 conv / 447 struct / 268 prose MTP tok/s, 11,620 pp16K / 11,956 pp64K; RTX 5090 + 5060 Ti peer: 302 conv / 435 struct / 302 prose MTP), removes the 45% page-locked RAM cap on native Linux (Windows/WSL2 only, restoring 24K prompt speed from 5,334 to 10,505 tok/s on 1x RTX 5090), adds layer-split DFlash 2 + KV savings (2.4 GiB card 0 / 1.2 GiB card 1 at 262K int8 KV), --conversation-idle-seconds, --pool-spread, --peer-reserve-mib, --no-prompt-split, and server input-handling hardening (T910317, #2747)."
     hardware_support: ["NVIDIA Blackwell sm_120 (Linux & Windows x64)", "NVIDIA DGX Spark GB10 sm_121 (Linux Arm64)", "Windows on Arm (RTX Spark N1X sm_121)", "Optional Ada sm_89 secondary peer card (-DPEER_ADA=ON)"]
-    formats_supported: [".basalt v2 (converted from BF16, NVFP4, MXFP8, MXFP4, STQ-Trellis PAIR1, EXL3 trellis, GSQ-RCO, or Unsloth/QUASAR GGUF/Safetensors via convert.py)"]
+    formats_supported: [".basalt v2 / multi-part v3 (converted from BF16, NVFP4, MXFP8, MXFP4, STQ-Trellis PAIR1, EXL3 trellis, GSQ-RCO, or Unsloth/QUASAR GGUF/Safetensors via convert.py)"]
     status: "active"
     launch_template: "basalt serve --model Inkling-2-Mini-NVFP4-MX8.basalt --kv int8 --parallel 8"
     caveats:
@@ -105,8 +120,8 @@ engines:
       - "Hy4-flash on a single card currently hits an illegal memory access in prompt quantization at >=600K tokens."
       - "Use v0.7.1+ (avoid v0.7.0 regressions #1540/#1535/#1566); note v0.7.2+ changed --max-running default to 1."
       - "ERNIE-5.5-Flash and GLM-5.3-Flash are single-request only in v0.7.0+ (--batch / --slots removed for those two models)."
-    observed_at: "2026-12-11"
-    source_ids: ["src-186", "src-187", "src-198", "src-199", "src-244", "src-254"]
+    observed_at: "2026-12-19"
+    source_ids: ["src-186", "src-187", "src-198", "src-199", "src-244", "src-254", "src-280"]
 
   - id: "ik-llama-cpp"
     name: "ik_llama.cpp"
@@ -151,8 +166,9 @@ engines:
       - "Cap Tensor Parallelism at TP=2 on PCIe rigs without NVLink."
       - "GPU Suffix Decoding adaptive verification replays variable-length decode batches in CUDA graphs; requires FA3 on Hopper or --attention-backend TRITON_ATTN on pre-Hopper GPUs (without adaptive verification, throughput drops below no-speculation at >=32 concurrent requests)."
       - "NVIDIA DGX Spark (GB10, SM121) fails on --kv-cache-dtype nvfp4 for Qwen4-35B-A3B because FlashInfer cake_qsa_nvfp4 kernels ship for SM80/SM90a/SM100a/SM103a/SM120a and omit SM121 binaries; use --kv-cache-dtype fp8 on GB10."
-    observed_at: "2026-12-05"
-    source_ids: ["src-5", "src-101", "src-105", "src-128", "src-183", "src-229", "src-230"]
+      - "Security advisory CVE-2026-154355 (GHSA-f2g9-pmwr-xwc7, CVSS v3.1 5.3 Moderate, CWE-1333, published 2026-12-16): unauthenticated remote ReDoS in vLLM 0.34.0-0.35.0 via long/nested malformed API inputs triggering exponential regex backtracking in error-message path sanitization, stalling API workers; fixed in vllm-project/vllm#60233."
+    observed_at: "2026-12-19"
+    source_ids: ["src-5", "src-101", "src-105", "src-128", "src-183", "src-229", "src-230", "src-283"]
 
   - id: "sglang"
     name: "SGLang"
@@ -324,6 +340,22 @@ moe_offload_benchmarks:
     notes: "LMSYS/RadixArk controlled O_DIRECT NVMe disk-tier run: 14.9 tok/s on Qwen3.8-Flash-Next-FP8 (186 GB, K=10/512) and 13.0 tok/s on DeepSeek-V4-Flash-0731 (167 GB, K=8/256); 7.4-8.9 s TTFT on ~1.5K prompts."
     evidence_tier: "vendor"
     source_ids: ["src-197"]
+  - engine_id: "basalt"
+    label: "Basalt v0.9.0 Mistral 5 Nano Preview (1x RTX 5090 + page-locked RAM, 59.2 GB MXFP4/MXFP8)"
+    decode_tok_s_low: 203
+    decode_tok_s_high: 447
+    harness_type: "controlled_ram"
+    notes: "Vendor controlled RAM run (400 W, --kv int8, 1 req): 204 conv / 203 struct / 203 prose tok/s plain; 283 conv / 447 struct / 268 prose tok/s with MTP --spec 4 (11,620 pp16K / 11,956 pp64K); RTX 5090 + RTX 5060 Ti peer reaches 302 conv / 435 struct / 302 prose MTP."
+    evidence_tier: "vendor"
+    source_ids: ["src-280"]
+  - engine_id: "basalt"
+    label: "Basalt v0.8.0 DeepSeek-V4.1 1214 Native 511 GB Pack (RTX 5090 + RTX 5060 Ti, 176 GiB SSD Streaming)"
+    decode_tok_s_low: 7
+    decode_tok_s_high: 31
+    harness_type: "vendor_ssd"
+    notes: "Vendor SSD-streaming run on multi-part .basalt v3 511 GB native pack (176 GiB experts streaming from SSD): 215 tok/s 16K prefill; 7 conv / 9 prose / 31 structured tok/s decode."
+    evidence_tier: "vendor"
+    source_ids: ["src-280"]
   - engine_id: "llama-cpp"
     label: "Ordinary naive layer offload baseline"
     decode_tok_s_low: 0.16
