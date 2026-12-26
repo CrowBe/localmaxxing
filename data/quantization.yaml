@@ -44,13 +44,14 @@ quant_formats:
     quality_tier: "very_high"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
     engines: ["llama-cpp", "ollama", "lm-studio"]
-    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration; on Qwen4-35B-A3B, UD-Q4_K_XL scores 95.0% vs. 95.3% BF16 (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via llama.cpp --ple (Q8_0 21.76 GB cuts mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB). On 2026-12-12, Unsloth graduated local GGUF fine-tuning to GA with async SSD/RAM/engram offloading (UD-IQ1_S through BF16, enabling Qwen4 training on 8 GB VRAM via Unsloth GUI & Triton kernels; Mac Desktop GGUF training remains unavailable)."
+    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration; on Qwen4-35B-A3B, UD-Q4_K_XL scores 95.0% vs. 95.3% BF16 (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via llama.cpp --ple (Q8_0 21.76 GB cuts mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB). On 2026-12-12, Unsloth graduated local GGUF fine-tuning to GA with async SSD/RAM/engram offloading (UD-IQ1_S through BF16, enabling Qwen4 training on 8 GB VRAM via Unsloth GUI & Triton kernels; Mac Desktop GGUF training remains unavailable). On OpenEvals Local LLM Leaderboard Index v0.1 (2026-12-26), Unsloth UD-Q2_K_XL leads the 300GB+ DeepSeek-V4.1-Flash tier at 81.4 (beating FP8 API 81.0) and UD-IQ2_XXS (77.7) / UD-IQ1_S (77.5) beat GSQ-RCO low-bit builds on DeepSeek-V4.1-Flash, whereas on Muse Glimmer 1.5 30B GSQ-RCO IQ3_S (72.8) & IQ3_XXS (71.5) edge out UD-Q4_K_XL (71.2)."
     caveats:
       - "_XL builds containing FP16 tensors can break ik_llama.cpp."
       - "Unsloth v3.1 +10-15% accuracy claims, Qwen4 engram KLD sweeps, and Dec 12 GGUF training GA '2x faster' / 'no accuracy loss' claims are vendor-reported (disputed pending independent reproduction); Basalt 0.7.2 Quality Suite v2 also scored UD-Q8_K_XL at 0.0330 vs. Unsloth's own 0.0171, highlighting cross-suite KLD differences."
+      - "Magnitude 0.3.53 replaced Unsloth UD-Q6_K_XL and GSQ-RCO IQ2_S/IQ3_XXS in its default qwen4-35b-a3b catalog with native Magnitude Elastic EQ1-EQ4 quants."
     evidence_tier: "vendor"
-    observed_at: "2026-12-13"
-    source_ids: ["src-59", "src-60", "src-78", "src-222", "src-254", "src-273"]
+    observed_at: "2026-12-26"
+    source_ids: ["src-59", "src-60", "src-78", "src-222", "src-254", "src-273", "src-284", "src-285", "src-290"]
 
   - id: "unsloth-ud-iq4-xs"
     name: "Unsloth Dynamic 3.1 (UD-IQ4_XS)"
@@ -78,12 +79,12 @@ quant_formats:
     quality_tier: "leading"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
     engines: ["llama-cpp", "ollama", "lm-studio", "strata", "basalt"]
-    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B-35B models (11.8-16.6 GB) into 12-24 GB VRAM without engine forks; Basalt v0.7.0 (#799) and Strata v0.2.29 (GUI Qwen4-35B-A3B IQ2_S/IQ3_XXS/IQ3_S) ship native GSQ-RCO support, and a 209-task RTX 4090 LocalHostBench community run (2026-12-10) showed IQ3_S scoring 94.2 at 221.6 tok/s (262K/q8_0 KV) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s) and UD-Q4_K_XL 93.0 (128.1 tok/s, 131K/q4_0 KV)."
+    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B-35B models (11.8-16.6 GB) into 12-24 GB VRAM without engine forks; Basalt v0.7.0 (#799) and Strata v0.2.29 (GUI Qwen4-35B-A3B IQ2_S/IQ3_XXS/IQ3_S) ship native GSQ-RCO support, a 209-task RTX 4090 LocalHostBench community run (2026-12-10) showed IQ3_S scoring 94.2 at 221.6 tok/s (262K/q8_0 KV) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s) and UD-Q4_K_XL 93.0 (128.1 tok/s, 131K/q4_0 KV), and OpenEvals Local LLM Leaderboard Index v0.1 (2026-12-26) shows GSQ-RCO IQ3_S (72.8, 24 min/task) & IQ3_XXS (71.5, 25 min/task) outscoring Unsloth UD-Q4_K_XL (71.2) and Magnitude QAD IQ3_XXS (69.2) on Muse Glimmer 1.5 30B at lower bitrates."
     caveats:
-      - "Subject to an active reproducibility debate with Unsloth on certain long-context benchmarks (and only UD-Q4_K_XL passed 5/5 on the LocalHostBench JS wildcard coding test); test on your own prompts."
+      - "Subject to an active reproducibility debate with Unsloth: on OpenEvals Index v0.1 DeepSeek-V4.1-Flash, Unsloth UD-IQ2_XXS (77.7) and UD-IQ1_S (77.5) beat GSQ-RCO IQ2_XXS (77.4), IQ1_M (73.3), and IQ1_S (66.7); Magnitude 0.3.53 also replaced GSQ-RCO IQ2_S/IQ3_XXS in its default qwen4-35b-a3b catalog with Elastic EQ1-EQ4. Test on your own prompts."
     evidence_tier: "disputed"
-    observed_at: "2026-12-11"
-    source_ids: ["src-8", "src-29", "src-61", "src-70", "src-244", "src-250", "src-262"]
+    observed_at: "2026-12-26"
+    source_ids: ["src-8", "src-29", "src-61", "src-70", "src-244", "src-250", "src-262", "src-284", "src-285", "src-290"]
 
   - id: "exl3-4bpw"
     name: "EXL3 / EXL3 SC (QTIP Trellis 4.05 bpw)"
@@ -114,14 +115,14 @@ quant_formats:
     quality_tier: "very_high"
     ecosystems: ["cuda_blackwell"]
     engines: ["vllm", "sglang", "tensorrt-llm", "llama-cpp", "basalt"]
-    best_use_case: "NVIDIA Blackwell batched serving, long-prompt prefill (+28-58% on RTX 5090; 0.08 scale MSE), and Basalt v0.6.1 --kv nvfp4 KV-cache compression (10 KiB/pos on Inkling 2 Mini, 37.5% smaller than FP8; 18 KiB/pos on Qwen3.8-27B at +0.0024 KLD)."
+    best_use_case: "NVIDIA Blackwell batched serving, long-prompt prefill (+28-58% on RTX 5090; 0.08 scale MSE), and Basalt --kv nvfp4 KV-cache compression (v0.6.1: 10 KiB/pos on Inkling 2 Mini, 37.5% smaller than FP8; 18 KiB/pos on Qwen3.8-27B at +0.0024 KLD; v0.10.0 hybrid 4-bit KV on Muse Glimmer 1.5: E2M1 + E4M3 per-16-channel scales on 13 global layers at 3.7 KiB/pos vs 13 KiB/pos FP16 + FP16 on 39 sliding-window rings, fitting full 1,048,576 context on 1x RTX 5090 at KLD 0.0538 / 92.74% top-1 vs INT8 0.0493 / 93.09%, ~5% slower decode / ~2% slower prefill vs INT8)."
     caveats:
       - "Requires Blackwell (RTX 50xx, RTX PRO Blackwell, DGX Spark, B200) for native W4A4."
       - "Single-user BS=1 decode only improves +2-10% on RTX 5090; W4A4 has higher KLD (0.0244) than W4A16 (0.0102)."
       - "No native Apple Metal matmul."
     evidence_tier: "independent"
-    observed_at: "2026-12-01"
-    source_ids: ["src-28", "src-46", "src-53", "src-54", "src-80", "src-186"]
+    observed_at: "2026-12-26"
+    source_ids: ["src-28", "src-46", "src-53", "src-54", "src-80", "src-186", "src-289"]
 
   - id: "mxfp4"
     name: "MXFP4 (OCP E2M1, g32, UE8M0 scale)"
@@ -247,9 +248,9 @@ kv_cache_modes:
     name: "K8V4 (Asymmetric 8-bit Keys, 4-bit Values; Basalt Rotated K8V5)"
     multiplier_vs_fp16: 0.375
     recommended_engines: ["llama-cpp", "ollama", "lm-studio", "basalt"]
-    notes: "Local llama.cpp sweet spot: Keys degrade sharply below 8-bit while Values tolerate 4-bit (~25% smaller than Q8_0, 82/96 vs 83/96 retrieval). Basalt v0.6.1 also ships rotated --kv k8v5 (Q8_0 K + Q5_1 V) sitting between int8 and k8v4, plus --kv nvfp4 and --ple-q iq4_nl (-23 GiB on Flash-Next PLE table)."
+    notes: "Local llama.cpp sweet spot: Keys degrade sharply below 8-bit while Values tolerate 4-bit (~25% smaller than Q8_0, 82/96 vs 83/96 retrieval). Basalt v0.6.1+ also ships rotated --kv k8v5 (Q8_0 K + Q5_1 V), --kv nvfp4 (including v0.10.0 hybrid 4-bit KV on Muse Glimmer 1.5's 13 global layers at 3.7 KiB/pos + FP16 on 39 window rings fitting full 1M context on 1x RTX 5090), and --ple-q iq4_nl (-23 GiB on Flash-Next PLE table)."
     evidence_tier: "community"
-    source_ids: ["src-83", "src-186"]
+    source_ids: ["src-83", "src-186", "src-289"]
   - id: "q4_0"
     name: "Q4_0 (4-bit Symmetric)"
     multiplier_vs_fp16: 0.25
