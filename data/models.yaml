@@ -1045,8 +1045,20 @@ models:
         evidence_tier: "vendor"
         notes: "Controlled RAM on M5 Ultra (+16% vs. 0.8.5 195.3 tok/s)."
         source_ids: ["src-245"]
-    observed_at: "2026-12-06"
-    source_ids: ["src-4", "src-41", "src-85", "src-244", "src-245"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.1 (UD-Q4_K_XL llama.cpp)"
+        value: 67.4
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "50% DeepSWE (113 tasks) + 50% Terminal-Bench 2.1 (88 tasks), Pi harness, 1 attempt/task (snapshot 2026-12-26 01:41 UTC); closes independent-benchmark gap."
+        source_ids: ["src-284"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.1 (UD-Q2_K_XL llama.cpp)"
+        value: 64.8
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "OpenEvals Local LLM Leaderboard Index v0.1 preview (Pi harness, snapshot 2026-12-26 01:41 UTC)."
+        source_ids: ["src-284"]
+    observed_at: "2026-12-26"
+    source_ids: ["src-4", "src-41", "src-85", "src-244", "src-245", "src-284"]
 
   - id: "nemotron-3-5-super-vl"
     name: "Nemotron 3.5 Super VL"
@@ -1261,8 +1273,26 @@ models:
         unit: "%"
         evidence_tier: "vendor"
         source_ids: ["src-12"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-12", "src-3"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.1 (UD-Q2_K_XL llama.cpp)"
+        value: 81.4
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "300GB+ Pareto leader (50% DeepSWE 113 tasks + 50% Terminal-Bench 2.1 88 tasks, Pi harness, 1 attempt/task, snapshot 2026-12-26 01:41 UTC); edges out FP8 API (81.0, 10 min/task)."
+        source_ids: ["src-284", "src-285"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.1 (FP8 API reference)"
+        value: 81.0
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "10 min/task mean on Pi harness (snapshot 2026-12-26 01:41 UTC)."
+        source_ids: ["src-284", "src-285"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.1 (UD-IQ2_XXS llama.cpp)"
+        value: 77.7
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "36 min/task mean; beats GSQ-RCO IQ2_XXS (77.4), IQ1_M (73.3), and IQ1_S (66.7) while Unsloth UD-IQ1_S scores 77.5."
+        source_ids: ["src-284", "src-285"]
+    observed_at: "2026-12-26"
+    source_ids: ["src-12", "src-3", "src-284", "src-285"]
 
   - id: "glm-5-3-flash"
     name: "GLM-5.3-Flash"
