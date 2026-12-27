@@ -18,7 +18,7 @@
     "mcp:stdio": "pnpm --filter @localmaxxing/mcp start:stdio"
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=24",
     "pnpm": ">=9.0.0"
   }
 }
