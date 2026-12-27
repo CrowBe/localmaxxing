@@ -18,7 +18,12 @@
     "mcp:stdio": "pnpm --filter @localmaxxing/mcp start:stdio"
   },
   "engines": {
-    "node": ">=24",
+    "node": ">=26",
     "pnpm": ">=9.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "css-select>domutils": "^4.1.0"
+    }
   }
 }
