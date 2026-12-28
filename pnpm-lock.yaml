@@ -6,6 +6,8 @@ settings:
 
 overrides:
   css-select>domutils: ^4.1.0
+  hono: ^4.13.26
+  ws: ^8.23.0
 
 importers:
 
@@ -743,7 +745,7 @@ packages:
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
     engines: {node: '>=20'}
     peerDependencies:
-      hono: ^4 || ^5.0.0-0
+      hono: ^4.13.26
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2319,8 +2321,8 @@ packages:
   hastscript@9.0.3:
     resolution: {integrity: sha512-1ALZXSmCGmW3h8AMz4R4+QKSKFi7sNgXLVwmwB8FYVtl1CwQ3WDkSAEY/d5tp1g/vbQgq2s1WlHgfO3jbw1TsA==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
   html-escaper@3.0.3:
@@ -3708,8 +3710,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4177,7 +4179,7 @@ snapshots:
       miniflare: 5.20261127.1-beta(@types/node@22.20.7)
       unenv: 2.0.0-rc.24
       vite: 8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
-      ws: 8.21.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - '@types/node'
       - bufferutil
@@ -4392,9 +4394,9 @@ snapshots:
     dependencies:
       '@expressive-code/core': 0.44.4
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@4.13.28)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.28
 
   '@img/colour@1.1.0': {}
 
@@ -4647,7 +4649,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(zod@3.25.76)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.23)
+      '@hono/node-server': 2.1.11(hono@4.13.28)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
@@ -4657,7 +4659,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0
       express-rate-limit: 8.7.5(express@5.3.0)
-      hono: 4.13.23
+      hono: 4.13.28
       jose: 6.2.18
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
@@ -5978,7 +5980,7 @@ snapshots:
       property-information: 7.2.0
       space-separated-tokens: 2.0.2
 
-  hono@4.13.23: {}
+  hono@4.13.28: {}
 
   html-escaper@3.0.3: {}
 
@@ -6648,7 +6650,7 @@ snapshots:
       sharp: 0.35.5(@types/node@22.20.7)
       undici: 7.30.2
       workerd: 1.20261123.1
-      ws: 8.21.0
+      ws: 8.23.4
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -6661,7 +6663,7 @@ snapshots:
       sharp: 0.35.5(@types/node@22.20.7)
       undici: 7.30.2
       workerd: 1.20261127.1
-      ws: 8.21.0
+      ws: 8.23.4
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -7772,7 +7774,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.21.0: {}
+  ws@8.23.4: {}
 
   xxhash-wasm@1.1.0: {}
 
