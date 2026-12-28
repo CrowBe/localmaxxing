@@ -193,6 +193,20 @@ describe("Rig Auditor & Upgrade Path Advisor", () => {
     expect(mbp.detected.hardwareId).toBe("macbook-pro-m5-max-128gb");
   });
 
+  it("counts nvidia-smi CSV rows in linear time on adversarial comma/whitespace input", () => {
+    const smi = parseHardwareProbeText(
+      kb,
+      "  0, NVIDIA GeForce RTX 3090, 24576 MiB\n  1, NVIDIA GeForce RTX 3090, 24576 MiB",
+    );
+    expect(smi.detected.gpuCount).toBe(2);
+
+    const adversarial = `${"0, GPU".padEnd(20_000, " ")},${" ".repeat(20_000)}not-a-mib-row\n`.repeat(8);
+    const started = Date.now();
+    const parsed = parseHardwareProbeText(kb, adversarial);
+    expect(Date.now() - started).toBeLessThan(250);
+    expect(parsed.detected.gpuCount).toBeUndefined();
+  });
+
   it("evaluates split Hallogen/TensorFold, Blackwell-only Basalt, and Intel XPU SGLang rules", () => {
     const macAudit = auditMachine(kb, {
       hardwareId: "macbook-pro-m5-max-128gb",

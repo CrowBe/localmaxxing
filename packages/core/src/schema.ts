@@ -16,7 +16,7 @@ export const SourceSchema = z.object({
   id: z.string().min(1),
   number: z.number().int().positive().optional(),
   title: z.string().min(1),
-  url: z.string().url(),
+  url: z.url(),
   publisher: z.string().optional(),
   accessed_at: IsoDateSchema,
 });
