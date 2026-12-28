@@ -23,7 +23,9 @@
   },
   "pnpm": {
     "overrides": {
-      "css-select>domutils": "^4.1.0"
+      "css-select>domutils": "^4.1.0",
+      "hono": "^4.13.26",
+      "ws": "^8.23.0"
     }
   }
 }
