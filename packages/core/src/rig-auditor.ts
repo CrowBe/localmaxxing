@@ -877,6 +877,66 @@ export function auditMachine(
 }
 
 /**
+ * Count nvidia-smi CSV GPU rows (`index, name, N MiB`) in linear time.
+ * Splits on newlines and commas instead of a backtracking regex.
+ */
+function countNvidiaSmiCsvGpuRows(text: string): number {
+  let count = 0;
+  const lines = text.split("\n");
+  for (const rawLine of lines) {
+    const line = rawLine.endsWith("\r") ? rawLine.slice(0, -1).trim() : rawLine.trim();
+    if (!line) continue;
+
+    const firstComma = line.indexOf(",");
+    if (firstComma <= 0) continue;
+
+    const indexField = line.slice(0, firstComma).trim();
+    if (!isAsciiDigits(indexField)) continue;
+
+    const afterIndex = line.slice(firstComma + 1);
+    const secondComma = afterIndex.indexOf(",");
+    if (secondComma < 0) continue;
+
+    const nameField = afterIndex.slice(0, secondComma).trim();
+    if (!nameField) continue;
+
+    if (isNvidiaSmiMibField(afterIndex.slice(secondComma + 1))) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function isAsciiDigits(value: string): boolean {
+  if (!value) return false;
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code < 48 || code > 57) return false;
+  }
+  return true;
+}
+
+function isNvidiaSmiMibField(value: string): boolean {
+  const field = value.trim();
+  if (field.length < 4) return false;
+
+  let i = 0;
+  while (i < field.length) {
+    const code = field.charCodeAt(i);
+    if (code < 48 || code > 57) break;
+    i += 1;
+  }
+  if (i === 0) return false;
+
+  while (i < field.length && (field.charCodeAt(i) === 32 || field.charCodeAt(i) === 9)) {
+    i += 1;
+  }
+
+  const unit = field.slice(i);
+  return unit.length === 3 && unit.toLowerCase() === "mib";
+}
+
+/**
  * Parses pasted spec text or shell output from nvidia-smi, rocm-smi, lspci,
  * free -g, macOS system_profiler, or Windows PowerShell into a MachineProfileInput.
  */
@@ -908,9 +968,9 @@ export function parseHardwareProbeText(
     detected.gpuCount = Number(multMatch[1]);
     notes.push(`Detected ${detected.gpuCount}x multi-GPU configuration.`);
   } else {
-    const smiRows = text.match(/^\s*\d+\s*,\s*[^,\n]+,\s*\d+\s*MiB/gim);
-    if (smiRows && smiRows.length > 1) {
-      detected.gpuCount = Math.min(8, smiRows.length);
+    const smiRowCount = countNvidiaSmiCsvGpuRows(text);
+    if (smiRowCount > 1) {
+      detected.gpuCount = Math.min(8, smiRowCount);
       notes.push(`Counted ${detected.gpuCount} GPUs from nvidia-smi rows.`);
     }
   }

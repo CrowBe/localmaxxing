@@ -23,8 +23,11 @@
   },
   "pnpm": {
     "overrides": {
+      "css-select": "^7.0.0",
       "css-select>domutils": "^4.1.0",
+      "css-what": "^8.1.0",
       "hono": "^4.13.26",
+      "katex": ">=0.18.2",
       "ws": "^8.23.0"
     }
   }
