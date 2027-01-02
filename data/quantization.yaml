@@ -44,14 +44,14 @@ quant_formats:
     quality_tier: "very_high"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
     engines: ["llama-cpp", "ollama", "lm-studio"]
-    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration; on Qwen4-35B-A3B, UD-Q4_K_XL scores 95.0% vs. 95.3% BF16 (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via llama.cpp --ple (Q8_0 21.76 GB cuts mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB). On 2026-12-12, Unsloth graduated local GGUF fine-tuning to GA with async SSD/RAM/engram offloading (UD-IQ1_S through BF16, enabling Qwen4 training on 8 GB VRAM via Unsloth GUI & Triton kernels; Mac Desktop GGUF training remains unavailable). On OpenEvals Local LLM Leaderboard Index v0.1 (2026-12-26), Unsloth UD-Q2_K_XL leads the 300GB+ DeepSeek-V4.1-Flash tier at 81.4 (beating FP8 API 81.0) and UD-IQ2_XXS (77.7) / UD-IQ1_S (77.5) beat GSQ-RCO low-bit builds on DeepSeek-V4.1-Flash, whereas on Muse Glimmer 1.5 30B GSQ-RCO IQ3_S (72.8) & IQ3_XXS (71.5) edge out UD-Q4_K_XL (71.2)."
+    best_use_case: "Strong all-round calibrated GGUF choice at 4-8 bits with chat-template fixes and coding/tool calibration; on Qwen4-35B-A3B, UD-Q4_K_XL scores 95.0% vs. 95.3% BF16 (mean KLD 0.0375, 93.20% top-1) and decouples the 20.5B PLE engram into a swappable SSD file via llama.cpp --ple (Q8_0 21.76 GB cuts mean KLD ~6% to 0.0352, matching lossless BF16 40.96 GB). On 2026-12-12, Unsloth graduated local GGUF fine-tuning to GA with async SSD/RAM/engram offloading (UD-IQ1_S through BF16, enabling Qwen4 training on 8 GB VRAM via Unsloth GUI & Triton kernels; Mac Desktop GGUF training remains unavailable). On OpenEvals Local LLM Leaderboard Index v0.1 (2026-12-26) and upgraded Index v0.2 preview (2027-01-01, 262k standardized baseline), Unsloth UD-Q2_K_XL leads local DeepSeek-V4.1-Flash runs (81.4 v0.1; 75.4 v0.2 [53 min/task] alongside UD-IQ1_S 75.2 [67 min], well ahead of GSQ-RCO IQ1_M 67.5), and UD3.5 Q4_K_XL hits 59.7 on Qwen4-35B-A3B v0.2 (vs 60.2 FP8 API), whereas on Muse Glimmer 1.5 30B Ora 2.5bpw v2 (68.3) and GSQ-RCO IQ3_S (68.2) lead v0.2 at lower bitrates."
     caveats:
       - "_XL builds containing FP16 tensors can break ik_llama.cpp."
       - "Unsloth v3.1 +10-15% accuracy claims, Qwen4 engram KLD sweeps, and Dec 12 GGUF training GA '2x faster' / 'no accuracy loss' claims are vendor-reported (disputed pending independent reproduction); Basalt 0.7.2 Quality Suite v2 also scored UD-Q8_K_XL at 0.0330 vs. Unsloth's own 0.0171, highlighting cross-suite KLD differences."
-      - "Magnitude 0.3.53 replaced Unsloth UD-Q6_K_XL and GSQ-RCO IQ2_S/IQ3_XXS in its default qwen4-35b-a3b catalog with native Magnitude Elastic EQ1-EQ4 quants."
+      - "Magnitude 0.3.53/0.3.59 replaced Unsloth and GSQ-RCO mid-quants in its default qwen4-35b-a3b and muse-glimmer-1.5-30b catalogs with native Magnitude Elastic EQ1-EQ4 quants."
     evidence_tier: "vendor"
-    observed_at: "2026-12-26"
-    source_ids: ["src-59", "src-60", "src-78", "src-222", "src-254", "src-273", "src-284", "src-285", "src-290"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-59", "src-60", "src-78", "src-222", "src-254", "src-273", "src-284", "src-285", "src-290", "src-293", "src-298"]
 
   - id: "unsloth-ud-iq4-xs"
     name: "Unsloth Dynamic 3.1 (UD-IQ4_XS)"
@@ -79,12 +79,12 @@ quant_formats:
     quality_tier: "leading"
     ecosystems: ["cuda", "cuda_blackwell", "rocm", "vulkan", "metal", "sycl", "cpu"]
     engines: ["llama-cpp", "ollama", "lm-studio", "strata", "basalt"]
-    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B-35B models (11.8-16.6 GB) into 12-24 GB VRAM without engine forks; Basalt v0.7.0 (#799) and Strata v0.2.29 (GUI Qwen4-35B-A3B IQ2_S/IQ3_XXS/IQ3_S) ship native GSQ-RCO support, a 209-task RTX 4090 LocalHostBench community run (2026-12-10) showed IQ3_S scoring 94.2 at 221.6 tok/s (262K/q8_0 KV) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s) and UD-Q4_K_XL 93.0 (128.1 tok/s, 131K/q4_0 KV), and OpenEvals Local LLM Leaderboard Index v0.1 (2026-12-26) shows GSQ-RCO IQ3_S (72.8, 24 min/task) & IQ3_XXS (71.5, 25 min/task) outscoring Unsloth UD-Q4_K_XL (71.2) and Magnitude QAD IQ3_XXS (69.2) on Muse Glimmer 1.5 30B at lower bitrates."
+    best_use_case: "Top ultra-low-bit GGUF to squeeze 27B-35B models (11.8-16.6 GB) into 12-24 GB VRAM without engine forks; Basalt v0.7.0 (#799) and Strata v0.2.29 (GUI Qwen4-35B-A3B IQ2_S/IQ3_XXS/IQ3_S) ship native GSQ-RCO support, a 209-task RTX 4090 LocalHostBench community run (2026-12-10) showed IQ3_S scoring 94.2 at 221.6 tok/s (262K/q8_0 KV) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s) and UD-Q4_K_XL 93.0 (128.1 tok/s, 131K/q4_0 KV), and OpenEvals Local LLM Leaderboard Index v0.1/v0.2 (2026-12-26 to 2027-01-01) shows GSQ-RCO IQ3_S hitting 72.8 v0.1 / 68.2 v0.2 (24 min/task) on Muse Glimmer 1.5 30B (just behind Ora 2.5bpw v2 at 68.3 [21 min] and ahead of vLLM NVFP4 at 68.1 [23 min]) and GSQ-RCO IQ2_XXS scoring 68.8 on NemoChonk-Nano-95B-A7B v0.2 (49 min)."
     caveats:
-      - "Subject to an active reproducibility debate with Unsloth: on OpenEvals Index v0.1 DeepSeek-V4.1-Flash, Unsloth UD-IQ2_XXS (77.7) and UD-IQ1_S (77.5) beat GSQ-RCO IQ2_XXS (77.4), IQ1_M (73.3), and IQ1_S (66.7); Magnitude 0.3.53 also replaced GSQ-RCO IQ2_S/IQ3_XXS in its default qwen4-35b-a3b catalog with Elastic EQ1-EQ4. Test on your own prompts."
+      - "Subject to an active reproducibility debate with Unsloth: on OpenEvals Index v0.1/v0.2 DeepSeek-V4.1-Flash, Unsloth UD-Q2_K_XL (75.4 v0.2) and UD-IQ1_S (75.2 v0.2) remain well ahead of GSQ-RCO IQ1_M (67.5 v0.2); Magnitude 0.3.53/0.3.59 also replaced GSQ-RCO low-bit builds in its default qwen4-35b-a3b and muse-glimmer-1.5-30b catalogs with Elastic EQ1-EQ4. Test on your own prompts."
     evidence_tier: "disputed"
-    observed_at: "2026-12-26"
-    source_ids: ["src-8", "src-29", "src-61", "src-70", "src-244", "src-250", "src-262", "src-284", "src-285", "src-290"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-8", "src-29", "src-61", "src-70", "src-244", "src-250", "src-262", "src-284", "src-285", "src-290", "src-293", "src-298"]
 
   - id: "exl3-4bpw"
     name: "EXL3 / EXL3 SC (QTIP Trellis 4.05 bpw)"
@@ -96,14 +96,14 @@ quant_formats:
     quality_tier: "leading"
     ecosystems: ["cuda", "cuda_blackwell"]
     engines: ["exllamav3", "basalt"]
-    best_use_case: "Top quality-per-bit pure-VRAM consumer NVIDIA format for tight 16-32 GB fits and fast prompt prefill (up to 2.5x vs llama.cpp); on 1.1T Amazon Ergo (2026-12-03), custom EXL3 quants at 3.08-3.25 bpw (HawkBearPig/Ergo-EXL3-*) match or beat Amazon's official 626 GB MXFP4 (~4.25 bpw) checkpoint on KLD and top-1 fidelity while shrinking total weight size below 480 GB to fit a 4x DGX Spark (512 GB) cluster. Basalt v0.7.0 (2026-12-05) adds EXL3 trellis expert conversion and GPU/CPU tiered execution for Qwen3.8-Flash-Next (#982, #1075, #1136), delivering +34% faster 16K prefill and +6-9% faster decode."
+    best_use_case: "Top quality-per-bit pure-VRAM consumer NVIDIA format for tight 16-32 GB fits and fast prompt prefill (up to 2.5x vs llama.cpp); on 1.1T Amazon Ergo (2026-12-03), custom EXL3 quants at 3.08-3.25 bpw (HawkBearPig/Ergo-EXL3-*) match or beat Amazon's official 626 GB MXFP4 (~4.25 bpw) checkpoint on KLD and top-1 fidelity while shrinking total weight size below 480 GB to fit a 4x DGX Spark (512 GB) cluster. Basalt v0.7.0 (2026-12-05) adds EXL3 trellis expert conversion and GPU/CPU tiered execution for Qwen3.8-Flash-Next (#982, #1075, #1136), delivering +34% faster 16K prefill and +6-9% faster decode. On OpenEvals Local LLM Leaderboard Time per task (2027-01-01), TabbyAPI EXL3 Muse Glimmer 1.5 Ora 1.9bpw-OR sets the fastest local wall-clock time at 18 min/task (alongside NemoChonk-Nano-95B-A7B EXL3 2.12bpw at 35 min and 3.12bpw at 39 min)."
     caveats:
       - "NVIDIA CUDA primary; AMD & MoE CPU offload are experimental."
       - "llama.cpp decodes 15-21% faster at matched file sizes on RTX 5090."
       - "EXL2 is archived and legacy."
     evidence_tier: "independent"
-    observed_at: "2026-12-06"
-    source_ids: ["src-46", "src-47", "src-54", "src-55", "src-63", "src-202", "src-244"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-46", "src-47", "src-54", "src-55", "src-63", "src-202", "src-244", "src-293"]
 
   - id: "nvfp4"
     name: "NVFP4 (E2M1, g16, E4M3 scale)"

@@ -644,8 +644,14 @@ models:
         evidence_tier: "community"
         notes: "Verified LocalMaxxing run at 64K context (controlled RAM/VRAM)."
         source_ids: ["src-203"]
-    observed_at: "2026-12-12"
-    source_ids: ["src-1", "src-2", "src-30", "src-186", "src-187", "src-203", "src-264"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.2 (UD-Q4_K_XL llama.cpp, xhigh)"
+        value: 40.3
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "OpenEvals Local LLM Leaderboard Index v0.2 preview (262k standardized VRAM/Unified baseline, Pi harness, 112 min/task, snapshot 2027-01-01)."
+        source_ids: ["src-293"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-1", "src-2", "src-30", "src-186", "src-187", "src-203", "src-264", "src-293"]
 
   - id: "gemma-4-31b"
     name: "Gemma 4 31B"
@@ -710,8 +716,14 @@ models:
         unit: "Elo"
         evidence_tier: "independent"
         source_ids: ["src-13"]
-    observed_at: "2026-11-30"
-    source_ids: ["src-13", "src-81"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.2 (UD-Q4_K_XL llama.cpp)"
+        value: 16.1
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "OpenEvals Local LLM Leaderboard Index v0.2 preview (262k standardized VRAM/Unified baseline, Pi harness, 59 min/task, snapshot 2027-01-01)."
+        source_ids: ["src-293"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-13", "src-81", "src-293"]
 
   - id: "muse-glimmer-30b"
     name: "Muse Glimmer 30B"
@@ -876,8 +888,20 @@ models:
         evidence_tier: "community"
         notes: "llama-server MTP xhigh @ 262K/q8_0 KV (221.6 tok/s) vs. Unsloth UD-IQ4_XS 93.6 (201.8 tok/s @ 131K/q4_0) & UD-Q4_K_XL 93.0 (128.1 tok/s, sole 5/5 on JS wildcard coding test)."
         source_ids: ["src-262"]
-    observed_at: "2026-12-11"
-    source_ids: ["src-221", "src-222", "src-224", "src-225", "src-229", "src-230", "src-231", "src-232", "src-233", "src-234", "src-244", "src-245", "src-250", "src-251", "src-254", "src-258", "src-262"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.2 (UD3.5 Q4_K_XL llama.cpp, xhigh)"
+        value: 59.7
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "49 min/task (snapshot 2027-01-01, 262k baseline); FP8 API xhigh scores 60.2 (11 min), NVFP4 vLLM high 59.5 (24 min), UD3.5 IQ3_S 58.4 (49 min), UD3.5 IQ2_XS 56.8 (49 min)."
+        source_ids: ["src-293"]
+      - metric: "Basalt 0.12.0 1x RTX 5090 NVFP4 Decode (INT8 KV)"
+        value: 714
+        unit: "tok/s"
+        evidence_tier: "vendor"
+        notes: "1x RTX 5090 400W (~7% vs prior build: conv 670->714, JSON 1,454->1,561, prose 512->547, 64K prompt 31,087->31,745 tok/s; concurrent prompt pause 215->27 ms, #3936)."
+        source_ids: ["src-297"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-221", "src-222", "src-224", "src-225", "src-229", "src-230", "src-231", "src-232", "src-233", "src-234", "src-244", "src-245", "src-250", "src-251", "src-254", "src-258", "src-262", "src-293", "src-297"]
 
   - id: "qwen3-6-35b-a3b"
     name: "Qwen3.6-35B-A3B"
@@ -1057,8 +1081,14 @@ models:
         evidence_tier: "independent"
         notes: "OpenEvals Local LLM Leaderboard Index v0.1 preview (Pi harness, snapshot 2026-12-26 01:41 UTC)."
         source_ids: ["src-284"]
-    observed_at: "2026-12-26"
-    source_ids: ["src-4", "src-41", "src-85", "src-244", "src-245", "src-284"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.2 (UD-Q4_K_XL llama.cpp, xhigh)"
+        value: 62.6
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "OpenEvals Local LLM Leaderboard Index v0.2 preview (262k standardized VRAM/Unified baseline, Pi harness, 47 min/task, snapshot 2027-01-01)."
+        source_ids: ["src-293"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-4", "src-41", "src-85", "src-244", "src-245", "src-284", "src-293"]
 
   - id: "nemotron-3-5-super-vl"
     name: "Nemotron 3.5 Super VL"
@@ -1291,8 +1321,20 @@ models:
         evidence_tier: "independent"
         notes: "36 min/task mean; beats GSQ-RCO IQ2_XXS (77.4), IQ1_M (73.3), and IQ1_S (66.7) while Unsloth UD-IQ1_S scores 77.5."
         source_ids: ["src-284", "src-285"]
-    observed_at: "2026-12-26"
-    source_ids: ["src-12", "src-3", "src-284", "src-285"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.2 (FP8 API reference, max)"
+        value: 76.9
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "4 min/task mean on Pi harness (262k standardized baseline, snapshot 2027-01-01)."
+        source_ids: ["src-293"]
+      - metric: "OpenEvals Local LLM Leaderboard Index v0.2 (UD-Q2_K_XL llama.cpp, max)"
+        value: 75.4
+        unit: "index"
+        evidence_tier: "independent"
+        notes: "Top local Index v0.2 run (53 min/task, 262k standardized baseline, snapshot 2027-01-01); followed by UD-IQ1_S (75.2, 67 min) vs GSQ-RCO IQ1_M (67.5, 58 min)."
+        source_ids: ["src-293"]
+    observed_at: "2027-01-02"
+    source_ids: ["src-12", "src-3", "src-284", "src-285", "src-293"]
 
   - id: "glm-5-3-flash"
     name: "GLM-5.3-Flash"
